@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import KinetikCore
+import KineticCore
 
 /// Öffnet Einstellungen und Einführung als eigene Fenster (die App selbst lebt in der Menüleiste).
 @MainActor
@@ -15,7 +15,7 @@ final class WindowManager {
         settingsModel.tab = tab
         if settings == nil {
             let root = SettingsRoot(controller: controller, model: settingsModel)
-            let w = makeWindow(title: "Kinetik", size: NSSize(width: 860, height: 760), content: root)
+            let w = makeWindow(title: "Kinetic", size: NSSize(width: 860, height: 760), content: root)
             w.center()
             settings = w
         }
@@ -222,7 +222,7 @@ struct CalibrationDemo: View {
                 let step = min(targets.count - 1, Int(t * Double(targets.count)))
                 let local = t * Double(targets.count) - Double(step)
                 let u = min(size.width, size.height)
-                func pt(_ p: KinetikCore.Point) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
+                func pt(_ p: KineticCore.Point) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
 
                 for (i, target) in targets.enumerated() where i < step {
                     let c = pt(target)

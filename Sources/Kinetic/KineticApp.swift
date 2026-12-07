@@ -1,5 +1,5 @@
 import SwiftUI
-import KinetikCore
+import KineticCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct KinetikApp: App {
+struct KineticApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
@@ -74,7 +74,7 @@ struct MenuContent: View {
             controller.updateDisplay()
             controller.refreshPermissions()
         }
-        Button("Kinetik beenden") { NSApplication.shared.terminate(nil) }
+        Button("Kinetic beenden") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

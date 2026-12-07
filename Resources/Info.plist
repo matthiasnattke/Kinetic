@@ -5,17 +5,17 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>de</string>
     <key>CFBundleExecutable</key>
-    <string>Kinetik</string>
+    <string>Kinetic</string>
     <key>CFBundleIconFile</key>
-    <string>Kinetik</string>
+    <string>Kinetic</string>
     <key>CFBundleIconName</key>
-    <string>Kinetik</string>
+    <string>Kinetic</string>
     <key>CFBundleIdentifier</key>
-    <string>de.nattke.Kinetik</string>
+    <string>de.nattke.Kinetic</string>
     <key>CFBundleName</key>
-    <string>Kinetik</string>
+    <string>Kinetic</string>
     <key>CFBundleDisplayName</key>
-    <string>Kinetik</string>
+    <string>Kinetic</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

@@ -2,24 +2,24 @@
 import PackageDescription
 
 let package = Package(
-    name: "Kinetik",
+    name: "Kinetic",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "Kinetik", targets: ["Kinetik"]),
-        .library(name: "KinetikCore", targets: ["KinetikCore"]),
+        .executable(name: "Kinetic", targets: ["Kinetic"]),
+        .library(name: "KineticCore", targets: ["KineticCore"]),
     ],
     targets: [
         // Reine Logik ohne Systemzugriff: HID-Descriptor, Report-Dekodierung, Gesten, Bildschirm-Zuordnung.
-        .target(name: "KinetikCore"),
+        .target(name: "KineticCore"),
         // Menüleisten-App: liest das Display über IOHIDManager und erzeugt macOS-Ereignisse.
         .executableTarget(
-            name: "Kinetik",
-            dependencies: ["KinetikCore"],
+            name: "Kinetic",
+            dependencies: ["KineticCore"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
-            name: "KinetikCoreTests",
-            dependencies: ["KinetikCore"],
+            name: "KineticCoreTests",
+            dependencies: ["KineticCore"],
             resources: [.copy("Fixtures")]
         ),
     ]

@@ -3,7 +3,7 @@ import ApplicationServices
 import Carbon.HIToolbox
 
 /// Programme wie Miro und Goodnotes beachten am Mac die Radierer-Spitze eines Tabletts nicht.
-/// Für sie schaltet Kinetik beim Radieren per Tastenkürzel um: E = Radiergummi, danach P = Stift.
+/// Für sie schaltet Kinetic beim Radieren per Tastenkürzel um: E = Radiergummi, danach P = Stift.
 @MainActor
 final class ToolSwitcher {
     struct Target: Equatable {

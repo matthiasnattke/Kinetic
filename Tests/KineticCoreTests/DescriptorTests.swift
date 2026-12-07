@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import KinetikCore
+@testable import KineticCore
 
 /// Echter Descriptor des Samsung-Displays (USB 04E8:20A6), aus `upddutils diag` vom 07.12.2026.
 func samsungDescriptor() throws -> HIDDescriptor {

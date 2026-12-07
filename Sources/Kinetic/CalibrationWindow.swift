@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import KinetikCore
+import KineticCore
 
 /// Vollbild-Fenster auf dem Touch-Display mit einem Zielkreuz pro Schritt.
 @MainActor

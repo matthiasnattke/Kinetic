@@ -1,5 +1,5 @@
 import Testing
-@testable import KinetikCore
+@testable import KineticCore
 
 @Suite("Touch-Reports dekodieren und zusammensetzen")
 struct ReportTests {
