@@ -23,6 +23,16 @@ public enum InputMode: String, CaseIterable, Sendable {
     case draw
 }
 
+/// Was ein Stiftende tut (Modus Automatisch; im Modus Zeichnen schreibt „Bedienen“ ebenfalls).
+public enum PenFunction: String, CaseIterable, Sendable {
+    case write, erase, operate
+}
+
+/// Art eines Kontakts, erkannt an der gemeldeten Breite.
+public enum ContactKind: String, Sendable {
+    case thinPen, thickPen, finger, palm
+}
+
 public enum ScrollPhase: Equatable, Sendable { case began, changed, ended }
 public enum MomentumPhase: Equatable, Sendable { case began, changed, ended }
 
@@ -61,6 +71,12 @@ public struct GestureConfig: Sendable {
     public var penMaxWidth = 0.024
     /// Kontakte ab dieser Breite sind eine flache Hand zum Wegwischen. Samsung-Display: Handfläche 82 von 255.
     public var eraserMinWidth = 0.15
+    /// Stift-Kontakte breiter als dies sind das dicke Ende (Samsung: dünn 2, dick 4 von 255).
+    public var thinPenMaxWidth = 0.012
+    public var thinPenFunction = PenFunction.write
+    public var thickPenFunction = PenFunction.erase
+    /// Flache Hand wischt weg (Radieren); sonst wird sie ignoriert.
+    public var palmErases = true
     /// So weit muss die Hand wischen, bevor radiert wird – eine nur aufgelegte Hand löscht nichts.
     public var eraseStartDistance = 0.01
     /// So lange darf beim Scrollen ein Finger kurz verschwinden, ohne dass das Scrollen endet.
@@ -174,13 +190,13 @@ public struct GestureEngine: Sendable {
     private mutating func wipe(_ active: [TouchContact]) -> [GestureOutput]? {
         switch state {
         case .idle:
-            guard let c = active.first(where: isEraser) else { return nil }
+            guard config.palmErases, let c = active.first(where: isEraser) else { return nil }
             state = .palmPending(id: c.id, start: Point(c.x, c.y))
             return []
 
         case let .palmPending(id, start):
             // Stift (bzw. im Zeichenmodus ein Finger) hat Vorrang vor der aufliegenden Hand
-            if active.contains(where: { !isEraser($0) && (mode == .draw || isPen($0)) }) {
+            if active.contains(where: { !isEraser($0) && (mode == .draw || isActivePen($0)) }) {
                 state = .idle
                 return nil
             }
@@ -227,17 +243,47 @@ public struct GestureEngine: Sendable {
             state = .drawing(id: id, last: p)
             return p == last ? [] : [.drag(p, pressure: c.pressure ?? 1)]
         }
-        let pens = active.filter(isPen)
+        let pens = active.filter(isActivePen)
         if let pen = pens.first {
             switch state {
             case .idle, .pending, .holdFired, .waitAllUp:
                 // Stift setzt auf – auch wenn noch eine Hand aufliegt oder ein Finger noch unentschieden war
-                return startStroke(pen)
+                return erasesWithPen(pen) ? startErase(pen) : startStroke(pen)
             default:
                 break // laufendes Ziehen/Scrollen mit Fingern nicht unterbrechen
             }
         }
-        return standard(active.filter { !isPen($0) && !isEraser($0) }, time)
+        return standard(active.filter { !isActivePen($0) && !isEraser($0) }, time)
+    }
+
+    public func kind(of c: TouchContact) -> ContactKind {
+        if isEraser(c) { return .palm }
+        guard isPen(c), let w = c.width else { return .finger }
+        return w > config.thinPenMaxWidth ? .thickPen : .thinPen
+    }
+
+    /// Eingestellte Funktion eines Stiftendes; nil für Finger und Hand.
+    public func penFunction(_ c: TouchContact) -> PenFunction? {
+        switch kind(of: c) {
+        case .thinPen: config.thinPenFunction
+        case .thickPen: config.thickPenFunction
+        case .finger, .palm: nil
+        }
+    }
+
+    public func erasesWithPen(_ c: TouchContact) -> Bool { penFunction(c) == .erase }
+
+    /// Stiftende, das schreibt oder radiert (nicht „Bedienen“).
+    private func isActivePen(_ c: TouchContact) -> Bool {
+        guard let f = penFunction(c) else { return false }
+        return f != .operate
+    }
+
+    private mutating func startErase(_ c: TouchContact) -> [GestureOutput] {
+        let p = Point(c.x, c.y)
+        state = .erasing(id: c.id, last: p)
+        lastTap = nil
+        return [.move(p), .eraser(entering: true, at: p), .down(p, clickCount: 1, pressure: 1)]
     }
 
     private mutating func startStroke(_ c: TouchContact) -> [GestureOutput] {
@@ -469,6 +515,7 @@ public struct GestureEngine: Sendable {
         switch state {
         case .idle:
             guard let c = active.first else { return [] }
+            if erasesWithPen(c) { return startErase(c) }
             let p = Point(c.x, c.y)
             state = .drawing(id: c.id, last: p)
             return [.move(p), .down(p, clickCount: 1, pressure: c.pressure ?? 1)]

@@ -1,0 +1,191 @@
+import SwiftUI
+
+/// Gestaltung im Bauhaus-Stil: Papier, Schwarz und die drei Grundfarben,
+/// geometrische Formen, strenges Raster, Futura für Überschriften.
+enum Bauhaus {
+    static let paper = Color(red: 0.953, green: 0.933, blue: 0.890)
+    static let ink = Color(red: 0.10, green: 0.10, blue: 0.10)
+    static let red = Color(red: 0.851, green: 0.227, blue: 0.169)
+    static let yellow = Color(red: 0.949, green: 0.718, blue: 0.020)
+    static let blue = Color(red: 0.122, green: 0.373, blue: 0.749)
+    static let rule = Color(red: 0.10, green: 0.10, blue: 0.10).opacity(0.14)
+
+    static func display(_ size: CGFloat) -> Font { .custom("Futura-Bold", size: size) }
+    static func heading(_ size: CGFloat) -> Font { .custom("Futura-Medium", size: size) }
+    static func condensed(_ size: CGFloat) -> Font { .custom("Futura-CondensedExtraBold", size: size) }
+}
+
+/// Großbuchstaben mit Sperrung – für kleine Rubriken.
+struct Rubric: View {
+    let text: String
+    var color: Color = Bauhaus.ink
+
+    init(_ text: String, color: Color = Bauhaus.ink) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(Bauhaus.heading(12))
+            .tracking(2.4)
+            .foregroundStyle(color)
+    }
+}
+
+/// Papiergrund mit feinem Raster.
+struct PaperBackground: View {
+    var grid: CGFloat = 32
+
+    var body: some View {
+        Canvas { ctx, size in
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Bauhaus.paper))
+            var lines = Path()
+            var x: CGFloat = 0
+            while x <= size.width {
+                lines.move(to: CGPoint(x: x, y: 0))
+                lines.addLine(to: CGPoint(x: x, y: size.height))
+                x += grid
+            }
+            var y: CGFloat = 0
+            while y <= size.height {
+                lines.move(to: CGPoint(x: 0, y: y))
+                lines.addLine(to: CGPoint(x: size.width, y: y))
+                y += grid
+            }
+            ctx.stroke(lines, with: .color(Bauhaus.ink.opacity(0.045)), lineWidth: 1)
+        }
+    }
+}
+
+/// Kräftige Schaltfläche: farbiges Rechteck, schwarzer Rand, Futura.
+struct BauhausButtonStyle: ButtonStyle {
+    var fill: Color = Bauhaus.red
+    var foreground: Color = .white
+    var large = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Bauhaus.display(large ? 22 : 15))
+            .tracking(1)
+            .foregroundStyle(foreground)
+            .padding(.horizontal, large ? 34 : 20)
+            .padding(.vertical, large ? 16 : 10)
+            .background(Rectangle().fill(fill))
+            .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
+            .offset(x: configuration.isPressed ? 3 : 0, y: configuration.isPressed ? 3 : 0)
+            .background(Rectangle().fill(Bauhaus.ink).offset(x: 4, y: 4))
+            .contentShape(Rectangle())
+    }
+}
+
+/// Dekorative Komposition aus Kreis, Quadrat und Dreieck.
+struct BauhausComposition: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let s = min(size.width, size.height)
+            let o = CGPoint(x: (size.width - s) / 2, y: (size.height - s) / 2)
+            ctx.fill(Path(ellipseIn: CGRect(x: o.x + s * 0.08, y: o.y + s * 0.08, width: s * 0.56, height: s * 0.56)),
+                     with: .color(Bauhaus.yellow))
+            ctx.fill(Path(CGRect(x: o.x + s * 0.42, y: o.y + s * 0.40, width: s * 0.46, height: s * 0.46)),
+                     with: .color(Bauhaus.red))
+            var tri = Path()
+            tri.move(to: CGPoint(x: o.x + s * 0.10, y: o.y + s * 0.92))
+            tri.addLine(to: CGPoint(x: o.x + s * 0.36, y: o.y + s * 0.46))
+            tri.addLine(to: CGPoint(x: o.x + s * 0.62, y: o.y + s * 0.92))
+            tri.closeSubpath()
+            ctx.fill(tri, with: .color(Bauhaus.blue))
+            var bar = Path()
+            bar.move(to: CGPoint(x: o.x, y: o.y + s * 0.92))
+            bar.addLine(to: CGPoint(x: o.x + s, y: o.y + s * 0.92))
+            ctx.stroke(bar, with: .color(Bauhaus.ink), lineWidth: max(2, s * 0.02))
+        }
+    }
+}
+
+// MARK: - Liquid Glass
+
+extension View {
+    /// Glasfläche über dem Bauhaus-Grund (macOS 26+), sonst matte Fläche.
+    @ViewBuilder
+    func bauhausGlass<S: Shape>(in shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
+        if #available(macOS 26.0, *) {
+            let base: Glass = tint.map { Glass.regular.tint($0.opacity(0.55)) } ?? .regular
+            self.glassEffect(interactive ? base.interactive() : base, in: shape)
+        } else {
+            self.background(shape.fill(.ultraThinMaterial))
+                .overlay(shape.stroke(Bauhaus.ink.opacity(0.12), lineWidth: 1))
+        }
+    }
+
+    /// Hauptschaltfläche: Glas in einer Grundfarbe.
+    @ViewBuilder
+    func bauhausButton(_ color: Color = Bauhaus.red, large: Bool = false) -> some View {
+        if #available(macOS 26.0, *) {
+            self.font(Bauhaus.display(large ? 20 : 14))
+                .padding(.horizontal, large ? 18 : 6)
+                .padding(.vertical, large ? 6 : 2)
+                .buttonStyle(.glassProminent)
+                .tint(color)
+                .controlSize(large ? .extraLarge : .large)
+        } else {
+            self.buttonStyle(BauhausButtonStyle(fill: color, large: large))
+        }
+    }
+
+    /// Nebenschaltfläche: klares Glas.
+    @ViewBuilder
+    func bauhausSecondaryButton(large: Bool = false) -> some View {
+        if #available(macOS 26.0, *) {
+            self.font(Bauhaus.heading(large ? 18 : 13))
+                .foregroundStyle(Bauhaus.ink)
+                .padding(.horizontal, large ? 14 : 4)
+                .padding(.vertical, large ? 6 : 2)
+                .buttonStyle(.glass)
+                .controlSize(large ? .extraLarge : .large)
+        } else {
+            self.buttonStyle(BauhausButtonStyle(fill: Bauhaus.paper, foreground: Bauhaus.ink, large: large))
+        }
+    }
+}
+
+/// Großflächige Formen hinter dem Glas – sie geben dem Glas Farbe und Tiefe.
+struct BauhausBackdrop: View {
+    var variant = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                PaperBackground()
+                switch variant % 3 {
+                case 0:
+                    Circle().fill(Bauhaus.yellow).frame(width: h * 0.7).position(x: w * 0.88, y: h * 0.12)
+                    Rectangle().fill(Bauhaus.red).frame(width: h * 0.34, height: h * 0.34).position(x: w * 0.06, y: h * 0.86)
+                    Triangle().fill(Bauhaus.blue).frame(width: h * 0.4, height: h * 0.36).position(x: w * 0.72, y: h * 0.96)
+                case 1:
+                    Circle().fill(Bauhaus.blue).frame(width: h * 0.6).position(x: w * 0.04, y: h * 0.1)
+                    Rectangle().fill(Bauhaus.yellow).frame(width: h * 0.42, height: h * 0.42).position(x: w * 0.96, y: h * 0.7)
+                    Triangle().fill(Bauhaus.red).frame(width: h * 0.3, height: h * 0.27).position(x: w * 0.5, y: h * 1.0)
+                default:
+                    Circle().fill(Bauhaus.red).frame(width: h * 0.5).position(x: w * 0.92, y: h * 0.92)
+                    Rectangle().fill(Bauhaus.blue).frame(width: h * 0.3, height: h * 0.3).position(x: w * 0.1, y: h * 0.08)
+                    Triangle().fill(Bauhaus.yellow).frame(width: h * 0.42, height: h * 0.38).position(x: w * 0.02, y: h * 0.78)
+                }
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}

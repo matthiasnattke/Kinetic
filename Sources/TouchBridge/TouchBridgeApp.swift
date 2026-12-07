@@ -1,18 +1,41 @@
 import SwiftUI
 import TouchBridgeCore
 
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let controller = TouchController()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let d = UserDefaults.standard
+        if let tab = d.string(forKey: "openSettings").flatMap(SettingsTab.init(rawValue:)) {
+            // Startoption -openSettings <Tab>, zum Prüfen der Gestaltung
+            WindowManager.shared.showSettings(controller, tab: tab)
+        } else if !d.bool(forKey: "onboardingDone") || d.object(forKey: "onboardingPage") != nil {
+            WindowManager.shared.showOnboarding(controller)
+        }
+    }
+}
+
 @main
 struct TouchBridgeApp: App {
-    @StateObject private var controller = TouchController()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(controller: controller)
+            MenuContent(controller: delegate.controller)
         } label: {
-            Image(systemName: controller.isConnected
-                  ? (controller.mode == .draw ? "pencil.tip" : controller.mode == .auto ? "hand.draw.fill" : "hand.point.up.left.fill")
-                  : "hand.point.up.left")
+            MenuIcon(controller: delegate.controller)
         }
+    }
+}
+
+struct MenuIcon: View {
+    @ObservedObject var controller: TouchController
+
+    var body: some View {
+        Image(systemName: controller.isConnected
+              ? (controller.mode == .draw ? "pencil.tip" : controller.mode == .auto ? "hand.draw.fill" : "hand.point.up.left.fill")
+              : "hand.point.up.left")
     }
 }
 
@@ -30,6 +53,9 @@ struct MenuContent: View {
         }
         .pickerStyle(.inline)
         Toggle("Touch aktiv", isOn: $controller.isEnabled)
+        Button("Gesten und Einstellungen …") { WindowManager.shared.showSettings(controller) }
+            .keyboardShortcut(",")
+        Button("Einführung zeigen …") { WindowManager.shared.showOnboarding(controller) }
         Divider()
         Text(controller.calibrationText)
         Button("Kalibrieren …") { controller.startCalibration() }

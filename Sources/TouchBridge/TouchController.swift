@@ -13,6 +13,27 @@ final class TouchController: ObservableObject {
         }
     }
     @Published var isEnabled = true
+    @Published var thinPenFunction: PenFunction {
+        didSet {
+            engine.config.thinPenFunction = thinPenFunction
+            UserDefaults.standard.set(thinPenFunction.rawValue, forKey: "thinPenFunction")
+        }
+    }
+    @Published var thickPenFunction: PenFunction {
+        didSet {
+            engine.config.thickPenFunction = thickPenFunction
+            UserDefaults.standard.set(thickPenFunction.rawValue, forKey: "thickPenFunction")
+        }
+    }
+    @Published var palmErases: Bool {
+        didSet {
+            engine.config.palmErases = palmErases
+            UserDefaults.standard.set(palmErases, forKey: "palmErases")
+        }
+    }
+    /// Zuletzt aufgesetzter Kontakt – für die Anzeige im Einstellungsfenster.
+    @Published private(set) var lastContact: ContactKind?
+    @Published private(set) var lastContactTime = Date.distantPast
     @Published private(set) var statusText = "Startet …"
     @Published private(set) var isConnected = false
     @Published private(set) var hasInputMonitoring = false
@@ -20,16 +41,18 @@ final class TouchController: ObservableObject {
     @Published private(set) var displayName = "–"
     @Published private(set) var calibrationText = "Nicht kalibriert"
     @Published private(set) var isCalibrating = false
+    var isCalibrated: Bool { calibration != .identity }
 
     private let service = HIDTouchService()
     private let poster = EventPoster()
+    private let tools = ToolSwitcher()
     private var engine: GestureEngine
     private var assembler = FrameAssembler()
     private var pen = PenTracker()
     private var mapping = ScreenMapping(rect: ScreenRect(x: 0, y: 0, width: 1920, height: 1080))
     private var calibration: Calibration
     private var pressure = PressureFilter()
-    private var displayID: CGDirectDisplayID = CGMainDisplayID()
+    private(set) var displayID: CGDirectDisplayID = CGMainDisplayID()
     // Kalibrierung läuft
     private let calibrationWindow = CalibrationWindow()
     private var calibrationSamples: [Calibration.Sample] = []
@@ -42,6 +65,16 @@ final class TouchController: ObservableObject {
         let saved = UserDefaults.standard.string(forKey: "inputMode").flatMap(InputMode.init(rawValue:)) ?? .auto
         mode = saved
         engine = GestureEngine(mode: saved)
+        let d = UserDefaults.standard
+        let thin = d.string(forKey: "thinPenFunction").flatMap(PenFunction.init(rawValue:)) ?? .write
+        let thick = d.string(forKey: "thickPenFunction").flatMap(PenFunction.init(rawValue:)) ?? .erase
+        let palm = d.object(forKey: "palmErases") as? Bool ?? true
+        thinPenFunction = thin
+        thickPenFunction = thick
+        palmErases = palm
+        engine.config.thinPenFunction = thin
+        engine.config.thickPenFunction = thick
+        engine.config.palmErases = palm
         if let data = UserDefaults.standard.data(forKey: "calibration"),
            let cal = try? JSONDecoder().decode(Calibration.self, from: data) {
             calibration = cal
@@ -133,11 +166,18 @@ final class TouchController: ObservableObject {
     private func now() -> Double { ProcessInfo.processInfo.systemUptime }
 
     private let session = Diag.TouchSession()
+    private var touching = false
 
     private func handle(_ report: TouchReport) {
         session.report(report, at: now())
         guard let raw = assembler.ingest(report) else { return }
-        if raw.isEmpty { session.lifted() }
+        if raw.isEmpty { session.lifted(); touching = false }
+        if !touching, let first = raw.first {
+            // Nur beim Aufsetzen melden, nicht bei jedem Paket
+            touching = true
+            lastContact = engine.kind(of: first)
+            lastContactTime = Date()
+        }
         if isCalibrating {
             calibrationInput(down: raw.first.map { Point($0.x, $0.y) })
             return
@@ -150,7 +190,11 @@ final class TouchController: ObservableObject {
         }
         let out = engine.process(frame, at: now())
         if !out.isEmpty { Diag.log.notice("Gesten: \(String(describing: out), privacy: .public)") }
+        let erasing = out.contains { if case .eraser(true, _) = $0 { return true } else { return false } }
+        let erased = out.contains { if case .eraser(false, _) = $0 { return true } else { return false } }
+        if erasing { tools.beginErase() }
         poster.post(out, mapping: mapping, asTablet: engine.lastOutputIsPen)
+        if erased { tools.endErase() }
     }
 
     private func handle(_ sample: PenSample) {

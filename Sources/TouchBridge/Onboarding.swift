@@ -1,0 +1,400 @@
+import SwiftUI
+import TouchBridgeCore
+
+/// Einmalige Einführung beim ersten Start – auf dem Touch-Display, mit großen Flächen zum Antippen.
+struct OnboardingView: View {
+    @ObservedObject var controller: TouchController
+    let onFinish: () -> Void
+
+    // Startseite per Startoption wählbar (-onboardingPage N), zum Prüfen der Gestaltung
+    @State private var page = Page(rawValue: UserDefaults.standard.integer(forKey: "onboardingPage")) ?? .welcome
+    private let refresh = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    enum Page: Int, CaseIterable {
+        case welcome, permissions, connection, calibration, pen, gestures
+
+        var color: Color {
+            switch self {
+            case .welcome, .calibration: Bauhaus.red
+            case .permissions, .pen: Bauhaus.yellow
+            case .connection, .gestures: Bauhaus.blue
+            }
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            BauhausBackdrop(variant: page.rawValue)
+                .animation(.easeInOut(duration: 0.6), value: page)
+
+            HStack(spacing: 0) {
+                artPanel
+                    .frame(width: 380)
+                VStack(alignment: .leading, spacing: 0) {
+                    ScrollView {
+                        content
+                            .padding(.top, 56)
+                            .padding(.horizontal, 44)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .id(page)
+                            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                    removal: .opacity))
+                    }
+                    .scrollContentBackground(.hidden)
+                    footer
+                        .padding(.horizontal, 44)
+                        .padding(.vertical, 28)
+                }
+                .bauhausGlass(in: RoundedRectangle(cornerRadius: 34))
+                .padding(24)
+            }
+        }
+        .frame(minWidth: 980, minHeight: 680)
+        .onReceive(refresh) { _ in controller.refreshPermissions() }
+    }
+
+    // MARK: Bildspalte
+
+    private var artPanel: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(String(format: "%02d", page.rawValue + 1))
+                .font(Bauhaus.condensed(150))
+                .foregroundStyle(Bauhaus.ink)
+                .contentTransition(.numericText())
+                .padding(.top, 30)
+            Rectangle().fill(Bauhaus.ink).frame(width: 120, height: 6)
+            Spacer()
+            OnboardingArt(page: page, connected: controller.isConnected)
+                .frame(height: 300)
+                .id(page)
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
+            Spacer()
+        }
+        .padding(.leading, 48)
+        .padding(.trailing, 12)
+        .animation(.spring(duration: 0.5), value: page)
+    }
+
+    // MARK: Inhalt je Seite
+
+    @ViewBuilder
+    private var content: some View {
+        switch page {
+        case .welcome:
+            VStack(alignment: .leading, spacing: 34) {
+                header("Willkommen", "Die Tafel wird zum Mac.",
+                       "TouchBridge macht dein Touch-Display zu einem großen Trackpad mit Stift.")
+                HStack(spacing: 16) {
+                    FeatureTile(shape: .circle, color: Bauhaus.blue, title: "Finger", text: "tippen, scrollen, zoomen, drehen")
+                    FeatureTile(shape: .triangle, color: Bauhaus.ink, title: "Stift", text: "feines Ende schreibt, breites radiert")
+                    FeatureTile(shape: .halfDisc, color: Bauhaus.yellow, title: "Hand", text: "wischt weg wie ein Schwamm")
+                }
+            }
+        case .permissions:
+            VStack(alignment: .leading, spacing: 26) {
+                header("Zwei Erlaubnisse", "Kurz freigeben.",
+                       "macOS fragt einmal nach, bevor eine App Berührungen lesen und in Klicks verwandeln darf.")
+                PermissionRow(color: Bauhaus.red, title: "Eingabeüberwachung",
+                              text: "damit TouchBridge die Tafel lesen darf",
+                              granted: controller.hasInputMonitoring) { controller.requestInputMonitoring() }
+                PermissionRow(color: Bauhaus.blue, title: "Bedienungshilfen",
+                              text: "damit aus Berührungen Klicks, Striche und Gesten werden",
+                              granted: controller.hasAccessibility) { controller.requestAccessibility() }
+            }
+        case .connection:
+            VStack(alignment: .leading, spacing: 26) {
+                header("Verbindung", controller.isConnected ? "Tafel gefunden." : "Tafel suchen …",
+                       controller.isConnected
+                           ? "Das Display ist verbunden und TouchBridge hat es übernommen."
+                           : "Ist das USB-Kabel des Displays am Mac? Läuft noch der Samsung-Treiber (UPDD), muss er erst aus: Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen.")
+                HStack(spacing: 12) {
+                    Rectangle().fill(controller.isConnected ? Bauhaus.blue : Bauhaus.red).frame(width: 14, height: 14)
+                    Text(controller.statusText).font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
+                }
+                if !controller.isConnected {
+                    Button("Erneut suchen") { controller.updateDisplay() }
+                        .bauhausSecondaryButton(large: true)
+                }
+            }
+        case .calibration:
+            VStack(alignment: .leading, spacing: 26) {
+                header("Kalibrierung", "Fünf Kreuze, fünf Tipps.",
+                       "Damit der Strich genau unter der Spitze liegt. Tippe jeweils in die Mitte des Kreuzes und halte kurz. Mit Esc brichst du ab.")
+                HStack(spacing: 12) {
+                    Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : Bauhaus.red).frame(width: 14, height: 14)
+                    Text(controller.calibrationText).font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
+                }
+                Button(controller.isCalibrated ? "Noch einmal kalibrieren" : "Kalibrierung starten") {
+                    controller.startCalibration()
+                }
+                .bauhausButton(Bauhaus.blue, large: true)
+            }
+        case .pen:
+            PenSettingsView(controller: controller)
+        case .gestures:
+            VStack(alignment: .leading, spacing: 22) {
+                header("Gesten", "Das kann die Tafel.",
+                       "Alle Gesten findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
+                GestureGallery(cardHeight: 120)
+            }
+        }
+    }
+
+    private func header(_ rubric: String, _ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Rubric(rubric, color: page.color == Bauhaus.yellow ? Bauhaus.ink : page.color)
+            Text(title)
+                .font(Bauhaus.display(46))
+                .foregroundStyle(Bauhaus.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(text)
+                .font(.system(size: 18))
+                .foregroundStyle(Bauhaus.ink.opacity(0.78))
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 560, alignment: .leading)
+        }
+    }
+
+    // MARK: Fußzeile
+
+    private var footer: some View {
+        HStack(spacing: 18) {
+            HStack(spacing: 8) {
+                ForEach(Page.allCases, id: \.self) { p in
+                    Rectangle()
+                        .fill(p == page ? p.color : Bauhaus.ink.opacity(0.18))
+                        .frame(width: p == page ? 34 : 14, height: 14)
+                        .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: p == page ? 2 : 0))
+                        .onTapGesture { go(to: p) }
+                }
+            }
+            .animation(.spring(duration: 0.35), value: page)
+            Spacer()
+            if page != .welcome {
+                Button("Zurück") { go(to: Page(rawValue: page.rawValue - 1) ?? .welcome) }
+                    .bauhausSecondaryButton(large: true)
+            }
+            if page == .gestures {
+                Button("Los geht’s") { onFinish() }
+                    .bauhausButton(Bauhaus.red, large: true)
+            } else {
+                Button(page == .welcome ? "Einrichten" : "Weiter") {
+                    go(to: Page(rawValue: page.rawValue + 1) ?? .gestures)
+                }
+                .bauhausButton(page == .welcome ? Bauhaus.red : Bauhaus.ink, large: true)
+            }
+        }
+    }
+
+    private func go(to p: Page) {
+        withAnimation(.spring(duration: 0.5)) { page = p }
+    }
+}
+
+private struct FeatureTile: View {
+    enum Form { case circle, triangle, halfDisc }
+    let shape: Form
+    let color: Color
+    let title: String
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Group {
+                switch shape {
+                case .circle: Circle().fill(color).overlay(Circle().stroke(Bauhaus.ink, lineWidth: 2))
+                case .triangle: Triangle().fill(color)
+                case .halfDisc: HalfDisc().fill(color).overlay(HalfDisc().stroke(Bauhaus.ink, lineWidth: 2)).padding(.top, 14)
+                }
+            }
+            .frame(width: 56, height: 50)
+            Text(title.uppercased()).font(Bauhaus.display(18)).tracking(1.2).foregroundStyle(Bauhaus.ink)
+            Text(text).font(.system(size: 14)).foregroundStyle(Bauhaus.ink.opacity(0.72))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
+        .bauhausGlass(in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+private struct PermissionRow: View {
+    let color: Color
+    let title: String
+    let text: String
+    let granted: Bool
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 18) {
+            ZStack {
+                Circle().fill(granted ? Bauhaus.blue : color)
+                Circle().stroke(Bauhaus.ink, lineWidth: 2)
+                Image(systemName: granted ? "checkmark" : "lock.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 52, height: 52)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title.uppercased()).font(Bauhaus.display(16)).tracking(1).foregroundStyle(Bauhaus.ink)
+                Text(text).font(.system(size: 14)).foregroundStyle(Bauhaus.ink.opacity(0.7))
+            }
+            Spacer()
+            if granted {
+                Text("ERLAUBT").font(Bauhaus.display(14)).tracking(1.4).foregroundStyle(Bauhaus.blue)
+            } else {
+                Button("Erlauben …", action: action).bauhausButton(color)
+            }
+        }
+        .padding(18)
+        .bauhausGlass(in: RoundedRectangle(cornerRadius: 22))
+        .animation(.spring(duration: 0.4), value: granted)
+    }
+}
+
+/// Große, ruhig bewegte Komposition je Seite.
+private struct OnboardingArt: View {
+    let page: OnboardingView.Page
+    let connected: Bool
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let time = timeline.date.timeIntervalSinceReferenceDate
+            Canvas { ctx, size in
+                let s = min(size.width, size.height)
+                let c = CGPoint(x: size.width / 2, y: size.height / 2)
+                switch page {
+                case .welcome: welcome(ctx, s, c, time)
+                case .permissions: permissions(ctx, s, c, time)
+                case .connection: connection(ctx, s, c, time)
+                case .calibration: calibration(ctx, s, c, time)
+                case .pen: pen(ctx, s, c, time)
+                case .gestures: gestures(ctx, s, c, time)
+                }
+            }
+        }
+    }
+
+    /// Tafel auf Rollständer (wie das App-Icon), ein roter Strich schreibt sich selbst.
+    private func board(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint) -> CGRect {
+        let frame = CGRect(x: c.x - s * 0.46, y: c.y - s * 0.42, width: s * 0.92, height: s * 0.56)
+        ctx.fill(Path(frame), with: .color(.white))
+        ctx.stroke(Path(frame), with: .color(Bauhaus.ink), lineWidth: 5)
+        ctx.fill(Path(CGRect(x: c.x - 5, y: frame.maxY, width: 10, height: s * 0.28)), with: .color(Bauhaus.ink))
+        ctx.fill(Path(CGRect(x: c.x - s * 0.26, y: frame.maxY + s * 0.28, width: s * 0.52, height: 10)), with: .color(Bauhaus.ink))
+        for dx in [-0.24, 0.24] {
+            let wc = CGPoint(x: c.x + s * dx, y: frame.maxY + s * 0.33)
+            ctx.fill(Path(ellipseIn: CGRect(x: wc.x - 9, y: wc.y - 9, width: 18, height: 18)), with: .color(Bauhaus.ink))
+        }
+        return frame
+    }
+
+    private func welcome(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        let frame = board(ctx, s, c)
+        let t = (time / 4).truncatingRemainder(dividingBy: 1)
+        let k = min(1, t / 0.7)
+        var path = Path()
+        let steps = 90
+        for i in 0...Int(Double(steps) * k) {
+            let q = Double(i) / Double(steps)
+            let x = frame.minX + frame.width * (0.12 + 0.72 * q)
+            let y = frame.midY - frame.height * 0.18 * sin(q * .pi * 4) * (0.5 + 0.5 * cos(q * .pi))
+            if i == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
+        }
+        var faded = ctx
+        faded.opacity = t > 0.9 ? (1 - (t - 0.9) / 0.1) : 1
+        faded.stroke(path, with: .color(Bauhaus.red), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+        let dot = CGPoint(x: frame.maxX - frame.width * 0.12, y: frame.maxY - frame.height * 0.2)
+        let pulse = 1 + 0.15 * sin(time * 3)
+        let r = 14 * pulse
+        ctx.fill(Path(ellipseIn: CGRect(x: dot.x - r, y: dot.y - r, width: 2 * r, height: 2 * r)), with: .color(Bauhaus.blue))
+    }
+
+    private func permissions(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        let swing = sin(time * 1.2) * 0.12
+        var g = ctx
+        g.translateBy(x: c.x, y: c.y)
+        g.rotate(by: .radians(swing))
+        g.fill(Path(ellipseIn: CGRect(x: -s * 0.42, y: -s * 0.42, width: s * 0.5, height: s * 0.5)), with: .color(Bauhaus.red))
+        g.fill(Path(CGRect(x: -s * 0.02, y: -s * 0.1, width: s * 0.42, height: s * 0.42)), with: .color(Bauhaus.blue))
+        // Schlüssel aus Grundformen
+        g.stroke(Path(ellipseIn: CGRect(x: -s * 0.36, y: -s * 0.36, width: s * 0.22, height: s * 0.22)), with: .color(.white), lineWidth: 8)
+        g.fill(Path(CGRect(x: -s * 0.14, y: -s * 0.27, width: s * 0.34, height: 8)), with: .color(.white))
+        g.fill(Path(CGRect(x: s * 0.1, y: -s * 0.27, width: 8, height: s * 0.08)), with: .color(.white))
+    }
+
+    private func connection(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        let frame = board(ctx, s, c)
+        let center = CGPoint(x: frame.midX, y: frame.midY)
+        for i in 0..<3 {
+            let k = ((time / 2.2) + Double(i) / 3).truncatingRemainder(dividingBy: 1)
+            let r = s * 0.08 + s * 0.4 * k
+            ctx.stroke(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r)),
+                       with: .color((connected ? Bauhaus.blue : Bauhaus.red).opacity(1 - k)), lineWidth: 4)
+        }
+        ctx.fill(Path(ellipseIn: CGRect(x: center.x - 16, y: center.y - 16, width: 32, height: 32)),
+                 with: .color(connected ? Bauhaus.blue : Bauhaus.red))
+    }
+
+    private func calibration(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        let rect = CGRect(x: c.x - s * 0.46, y: c.y - s * 0.32, width: s * 0.92, height: s * 0.64)
+        ctx.fill(Path(rect), with: .color(.white))
+        ctx.stroke(Path(rect), with: .color(Bauhaus.ink), lineWidth: 5)
+        let active = Int(time / 0.9) % Calibration.targets.count
+        for (i, target) in Calibration.targets.enumerated() {
+            let p = CGPoint(x: rect.minX + rect.width * target.x, y: rect.minY + rect.height * target.y)
+            let arm: CGFloat = i == active ? 24 : 12
+            var cross = Path()
+            cross.move(to: CGPoint(x: p.x - arm, y: p.y))
+            cross.addLine(to: CGPoint(x: p.x + arm, y: p.y))
+            cross.move(to: CGPoint(x: p.x, y: p.y - arm))
+            cross.addLine(to: CGPoint(x: p.x, y: p.y + arm))
+            ctx.stroke(cross, with: .color(Bauhaus.ink), lineWidth: i == active ? 4 : 2)
+            if i == active {
+                ctx.fill(Path(ellipseIn: CGRect(x: p.x - 9, y: p.y - 9, width: 18, height: 18)), with: .color(Bauhaus.red))
+            }
+        }
+    }
+
+    private func pen(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        var g = ctx
+        g.translateBy(x: c.x, y: c.y)
+        g.rotate(by: .radians(-0.7 + sin(time * 0.8) * 0.15))
+        let L = s * 0.95
+        let h = s * 0.1
+        var cone = Path()
+        cone.move(to: CGPoint(x: -L / 2, y: 0))
+        cone.addLine(to: CGPoint(x: -L / 2 + s * 0.18, y: -h / 2))
+        cone.addLine(to: CGPoint(x: -L / 2 + s * 0.18, y: h / 2))
+        cone.closeSubpath()
+        g.fill(cone, with: .color(Bauhaus.ink))
+        g.fill(Path(CGRect(x: -L / 2 + s * 0.18, y: -h / 2, width: L - s * 0.32, height: h)), with: .color(Bauhaus.ink))
+        g.fill(Path(CGRect(x: -L / 2 + s * 0.28, y: -h / 2, width: s * 0.16, height: h)), with: .color(Bauhaus.blue))
+        let cap = CGRect(x: L / 2 - s * 0.14, y: -h * 0.7, width: s * 0.14, height: h * 1.4)
+        g.fill(Path(cap), with: .color(Bauhaus.yellow))
+        g.stroke(Path(cap), with: .color(Bauhaus.ink), lineWidth: 4)
+    }
+
+    private func gestures(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        let spread = 0.5 + 0.5 * sin(time * 1.4)
+        let size = s * (0.45 + 0.25 * spread)
+        var g = ctx
+        g.translateBy(x: c.x, y: c.y)
+        g.rotate(by: .radians(time * 0.25))
+        g.fill(Path(ellipseIn: CGRect(x: -size * 0.5, y: -size * 0.5, width: size * 0.62, height: size * 0.62)), with: .color(Bauhaus.yellow))
+        g.fill(Path(CGRect(x: -size * 0.05, y: -size * 0.12, width: size * 0.55, height: size * 0.55)), with: .color(Bauhaus.red))
+        var tri = Path()
+        tri.move(to: CGPoint(x: -size * 0.5, y: size * 0.48))
+        tri.addLine(to: CGPoint(x: -size * 0.2, y: -size * 0.05))
+        tri.addLine(to: CGPoint(x: size * 0.1, y: size * 0.48))
+        tri.closeSubpath()
+        g.fill(tri, with: .color(Bauhaus.blue))
+        let r = s * (0.22 + 0.2 * spread)
+        for sign in [-1.0, 1.0] {
+            let p = CGPoint(x: c.x + sign * r * 0.8, y: c.y - sign * r * 0.6)
+            ctx.fill(Path(ellipseIn: CGRect(x: p.x - 16, y: p.y - 16, width: 32, height: 32)), with: .color(Bauhaus.blue))
+            ctx.stroke(Path(ellipseIn: CGRect(x: p.x - 16, y: p.y - 16, width: 32, height: 32)), with: .color(Bauhaus.ink), lineWidth: 3)
+        }
+    }
+}

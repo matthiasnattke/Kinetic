@@ -442,6 +442,68 @@ struct EraserTests {
         #expect(out.contains(.eraser(entering: true, at: Point(0.5, 0.5))))
     }
 
+    @Test mutating func thickPenEndErases() {
+        let thick = TouchContact(id: 1, tip: true, x: 0.4, y: 0.4, width: 4.0 / 255, height: 4.0 / 255)
+        #expect(engine.process([thick], at: 0) == [
+            .move(Point(0.4, 0.4)), .eraser(entering: true, at: Point(0.4, 0.4)),
+            .down(Point(0.4, 0.4), clickCount: 1, pressure: 1),
+        ])
+        var moved = thick
+        moved.x = 0.42
+        #expect(engine.process([moved], at: 0.01) == [.drag(Point(0.42, 0.4), pressure: 1)])
+        #expect(engine.process([], at: 0.02) == [
+            .up(Point(0.42, 0.4), clickCount: 1), .eraser(entering: false, at: Point(0.42, 0.4)),
+        ])
+    }
+
+    @Test mutating func thinPenEndWrites() {
+        let thin = TouchContact(id: 1, tip: true, x: 0.4, y: 0.4, width: 2.0 / 255, height: 2.0 / 255)
+        #expect(engine.process([thin], at: 0) == [.move(Point(0.4, 0.4)), .down(Point(0.4, 0.4), clickCount: 1, pressure: 1)])
+    }
+
+    @Test mutating func thickPenWritesWhenSwitchedOff() {
+        engine.config.thickPenFunction = .write
+        let thick = TouchContact(id: 1, tip: true, x: 0.4, y: 0.4, width: 4.0 / 255, height: 4.0 / 255)
+        #expect(engine.process([thick], at: 0) == [.move(Point(0.4, 0.4)), .down(Point(0.4, 0.4), clickCount: 1, pressure: 1)])
+    }
+
+    @Test mutating func penEndSetToOperateActsLikeFinger() {
+        engine.config.thickPenFunction = .operate
+        let thick = TouchContact(id: 1, tip: true, x: 0.4, y: 0.4, width: 4.0 / 255, height: 4.0 / 255)
+        #expect(engine.process([thick], at: 0) == [.move(Point(0.4, 0.4))])
+        #expect(engine.process([], at: 0.1) == [
+            .down(Point(0.4, 0.4), clickCount: 1, pressure: 1), .up(Point(0.4, 0.4), clickCount: 1),
+        ])
+    }
+
+    @Test mutating func thinPenEndCanErase() {
+        engine.config.thinPenFunction = .erase
+        let thin = TouchContact(id: 1, tip: true, x: 0.4, y: 0.4, width: 2.0 / 255, height: 2.0 / 255)
+        #expect(engine.process([thin], at: 0).contains(.eraser(entering: true, at: Point(0.4, 0.4))))
+    }
+
+    @Test mutating func palmIgnoredWhenSwitchedOff() {
+        engine.config.palmErases = false
+        #expect(engine.process([palm(1, 0.5, 0.5)], at: 0) == [])
+        #expect(engine.process([palm(1, 0.6, 0.5)], at: 0.02) == [])
+        #expect(engine.process([], at: 0.04) == [])
+    }
+
+    @Test func contactKinds() {
+        let e = GestureEngine(mode: .auto)
+        #expect(e.kind(of: TouchContact(id: 1, tip: true, x: 0, y: 0, width: 2.0 / 255)) == .thinPen)
+        #expect(e.kind(of: TouchContact(id: 1, tip: true, x: 0, y: 0, width: 4.0 / 255)) == .thickPen)
+        #expect(e.kind(of: TouchContact(id: 1, tip: true, x: 0, y: 0, width: 8.0 / 255)) == .finger)
+        #expect(e.kind(of: TouchContact(id: 1, tip: true, x: 0, y: 0, width: 82.0 / 255)) == .palm)
+    }
+
+    @Test mutating func thickPenErasesInDrawMode() {
+        engine.mode = .draw
+        _ = engine.process([], at: 0)
+        let thick = TouchContact(id: 1, tip: true, x: 0.4, y: 0.4, width: 4.0 / 255, height: 4.0 / 255)
+        #expect(engine.process([thick], at: 0.01).contains(.eraser(entering: true, at: Point(0.4, 0.4))))
+    }
+
     @Test mutating func modeSwitchWhileIdleKeepsNextTouch() {
         engine.mode = .standard
         #expect(engine.process([touch(1, 0.5, 0.5)], at: 0) == [.move(Point(0.5, 0.5))])
