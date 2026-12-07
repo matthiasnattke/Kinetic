@@ -57,6 +57,10 @@ struct PenSettingsView: View {
 
             Rectangle().fill(Bauhaus.ink).frame(height: 2)
 
+            PenPracticeBoard(controller: controller)
+
+            Rectangle().fill(Bauhaus.ink).frame(height: 2)
+
             VStack(alignment: .leading, spacing: 8) {
                 Legend(color: Bauhaus.ink, title: "Schreiben", text: "zeichnet einen Strich.")
                 Legend(color: Bauhaus.red, title: "Radieren", text: "löscht. In Miro und Goodnotes schaltet Kinetic dafür per Tastenkürzel um (E = Radiergummi, danach P = Stift).")

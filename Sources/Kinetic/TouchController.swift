@@ -34,6 +34,10 @@ final class TouchController: ObservableObject {
     /// Zuletzt aufgesetzter Kontakt – für die Anzeige im Einstellungsfenster.
     @Published private(set) var lastContact: ContactKind?
     @Published private(set) var lastContactTime = Date.distantPast
+    /// Werkzeug des laufenden Strichs – für die Übungstafel in den Einstellungen.
+    @Published private(set) var strokeTool = StrokeTool.write
+
+    enum StrokeTool { case write, erasePen, erasePalm }
     @Published private(set) var statusText = "Startet …"
     @Published private(set) var isConnected = false
     @Published private(set) var hasInputMonitoring = false
@@ -241,9 +245,15 @@ final class TouchController: ObservableObject {
         if !out.isEmpty { Diag.log.notice("Gesten: \(String(describing: out), privacy: .public)") }
         let erasing = out.contains { if case .eraser(true, _) = $0 { return true } else { return false } }
         let erased = out.contains { if case .eraser(false, _) = $0 { return true } else { return false } }
-        if erasing { tools.beginErase() }
+        if erasing {
+            strokeTool = lastContact == .palm ? .erasePalm : .erasePen
+            tools.beginErase()
+        }
         poster.post(out, mapping: mapping, asTablet: engine.lastOutputIsPen)
-        if erased { tools.endErase() }
+        if erased {
+            tools.endErase()
+            strokeTool = .write
+        }
     }
 
     private func handle(_ sample: PenSample) {

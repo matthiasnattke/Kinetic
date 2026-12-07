@@ -126,6 +126,8 @@ struct SettingsRoot: View {
                     .font(.system(size: 14))
                     .foregroundStyle(Bauhaus.ink.opacity(0.75))
             }
+            GesturePractice()
+            Rectangle().fill(Bauhaus.ink).frame(height: 2)
             GestureGallery()
         }
     }
