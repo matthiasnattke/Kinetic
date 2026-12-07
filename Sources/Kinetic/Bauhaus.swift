@@ -118,18 +118,13 @@ extension View {
         }
     }
 
-    /// Hauptschaltfläche: Glas in einer Grundfarbe.
+    /// Hauptschaltfläche: getöntes Liquid Glass in einer Grundfarbe.
     @ViewBuilder
     func bauhausButton(_ color: Color = Bauhaus.red, large: Bool = false) -> some View {
         if #available(macOS 26.0, *) {
-            self.font(Bauhaus.display(large ? 20 : 14))
-                .padding(.horizontal, large ? 18 : 6)
-                .padding(.vertical, large ? 6 : 2)
-                .buttonStyle(.glassProminent)
-                .tint(color)
-                .controlSize(large ? .extraLarge : .large)
+            self.buttonStyle(GlassTintButtonStyle(color: color, large: large))
         } else {
-            self.buttonStyle(BauhausButtonStyle(fill: color, large: large))
+            self.buttonStyle(BauhausButtonStyle(fill: color, foreground: color == Bauhaus.yellow ? Bauhaus.ink : .white, large: large))
         }
     }
 
@@ -137,15 +132,38 @@ extension View {
     @ViewBuilder
     func bauhausSecondaryButton(large: Bool = false) -> some View {
         if #available(macOS 26.0, *) {
-            self.font(Bauhaus.heading(large ? 18 : 13))
-                .foregroundStyle(Bauhaus.ink)
-                .padding(.horizontal, large ? 14 : 4)
-                .padding(.vertical, large ? 6 : 2)
-                .buttonStyle(.glass)
-                .controlSize(large ? .extraLarge : .large)
+            self.buttonStyle(GlassTintButtonStyle(color: nil, large: large))
         } else {
             self.buttonStyle(BauhausButtonStyle(fill: Bauhaus.paper, foreground: Bauhaus.ink, large: large))
         }
+    }
+}
+
+/// Schaltfläche aus Liquid Glass, wahlweise in einer Grundfarbe getönt (macOS 26+).
+@available(macOS 26.0, *)
+struct GlassTintButtonStyle: ButtonStyle {
+    let color: Color?
+    var large = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let text: Color = color == nil || color == Bauhaus.yellow ? Bauhaus.ink : .white
+        configuration.label
+            .font(color == nil ? Bauhaus.heading(large ? 18 : 14) : Bauhaus.display(large ? 20 : 15))
+            .tracking(0.6)
+            .foregroundStyle(text)
+            .padding(.horizontal, large ? 30 : 18)
+            .padding(.vertical, large ? 15 : 9)
+            .background {
+                if let color {
+                    // Kräftige, leicht durchscheinende Grundfarbe unter dem Glas
+                    Capsule().fill(LinearGradient(colors: [color.opacity(0.92), color.opacity(0.72)],
+                                                  startPoint: .top, endPoint: .bottom))
+                }
+            }
+            .contentShape(Capsule())
+            .glassEffect(.regular.interactive(), in: Capsule())
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(duration: 0.25), value: configuration.isPressed)
     }
 }
 

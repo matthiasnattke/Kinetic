@@ -127,18 +127,44 @@ final class TouchController: ObservableObject {
     // MARK: - Berechtigungen
 
     func refreshPermissions() {
-        hasInputMonitoring = IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
+        let input = IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
+        if input, !hasInputMonitoring, !isConnected {
+            // Gerade erlaubt: Gerät neu öffnen, damit es ohne Neustart der App läuft
+            service.stop()
+            service.start()
+        }
+        hasInputMonitoring = input
         hasAccessibility = CGPreflightPostEventAccess()
     }
 
+    // Erst die Abfrage von macOS zeigen (sie trägt Kinetic in die Liste ein); die Systemeinstellungen
+    // öffnen sich verzögert, sonst verdecken sie die Abfrage und es entsteht kein Eintrag.
     func requestInputMonitoring() {
         _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
-        open("x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
+        openLater("x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent") { [weak self] in
+            self?.hasInputMonitoring == false
+        }
     }
 
     func requestAccessibility() {
         _ = CGRequestPostEventAccess()
-        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        openLater("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { [weak self] in
+            self?.hasAccessibility == false
+        }
+    }
+
+    /// Zeigt Kinetic im Finder – zum Hineinziehen in die Liste, falls es dort nicht von selbst erscheint.
+    func revealAppInFinder() {
+        NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+    }
+
+    private func openLater(_ url: String, if condition: @escaping () -> Bool) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            MainActor.assumeIsolated {
+                self?.refreshPermissions()
+                if condition() { self?.open(url) }
+            }
+        }
     }
 
     private func open(_ url: String) {

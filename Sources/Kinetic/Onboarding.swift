@@ -100,6 +100,16 @@ struct OnboardingView: View {
                 PermissionRow(color: Bauhaus.blue, title: "Bedienungshilfen",
                               text: "damit aus Berührungen Klicks, Striche und Gesten werden",
                               granted: controller.hasAccessibility) { controller.requestAccessibility() }
+                if !controller.hasInputMonitoring || !controller.hasAccessibility {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Kinetic fehlt in der Liste? Zieh die App aus dem Finder hinein oder füge sie mit + hinzu. Ältere Einträge wie TouchBridge, Gestenwerk oder Kinetik kannst du mit − entfernen.")
+                            .font(.system(size: 14))
+                            .foregroundStyle(Bauhaus.ink.opacity(0.7))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button("Kinetic im Finder zeigen") { controller.revealAppInFinder() }
+                            .bauhausSecondaryButton()
+                    }
+                }
             }
         case .connection:
             VStack(alignment: .leading, spacing: 26) {
