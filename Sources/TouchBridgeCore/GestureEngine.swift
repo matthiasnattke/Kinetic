@@ -15,6 +15,8 @@ public struct Point: Equatable, Sendable {
 }
 
 public enum InputMode: String, CaseIterable, Sendable {
+    /// Stift zeichnet sofort, Finger bedienen wie ein Trackpad (Erkennung über die Kontaktbreite).
+    case auto
     /// Wie ein Trackpad: Tippen = Klick, Halten = Rechtsklick, 2 Finger = Scrollen.
     case standard
     /// Zum Schreiben/Zeichnen (z. B. Miro): jeder Strich startet sofort, als Stift mit Druck.
@@ -48,6 +50,8 @@ public struct GestureConfig: Sendable {
     public var momentumMinSpeed = 0.02
     /// Kontakte breiter/höher als dies gelten im Zeichenmodus als Handballen.
     public var palmSize = 0.06
+    /// Kontakte bis zu dieser Breite gelten als Stift. Samsung-Display: Stift 2 bzw. 4, Finger 8 von 255.
+    public var penMaxWidth = 0.024
     public init() {}
 }
 
@@ -73,6 +77,10 @@ public struct GestureEngine: Sendable {
     private var momentum: (vx: Double, vy: Double, lastTime: Double)?
     private var lastTap: (time: Double, point: Point, count: Int)?
 
+    /// True, wenn die zuletzt gelieferten Ausgaben zu einem Stift-Strich gehören
+    /// (die App sendet sie dann als Grafiktablett-Ereignisse).
+    public private(set) var lastOutputIsPen = false
+
     public init(mode: InputMode = .standard, config: GestureConfig = GestureConfig()) {
         self.mode = mode
         self.config = config
@@ -93,11 +101,57 @@ public struct GestureEngine: Sendable {
             out.append(.momentum(dx: 0, dy: 0, phase: .ended))
             momentum = nil
         }
+        let wasDrawing = isDrawing
         switch mode {
+        case .auto: out += auto(active, time)
         case .standard: out += standard(active, time)
         case .draw: out += draw(active, time)
         }
+        lastOutputIsPen = mode == .draw || wasDrawing || isDrawing
         return out
+    }
+
+    private var isDrawing: Bool {
+        if case .drawing = state { return true }
+        return false
+    }
+
+    public func isPen(_ c: TouchContact) -> Bool {
+        guard let w = c.width else { return false }
+        return w <= config.penMaxWidth
+    }
+
+    // MARK: - Automatisch
+
+    private mutating func auto(_ active: [TouchContact], _ time: Double) -> [GestureOutput] {
+        if case let .drawing(id, last) = state {
+            // Stift-Strich läuft: Finger und Hand werden ignoriert
+            guard let c = active.first(where: { $0.id == id }) else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                return [.up(last, clickCount: 1)]
+            }
+            let p = Point(c.x, c.y)
+            state = .drawing(id: id, last: p)
+            return p == last ? [] : [.drag(p, pressure: c.pressure ?? 1)]
+        }
+        let pens = active.filter(isPen)
+        if let pen = pens.first {
+            switch state {
+            case .idle, .pending, .holdFired, .waitAllUp:
+                // Stift setzt auf – auch wenn noch eine Hand aufliegt oder ein Finger noch unentschieden war
+                return startStroke(pen)
+            default:
+                break // laufendes Ziehen/Scrollen mit Fingern nicht unterbrechen
+            }
+        }
+        return standard(active.filter { !isPen($0) }, time)
+    }
+
+    private mutating func startStroke(_ c: TouchContact) -> [GestureOutput] {
+        let p = Point(c.x, c.y)
+        state = .drawing(id: c.id, last: p)
+        lastTap = nil
+        return [.move(p), .down(p, clickCount: 1, pressure: c.pressure ?? 1)]
     }
 
     /// Regelmäßig aufrufen (z. B. 120 ×/s): Halten → Rechtsklick und Scroll-Schwung.

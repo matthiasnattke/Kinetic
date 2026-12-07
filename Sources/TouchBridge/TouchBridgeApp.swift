@@ -10,7 +10,7 @@ struct TouchBridgeApp: App {
             MenuContent(controller: controller)
         } label: {
             Image(systemName: controller.isConnected
-                  ? (controller.mode == .draw ? "pencil.tip" : "hand.point.up.left.fill")
+                  ? (controller.mode == .draw ? "pencil.tip" : controller.mode == .auto ? "hand.draw.fill" : "hand.point.up.left.fill")
                   : "hand.point.up.left")
         }
     }
@@ -24,8 +24,9 @@ struct MenuContent: View {
         Text("Bildschirm: \(controller.displayName)")
         Divider()
         Picker("Modus", selection: $controller.mode) {
-            Text("Standard – wie ein Trackpad").tag(InputMode.standard)
-            Text("Zeichnen – z. B. Miro").tag(InputMode.draw)
+            Text("Automatisch – Stift zeichnet, Finger bedienen").tag(InputMode.auto)
+            Text("Nur bedienen – alles wie ein Trackpad").tag(InputMode.standard)
+            Text("Nur zeichnen – auch Finger zeichnen").tag(InputMode.draw)
         }
         .pickerStyle(.inline)
         Toggle("Touch aktiv", isOn: $controller.isEnabled)

@@ -15,12 +15,15 @@ es enthält keinen Code und keine Analyse von UPDD.
 
 ## Was die App kann
 
-- **Standard – wie ein Trackpad**
+- **Automatisch (Standard)** – das Display meldet Stift und Finger mit unterschiedlicher Kontaktbreite:
+  der Stift zeichnet sofort, Finger bedienen wie ein Trackpad, die aufliegende Hand stört keinen Strich
+- **Kalibrieren** – 5 Zielkreuze antippen (Finger oder Stift), danach Restabweichung im Menü
+- **Nur bedienen – wie ein Trackpad**
   - Tippen = Klick, zweimal tippen = Doppelklick
   - Ziehen = Klicken und Ziehen (startet dort, wo der Finger aufgesetzt hat)
   - Halten = Rechtsklick, mit zwei Fingern tippen = Rechtsklick
   - Mit zwei Fingern ziehen = Scrollen mit Schwung und Gummiband-Effekt wie beim Trackpad
-- **Zeichnen – z. B. Miro**
+- **Nur zeichnen** – auch Finger zeichnen
   - Kein Warten auf Gesten: Der Strich beginnt beim ersten Kontakt
   - Ereignisse als Grafiktablett-Stift mit Druck – Browser melden „pen“ mit Druckstärke
   - Handballen (große Kontaktfläche) wird ignoriert, ein zweiter Finger unterbricht keinen Strich

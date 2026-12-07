@@ -31,8 +31,23 @@ Descriptor gelesen am 07.12.2026 mit `upddutils diag`, liegt als Test-Fixture un
 X/Y-Einheit: Zoll mit Exponent −2 → physisch 0…16,00 × 0…10,00 Zoll im Descriptor
 (Angabe des Herstellers, entspricht nicht unbedingt der echten Größe).
 
-## Offene Fragen am Gerät
+## Gemessen am Gerät (07.12.2026)
 
-- Liefert das Display echten Druck, oder ist der Wert konstant? (UPDD rechnet mit max. 512)
-- Wie verlässlich sind Breite/Höhe für die Handballen-Erkennung?
-- Abtastrate pro Finger
+| Größe | Ergebnis |
+|---|---|
+| Pakete pro Sekunde bei einem Finger | 100–186 |
+| Zittern im Stillstand | Standardabweichung 0,0001 (unter 1 Pixel) |
+| Druck | immer 512 von 1024 – kein echter Druck |
+| Breite/Höhe | fester Wert je Werkzeug: **Stift fein 2, Stift breit 4, Finger 8** (von 255) |
+| Stift-Report 5 | wird nicht benutzt – der Stift kommt als Kontakt in Report 1 |
+| Report-ID im IOHID-Puffer | ja, 52 Byte inkl. ID |
+| Exklusiv öffnen (Seize) | klappt ohne Root |
+| Kalibrierung | roh bereits genau; größte Abweichung ca. 0,6 % am unteren Rand, nach Kalibrierung ~3 pt |
+
+Folgen für TouchBridge:
+
+- **Stift und Finger werden über die Breite unterschieden** (Modus „Automatisch“, Grenze 0,024 ≈ 6/255).
+  Damit ist kein Umschalten nötig: Stift zeichnet sofort, Finger bedienen wie ein Trackpad,
+  aufliegende Hand wird während eines Strichs ignoriert.
+- Fester Druckwert wird nicht weitergegeben (`PressureFilter`), Programme nehmen vollen Druck an.
+- Handballen-Erkennung über die Größe ist nicht möglich (Hand meldet ebenfalls 8).

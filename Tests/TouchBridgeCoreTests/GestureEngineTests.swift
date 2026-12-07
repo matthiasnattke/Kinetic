@@ -153,3 +153,75 @@ struct DrawGestureTests {
         #expect(engine.process([touch(2, 0.5, 0.5)], at: 0.1) == [.move(Point(0.5, 0.5))])
     }
 }
+
+private func pen(_ id: Int, _ x: Double, _ y: Double) -> TouchContact {
+    TouchContact(id: id, tip: true, x: x, y: y, width: 2.0 / 255, height: 2.0 / 255, pressure: nil)
+}
+
+private func finger(_ id: Int, _ x: Double, _ y: Double) -> TouchContact {
+    TouchContact(id: id, tip: true, x: x, y: y, width: 8.0 / 255, height: 8.0 / 255, pressure: nil)
+}
+
+@Suite("Automatisch: Stift zeichnet, Finger bedienen")
+struct AutoGestureTests {
+    var engine = GestureEngine(mode: .auto)
+
+    @Test mutating func penDrawsImmediately() {
+        #expect(engine.process([pen(1, 0.2, 0.2)], at: 0) == [.move(Point(0.2, 0.2)), .down(Point(0.2, 0.2), clickCount: 1, pressure: 1)])
+        #expect(engine.lastOutputIsPen)
+        #expect(engine.process([pen(1, 0.2005, 0.2)], at: 0.007) == [.drag(Point(0.2005, 0.2), pressure: 1)])
+        #expect(engine.process([], at: 0.014) == [.up(Point(0.2005, 0.2), clickCount: 1)])
+        #expect(engine.lastOutputIsPen) // das Loslassen gehört noch zum Strich
+    }
+
+    @Test mutating func thickPenTipCountsAsPen() {
+        let thick = TouchContact(id: 1, tip: true, x: 0.5, y: 0.5, width: 4.0 / 255, height: 4.0 / 255)
+        #expect(engine.process([thick], at: 0).contains(.down(Point(0.5, 0.5), clickCount: 1, pressure: 1)))
+    }
+
+    @Test mutating func fingerBehavesLikeTrackpad() {
+        #expect(engine.process([finger(1, 0.5, 0.5)], at: 0) == [.move(Point(0.5, 0.5))])
+        #expect(!engine.lastOutputIsPen)
+        #expect(engine.process([], at: 0.1).contains(.up(Point(0.5, 0.5), clickCount: 1)))
+        #expect(!engine.lastOutputIsPen)
+    }
+
+    @Test mutating func restingHandDoesNotBlockPen() {
+        // Hand liegt auf (wird zu Halten/Rechtsklick), dann kommt der Stift
+        _ = engine.process([finger(1, 0.8, 0.8)], at: 0)
+        _ = engine.tick(at: 0.6)
+        let out = engine.process([finger(1, 0.8, 0.8), pen(2, 0.3, 0.3)], at: 0.7)
+        #expect(out == [.move(Point(0.3, 0.3)), .down(Point(0.3, 0.3), clickCount: 1, pressure: 1)])
+    }
+
+    @Test mutating func fingersIgnoredWhileWriting() {
+        _ = engine.process([pen(1, 0.3, 0.3)], at: 0)
+        let out = engine.process([pen(1, 0.31, 0.3), finger(2, 0.7, 0.7), finger(3, 0.75, 0.7)], at: 0.01)
+        #expect(out == [.drag(Point(0.31, 0.3), pressure: 1)])
+        // Stift weg, Hand liegt noch: kein Klick, keine Geste
+        #expect(engine.process([finger(2, 0.7, 0.7)], at: 0.02) == [.up(Point(0.31, 0.3), clickCount: 1)])
+        #expect(engine.process([finger(2, 0.7, 0.7)], at: 0.5) == [])
+        #expect(engine.tick(at: 1.5) == [])
+        #expect(engine.process([], at: 1.6) == [])
+    }
+
+    @Test mutating func penDuringUndecidedFingerTakesOver() {
+        _ = engine.process([finger(1, 0.8, 0.8)], at: 0)
+        let out = engine.process([finger(1, 0.8, 0.8), pen(2, 0.2, 0.2)], at: 0.05)
+        #expect(out.contains(.down(Point(0.2, 0.2), clickCount: 1, pressure: 1)))
+        #expect(!out.contains(.rightClick(Point(0.8, 0.8))))
+    }
+
+    @Test mutating func twoFingerScrollStillWorks() {
+        _ = engine.process([finger(1, 0.4, 0.5), finger(2, 0.6, 0.5)], at: 0)
+        let out = engine.process([finger(1, 0.4, 0.55), finger(2, 0.6, 0.55)], at: 0.016)
+        guard case .scroll(_, _, .began)? = out.first else {
+            Issue.record("kein Scrollen: \(out)")
+            return
+        }
+    }
+
+    @Test mutating func contactWithoutWidthIsFinger() {
+        #expect(!engine.isPen(TouchContact(id: 1, tip: true, x: 0, y: 0)))
+    }
+}

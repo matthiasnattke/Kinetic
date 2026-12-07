@@ -9,7 +9,7 @@ final class TouchController: ObservableObject {
     @Published var mode: InputMode {
         didSet {
             engine.mode = mode
-            UserDefaults.standard.set(mode.rawValue, forKey: "mode")
+            UserDefaults.standard.set(mode.rawValue, forKey: "inputMode")
         }
     }
     @Published var isEnabled = true
@@ -39,7 +39,7 @@ final class TouchController: ObservableObject {
     private var screenObserver: NSObjectProtocol?
 
     init() {
-        let saved = UserDefaults.standard.string(forKey: "mode").flatMap(InputMode.init(rawValue:)) ?? .standard
+        let saved = UserDefaults.standard.string(forKey: "inputMode").flatMap(InputMode.init(rawValue:)) ?? .auto
         mode = saved
         engine = GestureEngine(mode: saved)
         if let data = UserDefaults.standard.data(forKey: "calibration"),
@@ -145,7 +145,7 @@ final class TouchController: ObservableObject {
         let frame = raw.map { pressure.filter(calibration.apply($0)) }
         let out = engine.process(frame, at: now())
         if !out.isEmpty { Diag.log.debug("Gesten: \(String(describing: out), privacy: .public)") }
-        poster.post(out, mapping: mapping, asTablet: mode == .draw)
+        poster.post(out, mapping: mapping, asTablet: engine.lastOutputIsPen)
     }
 
     private func handle(_ sample: PenSample) {
@@ -228,7 +228,7 @@ final class TouchController: ObservableObject {
                 guard let self, self.isEnabled else { return }
                 let out = self.engine.tick(at: self.now())
                 if !out.isEmpty {
-                    self.poster.post(out, mapping: self.mapping, asTablet: self.mode == .draw)
+                    self.poster.post(out, mapping: self.mapping, asTablet: false)
                 }
             }
         }
