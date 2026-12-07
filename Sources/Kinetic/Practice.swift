@@ -475,44 +475,60 @@ struct GesturePractice: View {
         .buttonStyle(.plain)
     }
 
+    /// Oben die Aufgabe (mit kleiner Animation), unten die Rückmeldung – beides in eigenen Leisten,
+    /// damit keine Form den Text überdeckt. Dazwischen die Spielfläche.
     private var stage: some View {
-        ZStack(alignment: .topLeading) {
-            GeometryReader { geo in
-                Canvas { ctx, size in model.draw(ctx, size: size) }
-                    .onAppear { model.size = geo.size }
-                    .onChange(of: geo.size) { _, s in model.size = s }
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(model.lesson.task).font(Bauhaus.display(16)).foregroundStyle(Bauhaus.ink)
+                    Text(model.lesson.detail).font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.7))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                if let demo = model.lesson.demo {
+                    TimelineView(.animation) { tl in
+                        Canvas { ctx, size in
+                            let t = (tl.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
+                            demo.draw(DemoCanvas(ctx: ctx, size: size), t)
+                        }
+                    }
+                    .frame(width: 84, height: 52)
+                    .background(Bauhaus.paper)
+                    .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 1.5))
+                }
             }
-            GeometryReader { geo in
-                GestureCatcher(layoutSize: geo.size) { model.handle($0) }
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(model.lesson.task).font(Bauhaus.display(17)).foregroundStyle(Bauhaus.ink)
-                Text(model.lesson.detail).font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.65))
-            }
-            .padding(14)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
+            .background(Color.white.opacity(0.75))
             .allowsHitTesting(false)
 
-            if let demo = model.lesson.demo {
-                TimelineView(.animation) { tl in
-                    Canvas { ctx, size in
-                        let t = (tl.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
-                        demo.draw(DemoCanvas(ctx: ctx, size: size), t)
-                    }
-                }
-                .frame(width: 120, height: 84)
-                .background(Bauhaus.paper)
-                .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 1.5))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(12)
-                .allowsHitTesting(false)
-            }
+            Rectangle().fill(Bauhaus.ink).frame(height: 1.5)
 
-            Text(model.feedback)
+            ZStack {
+                GeometryReader { geo in
+                    Canvas { ctx, size in model.draw(ctx, size: size) }
+                        .onAppear { model.size = geo.size }
+                        .onChange(of: geo.size) { _, s in model.size = s }
+                }
+                GeometryReader { geo in
+                    GestureCatcher(layoutSize: geo.size) { model.handle($0) }
+                }
+            }
+            .clipped()
+
+            Rectangle().fill(Bauhaus.ink).frame(height: 1.5)
+
+            Text(model.feedback.isEmpty ? " " : model.feedback)
                 .font(Bauhaus.heading(14))
                 .foregroundStyle(model.feedbackGood ? Bauhaus.blue : Bauhaus.red)
-                .padding(14)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .background(Color.white.opacity(0.75))
                 .allowsHitTesting(false)
                 .animation(.easeInOut(duration: 0.2), value: model.feedback)
         }
@@ -603,8 +619,9 @@ enum CaughtEvent {
     case up(CGPoint)
     case right(CGPoint)
     case scroll(dx: CGFloat, dy: CGFloat)
-    case magnify(CGFloat)
-    case rotate(CGFloat)
+    /// `ended`: Finger abgehoben – erst dann wird bewertet
+    case magnify(CGFloat, ended: Bool)
+    case rotate(CGFloat, ended: Bool)
 }
 
 final class GesturePracticeModel: ObservableObject {
@@ -624,12 +641,12 @@ final class GesturePracticeModel: ObservableObject {
     private var advanceTask: Task<Void, Never>?
     var size = CGSize(width: 600, height: 340)
 
-    private var center: CGPoint { CGPoint(x: size.width / 2, y: size.height / 2 + 14) }
+    private var center: CGPoint { CGPoint(x: size.width / 2, y: size.height / 2) }
     private var dragStart: CGPoint { CGPoint(x: size.width * 0.25, y: center.y) }
     private var dragTarget: CGPoint { CGPoint(x: size.width * 0.72, y: center.y) }
     private let barHeight: CGFloat = 54
     private let bars = 12
-    private var viewport: CGRect { CGRect(x: size.width * 0.32, y: 80, width: size.width * 0.36, height: size.height - 100) }
+    private var viewport: CGRect { CGRect(x: size.width * 0.32, y: 12, width: size.width * 0.36, height: size.height - 24) }
     private var maxScroll: CGFloat { CGFloat(bars) * barHeight - viewport.height + 10 }
     private let zoomTarget: CGFloat = 2.5
     private let rotateTarget = 90.0
@@ -727,21 +744,41 @@ final class GesturePracticeModel: ObservableObject {
         case (.scroll, .down):
             say("Mit zwei Fingern schieben, nicht mit einem.")
 
-        case let (.zoom, .magnify(m)):
-            scale = min(max(scale * (1 + m), 0.4), 4)
-            if abs(scale - zoomTarget) < 0.18 {
+        case let (.zoom, .magnify(m, ended)):
+            // Höchstens so groß, dass das Quadrat in die Spielfläche passt
+            let maxScale = max(zoomTarget + 0.4, (min(size.width, size.height) - 8) / 60)
+            scale = min(max(scale * (1 + m), 0.4), maxScale)
+            // Während der Bewegung nicht urteilen – erst beim Abheben
+            guard ended else {
+                if !feedback.isEmpty, !feedbackGood { say("") }
+                return
+            }
+            if abs(scale - zoomTarget) < 0.3 {
                 withAnimation(.spring(duration: 0.3)) { scale = zoomTarget }
                 succeed("Passt! So zoomst du in Karten, Bilder und Miro.")
-            } else if scale > zoomTarget { say("Zu groß – Finger etwas zusammen.") }
+            } else if scale > zoomTarget {
+                say("Etwas zu groß – zieh es mit zwei Fingern wieder kleiner.")
+            } else {
+                say("Noch etwas größer – Finger weiter auseinander.")
+            }
         case (.zoom, .down):
             say("Zwei Finger gleichzeitig aufsetzen.")
 
-        case let (.rotate, .rotate(r)):
+        case let (.rotate, .rotate(r, ended)):
             angle -= Double(r)
+            guard ended else {
+                if !feedback.isEmpty, !feedbackGood { say("") }
+                return
+            }
             let norm = (angle.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
-            if abs(norm - rotateTarget) < 9 {
+            let off = norm - rotateTarget
+            if abs(off) < 14 {
                 withAnimation(.spring(duration: 0.3)) { angle = rotateTarget }
                 succeed("Gedreht! Funktioniert z. B. in Vorschau und Fotos.")
+            } else if off > 0 && off < 180 {
+                say("Ein Stück zu weit – dreh etwas zurück.")
+            } else {
+                say("Noch weiter drehen, bis die rote Spitze im Umriss liegt.")
             }
         case (.rotate, .down):
             say("Zwei Finger aufsetzen und drehen.")
@@ -904,8 +941,12 @@ struct GestureCatcher: NSViewRepresentable {
             let k: CGFloat = e.hasPreciseScrollingDeltas ? 1 : 10
             onEvent?(.scroll(dx: e.scrollingDeltaX * k, dy: e.scrollingDeltaY * k))
         }
-        override func magnify(with e: NSEvent) { onEvent?(.magnify(e.magnification)) }
-        override func rotate(with e: NSEvent) { onEvent?(.rotate(CGFloat(e.rotation))) }
+        override func magnify(with e: NSEvent) {
+            onEvent?(.magnify(e.magnification, ended: e.phase.contains(.ended) || e.phase.contains(.cancelled)))
+        }
+        override func rotate(with e: NSEvent) {
+            onEvent?(.rotate(CGFloat(e.rotation), ended: e.phase.contains(.ended) || e.phase.contains(.cancelled)))
+        }
     }
 }
 

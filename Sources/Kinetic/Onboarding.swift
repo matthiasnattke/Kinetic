@@ -135,7 +135,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 18) {
                 header("Gesten üben", "Probier jede Geste einmal.",
                        "Sieben kleine Aufgaben – jede klappt nur mit der richtigen Geste. Du musst nicht alle schaffen.")
-                GesturePractice(listWidth: 210, stageHeight: 310, showsHeader: false)
+                GesturePractice(listWidth: 210, stageHeight: 330, showsHeader: false)
             }
         case .pen:
             PenSettingsView(controller: controller, showsPractice: false)
