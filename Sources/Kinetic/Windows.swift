@@ -80,6 +80,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case gestures = "Gesten"
     case pen = "Stift & Hand"
     case calibration = "Kalibrierung"
+    case spaceMouse = "SpaceMouse"
 
     var id: String { rawValue }
     var color: Color {
@@ -87,6 +88,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .gestures: Bauhaus.red
         case .pen: Bauhaus.yellow
         case .calibration: Bauhaus.blue
+        case .spaceMouse: Bauhaus.ink
         }
     }
 }
@@ -116,6 +118,7 @@ struct SettingsRoot: View {
                         case .gestures: gestures
                         case .pen: PenSettingsView(controller: controller)
                         case .calibration: CalibrationSection(controller: controller)
+                        case .spaceMouse: SpaceMouseSettingsView(controller: controller)
                         }
                     }
                     .padding(28)

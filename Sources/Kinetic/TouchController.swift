@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import Combine
 import IOKit.hid
 import KineticCore
 
@@ -13,6 +14,21 @@ final class TouchController: ObservableObject {
         }
     }
     @Published var isEnabled = true
+    /// SpaceMouse: was die Kappe und die Tasten tun
+    @Published var spaceMouse: SpaceMouseConfig {
+        didSet {
+            spaceMouseMapper.config = spaceMouse
+            if let data = try? JSONEncoder().encode(spaceMouse) { UserDefaults.standard.set(data, forKey: "spaceMouse") }
+            updateSpaceMouseActive()
+        }
+    }
+    @Published private(set) var spaceMouseSource = SpaceMouseService.Source.none
+    /// Name der angeschlossenen SpaceMouse (nil = keine gefunden)
+    @Published private(set) var spaceMouseDevice: String?
+    /// 3D-Programm vorne, in dem Kinetic die SpaceMouse in Ruhe lässt
+    @Published private(set) var spaceMousePausedFor: String?
+    /// Zuletzt gedrückte Taste (0-basiert) – zum Zuordnen in den Einstellungen
+    @Published private(set) var spaceMouseLastButton: Int?
     @Published var thinPenFunction: PenFunction {
         didSet {
             engine.config.thinPenFunction = thinPenFunction
@@ -57,6 +73,13 @@ final class TouchController: ObservableObject {
     var usesModelCalibration: Bool { if case .model = calibrationSource { true } else { false } }
 
     private let service = HIDTouchService()
+    private let spaceMouseService = SpaceMouseService()
+    /// Übungsfeld offen: Kappe und Tasten gehen dorthin statt an macOS
+    let spaceMouseFeed = PassthroughSubject<SpaceMouseFeed, Never>()
+    private var spaceMousePracticeViews = 0
+    private var practicingSpaceMouse: Bool { spaceMousePracticeViews > 0 && NSApp.isActive }
+    private var spaceMouseMapper = SpaceMouseMapper()
+    private var appObserver: NSObjectProtocol?
     private let poster = EventPoster()
     private let tools = ToolSwitcher()
     private var engine: GestureEngine
@@ -102,6 +125,8 @@ final class TouchController: ObservableObject {
         calibration = d.data(forKey: "calibration").flatMap { try? JSONDecoder().decode(Calibration.self, from: $0) }
             ?? .identity
         calibrationText = "Tafel wird gesucht …"
+        spaceMouse = d.data(forKey: "spaceMouse").flatMap { try? JSONDecoder().decode(SpaceMouseConfig.self, from: $0) }
+            ?? SpaceMouseConfig()
         calibrationWindow.onCancel = { [weak self] in self?.cancelCalibration() }
 
         refreshPermissions()
@@ -128,6 +153,7 @@ final class TouchController: ObservableObject {
         startTimer()
         startPermissionWatch()
         startForeignDriverWatch()
+        startSpaceMouse()
     }
 
     /// Einstellungen der Vorgängerversionen (Kinetik, Gestenwerk, TouchBridge) übernehmen (einmalig).
@@ -313,6 +339,72 @@ final class TouchController: ObservableObject {
         checkForeignDriver()
     }
 
+    // MARK: - SpaceMouse
+
+    private func startSpaceMouse() {
+        spaceMouseMapper.config = spaceMouse
+        spaceMouseService.onConnection = { [weak self] source, name in
+            self?.spaceMouseSource = source
+            self?.spaceMouseDevice = name
+        }
+        spaceMouseService.onState = { [weak self] state in
+            guard let self else { return }
+            for b in self.spaceMouseMapper.update(state, at: self.now()) {
+                self.spaceMouseLastButton = b
+                if self.practicingSpaceMouse {
+                    self.spaceMouseFeed.send(.button(b))
+                } else {
+                    self.perform(self.spaceMouse.action(forButton: b))
+                }
+            }
+        }
+        spaceMouseService.start()
+        appObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateSpaceMouseActive() }
+        }
+        updateSpaceMouseActive()
+    }
+
+    /// In 3D-Programmen gehört die SpaceMouse dem Programm (bzw. dem 3Dconnexion-Treiber).
+    private func updateSpaceMouseActive() {
+        let front = NSWorkspace.shared.frontmostApplication
+        let is3D = front?.bundleIdentifier.map { SpaceMouseApps.matches(bundleID: $0, in: spaceMouse.apps) } ?? false
+        spaceMousePausedFor = is3D ? front?.localizedName : nil
+        let active = spaceMouse.enabled && !is3D
+        if !active {
+            let end = spaceMouseMapper.reset()
+            if !end.isEmpty { poster.post(end, mapping: mapping, asTablet: false) }
+        }
+        spaceMouseService.setActive(active)
+    }
+
+    private func perform(_ action: SpaceMouseAction) {
+        switch action {
+        case .none: break
+        case .cycleMode:
+            mode = switch mode {
+            case .auto: .standard
+            case .standard: .draw
+            case .draw: .auto
+            }
+        case .toggleTouch: isEnabled.toggle()
+        case .calibrate: startCalibration()
+        case .openSettings: WindowManager.shared.showSettings(self, tab: .spaceMouse)
+        }
+    }
+
+    func spaceMousePractice(_ open: Bool) {
+        spaceMousePracticeViews = max(0, spaceMousePracticeViews + (open ? 1 : -1))
+    }
+
+    /// Frontmost-App zur Liste der 3D-Programme hinzufügen bzw. entfernen
+    func addSpaceMouseApp(bundleID: String) {
+        guard !SpaceMouseApps.matches(bundleID: bundleID, in: spaceMouse.apps) else { return }
+        spaceMouse.apps.append(bundleID)
+    }
+
     // MARK: - Andere Treiber
 
     private var foreignDriverTimer: Timer?
@@ -481,7 +573,16 @@ final class TouchController: ObservableObject {
         t.schedule(deadline: .now(), repeating: .milliseconds(8))
         t.setEventHandler { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.isEnabled else { return }
+                guard let self else { return }
+                let moves = self.spaceMouseMapper.tick(dt: 0.008)
+                if !moves.isEmpty {
+                    if self.practicingSpaceMouse {
+                        moves.forEach { self.spaceMouseFeed.send(.gesture($0)) }
+                    } else {
+                        self.poster.post(moves, mapping: self.mapping, asTablet: false)
+                    }
+                }
+                guard self.isEnabled else { return }
                 let out = self.engine.tick(at: self.now())
                 if !out.isEmpty {
                     self.poster.post(out, mapping: self.mapping, asTablet: false)
@@ -491,4 +592,10 @@ final class TouchController: ObservableObject {
         t.resume()
         timer = t
     }
+}
+
+/// Was die SpaceMouse während der Übung meldet
+enum SpaceMouseFeed {
+    case gesture(GestureOutput)
+    case button(Int)
 }

@@ -11,13 +11,14 @@ struct OnboardingView: View {
     private let refresh = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     enum Page: Int, CaseIterable {
-        case welcome, permissions, connection, calibration, practice, pen, gestures
+        case welcome, permissions, connection, calibration, practice, pen, gestures, spaceMouse
 
         var color: Color {
             switch self {
             case .welcome, .calibration: Bauhaus.red
             case .permissions, .pen: Bauhaus.yellow
             case .connection, .practice, .gestures: Bauhaus.blue
+            case .spaceMouse: Bauhaus.ink
             }
         }
     }
@@ -146,7 +147,18 @@ struct OnboardingView: View {
                        "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
                 GestureGallery(cardHeight: 84, minCardWidth: 140)
             }
+        case .spaceMouse:
+            VStack(alignment: .leading, spacing: 18) {
+                header("SpaceMouse", "Auch die 3D-Maus macht mit.",
+                       "Die Kappe scrollt, zoomt und dreht, die Tasten schalten Kinetic. In 3D-Programmen bleibt sie, wie sie war.")
+                SpaceMousePractice(controller: controller, listWidth: 200, stageHeight: 300, showsHeader: false)
+            }
         }
+    }
+
+    /// Die SpaceMouse-Seite gibt es nur, wenn eine angeschlossen ist.
+    private var pages: [Page] {
+        Page.allCases.filter { $0 != .spaceMouse || controller.spaceMouseDevice != nil }
     }
 
     /// Nach der Kalibrierung (oder mit Grundkalibrierung des Modells): kompakter Status und gleich ausprobieren.
@@ -217,7 +229,7 @@ struct OnboardingView: View {
     private var footer: some View {
         HStack(spacing: 18) {
             HStack(spacing: 8) {
-                ForEach(Page.allCases, id: \.self) { p in
+                ForEach(pages, id: \.self) { p in
                     Rectangle()
                         .fill(p == page ? p.color : Bauhaus.ink.opacity(0.18))
                         .frame(width: p == page ? 34 : 14, height: 14)
@@ -227,16 +239,17 @@ struct OnboardingView: View {
             }
             .animation(.spring(duration: 0.35), value: page)
             Spacer()
-            if page != .welcome {
-                Button("Zurück") { go(to: Page(rawValue: page.rawValue - 1) ?? .welcome) }
+            let index = pages.firstIndex(of: page) ?? 0
+            if index > 0 {
+                Button("Zurück") { go(to: pages[index - 1]) }
                     .bauhausSecondaryButton(large: true)
             }
-            if page == .gestures {
+            if index >= pages.count - 1 {
                 Button("Los geht’s") { onFinish() }
                     .bauhausButton(Bauhaus.red, large: true)
             } else {
                 Button(page == .welcome ? "Einrichten" : "Weiter") {
-                    go(to: Page(rawValue: page.rawValue + 1) ?? .gestures)
+                    go(to: pages[index + 1])
                 }
                 .bauhausButton(page == .welcome ? Bauhaus.red : Bauhaus.ink, large: true)
             }
@@ -328,6 +341,7 @@ private struct OnboardingArt: View {
                 case .practice: practice(ctx, s, c, time)
                 case .pen: pen(ctx, s, c, time)
                 case .gestures: gestures(ctx, s, c, time)
+                case .spaceMouse: spaceMouse(ctx, s, c, time)
                 }
             }
         }
@@ -467,6 +481,36 @@ private struct OnboardingArt: View {
             let p = CGPoint(x: c.x + sign * r * 0.8, y: c.y - sign * r * 0.6)
             ctx.fill(Path(ellipseIn: CGRect(x: p.x - 16, y: p.y - 16, width: 32, height: 32)), with: .color(Bauhaus.blue))
             ctx.stroke(Path(ellipseIn: CGRect(x: p.x - 16, y: p.y - 16, width: 32, height: 32)), with: .color(Bauhaus.ink), lineWidth: 3)
+        }
+    }
+}
+
+extension OnboardingArt {
+    /// SpaceMouse, deren Kappe sich hebt und dreht, darüber kreisen die drei Grundformen.
+    fileprivate func spaceMouse(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        var g = ctx
+        g.translateBy(x: c.x - s / 2, y: c.y - s / 2)
+        let dc = DemoCanvas(ctx: g, size: CGSize(width: s, height: s))
+        let lift = sin(time * 1.3) * 0.8
+        let twist = sin(time * 0.7) * 0.9
+        dc.spaceMouse(at: CGPoint(x: s * 0.5, y: s * 0.72), width: s * 0.78, lift: lift, twist: twist,
+                      button: Int(time / 1.6) % 4 == 0 ? 0 : nil)
+        let colors = [Bauhaus.red, Bauhaus.yellow, Bauhaus.blue]
+        for i in 0..<3 {
+            let a = time * 0.6 + Double(i) * 2 * .pi / 3
+            let p = CGPoint(x: s * 0.5 + cos(a) * s * 0.3, y: s * 0.22 + sin(a) * s * 0.09)
+            let r = s * 0.06
+            let rect = CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)
+            let shape: Path = i == 0 ? Path(rect) : i == 1 ? Path(ellipseIn: rect) : {
+                var t = Path()
+                t.move(to: CGPoint(x: rect.midX, y: rect.minY))
+                t.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+                t.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+                t.closeSubpath()
+                return t
+            }()
+            g.fill(shape, with: .color(colors[i]))
+            g.stroke(shape, with: .color(Bauhaus.ink), lineWidth: 2)
         }
     }
 }

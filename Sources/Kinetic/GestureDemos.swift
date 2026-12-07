@@ -147,12 +147,14 @@ struct GestureDemo: Identifiable {
         case oneFinger = "Ein Finger"
         case twoFingers = "Zwei Finger"
         case penAndHand = "Stift und Hand"
+        case spaceMouse = "SpaceMouse"
 
         var color: Color {
             switch self {
             case .oneFinger: Bauhaus.red
             case .twoFingers: Bauhaus.blue
             case .penAndHand: Bauhaus.yellow
+            case .spaceMouse: Bauhaus.ink
             }
         }
     }
@@ -394,7 +396,7 @@ struct GestureCard: View {
 struct GestureGallery: View {
     var cardHeight: CGFloat = 150
     var minCardWidth: CGFloat = 210
-    var groups: [GestureDemo.Group] = GestureDemo.Group.allCases
+    var groups: [GestureDemo.Group] = [.oneFinger, .twoFingers, .penAndHand]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
@@ -410,7 +412,7 @@ struct GestureGallery: View {
                         Rectangle().fill(Bauhaus.ink).frame(height: 2)
                     }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: minCardWidth), spacing: 22, alignment: .top)], alignment: .leading, spacing: 22) {
-                        ForEach(GestureDemo.all.filter { $0.group == group }) { demo in
+                        ForEach((GestureDemo.all + GestureDemo.spaceMouseAll).filter { $0.group == group }) { demo in
                             GestureCard(demo: demo, height: cardHeight)
                         }
                     }

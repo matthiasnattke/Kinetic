@@ -51,6 +51,9 @@ struct MenuContent: View {
             }
         }
         Text("Bildschirm: \(controller.displayName)")
+        if let name = controller.spaceMouseDevice {
+            Text(controller.spaceMousePausedFor.map { "SpaceMouse: Pause in \($0)" } ?? "SpaceMouse: \(name)")
+        }
         Divider()
         Picker("Modus", selection: $controller.mode) {
             Text("Automatisch – Stift zeichnet, Finger bedienen").tag(InputMode.auto)

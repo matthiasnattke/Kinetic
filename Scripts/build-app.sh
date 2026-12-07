@@ -28,6 +28,6 @@ xcrun actool Resources/Kinetic.icon --compile "$ICON_OUT" --platform macosx \
   --minimum-deployment-target 14.0 --app-icon Kinetic \
   --output-partial-info-plist "$ICON_OUT/partial.plist" >/dev/null
 cp "$ICON_OUT/Assets.car" "$ICON_OUT/Kinetic.icns" "$APP/Contents/Resources/"
-codesign --force --options runtime --timestamp=none --sign "$IDENTITY" "$APP"
+codesign --force --options runtime --entitlements Resources/Kinetic.entitlements --timestamp=none --sign "$IDENTITY" "$APP"
 codesign --verify --strict "$APP"
 echo "Fertig: $APP"
