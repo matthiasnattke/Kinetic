@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GestenwerkCore
+@testable import KinetikCore
 
 @Suite("Kalibrierung")
 struct CalibrationTests {

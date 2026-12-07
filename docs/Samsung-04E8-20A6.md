@@ -2,7 +2,7 @@
 
 Gerätename über USB: „Samsung HID Multi-Touch“. Full Speed (12 Mbit/s), ein Interface.
 Descriptor gelesen am 07.12.2026 mit `upddutils diag`, liegt als Test-Fixture unter
-`Tests/GestenwerkCoreTests/Fixtures/samsung-04e8-20a6.hidrd.txt`.
+`Tests/KinetikCoreTests/Fixtures/samsung-04e8-20a6.hidrd.txt`.
 
 ## Reports
 
@@ -44,7 +44,7 @@ X/Y-Einheit: Zoll mit Exponent −2 → physisch 0…16,00 × 0…10,00 Zoll im 
 | Exklusiv öffnen (Seize) | klappt ohne Root |
 | Kalibrierung | roh bereits genau; größte Abweichung ca. 0,6 % am unteren Rand, nach Kalibrierung ~3 pt |
 
-Folgen für Gestenwerk:
+Folgen für Kinetik:
 
 - **Stift und Finger werden über die Breite unterschieden** (Modus „Automatisch“, Grenze 0,024 ≈ 6/255).
   Damit ist kein Umschalten nötig: Stift zeichnet sofort, Finger bedienen wie ein Trackpad,

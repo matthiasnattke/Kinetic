@@ -1,7 +1,7 @@
 import AppKit
 import ApplicationServices
 import IOKit.hid
-import GestenwerkCore
+import KinetikCore
 
 /// Verbindet Gerät, Gesten-Engine und Ereignis-Ausgabe; Zustand für die Menüleiste.
 @MainActor
@@ -109,16 +109,18 @@ final class TouchController: ObservableObject {
         startTimer()
     }
 
-    /// Einstellungen der Vorgängerversion „TouchBridge“ übernehmen (einmalig).
+    /// Einstellungen der Vorgängerversionen („Gestenwerk“, davor „TouchBridge“) übernehmen (einmalig).
     /// Die Einführung läuft trotzdem, weil macOS die Erlaubnisse für den neuen Namen neu abfragt.
     private static func migrateLegacySettings() {
         let d = UserDefaults.standard
         guard !d.bool(forKey: "migratedLegacySettings") else { return }
         d.set(true, forKey: "migratedLegacySettings")
-        guard let old = UserDefaults(suiteName: "de.nattke.TouchBridge") else { return }
-        for key in ["inputMode", "calibration", "thinPenFunction", "thickPenFunction", "palmErases"]
-        where d.object(forKey: key) == nil {
-            if let value = old.object(forKey: key) { d.set(value, forKey: key) }
+        for suite in ["de.nattke.Gestenwerk", "de.nattke.TouchBridge"] {
+            guard let old = UserDefaults(suiteName: suite) else { continue }
+            for key in ["inputMode", "calibration", "thinPenFunction", "thickPenFunction", "palmErases"]
+            where d.object(forKey: key) == nil {
+                if let value = old.object(forKey: key) { d.set(value, forKey: key) }
+            }
         }
     }
 

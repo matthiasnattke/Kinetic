@@ -1,5 +1,5 @@
 import CoreGraphics
-import GestenwerkCore
+import KinetikCore
 
 /// Erzeugt aus Gesten echte macOS-Ereignisse (CGEvent).
 final class EventPoster {

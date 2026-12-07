@@ -1,5 +1,5 @@
 import SwiftUI
-import GestenwerkCore
+import KinetikCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct GestenwerkApp: App {
+struct KinetikApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
@@ -74,7 +74,7 @@ struct MenuContent: View {
             controller.updateDisplay()
             controller.refreshPermissions()
         }
-        Button("Gestenwerk beenden") { NSApplication.shared.terminate(nil) }
+        Button("Kinetik beenden") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

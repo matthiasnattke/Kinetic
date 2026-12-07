@@ -5,17 +5,17 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>de</string>
     <key>CFBundleExecutable</key>
-    <string>Gestenwerk</string>
+    <string>Kinetik</string>
     <key>CFBundleIconFile</key>
-    <string>Gestenwerk</string>
+    <string>Kinetik</string>
     <key>CFBundleIconName</key>
-    <string>Gestenwerk</string>
+    <string>Kinetik</string>
     <key>CFBundleIdentifier</key>
-    <string>de.nattke.Gestenwerk</string>
+    <string>de.nattke.Kinetik</string>
     <key>CFBundleName</key>
-    <string>Gestenwerk</string>
+    <string>Kinetik</string>
     <key>CFBundleDisplayName</key>
-    <string>Gestenwerk</string>
+    <string>Kinetik</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

@@ -1,5 +1,5 @@
 import Testing
-@testable import GestenwerkCore
+@testable import KinetikCore
 
 @Suite("Bildschirm-Zuordnung")
 struct ScreenMappingTests {
