@@ -29,6 +29,10 @@ struct MenuContent: View {
         }
         .pickerStyle(.inline)
         Toggle("Touch aktiv", isOn: $controller.isEnabled)
+        Divider()
+        Text(controller.calibrationText)
+        Button("Kalibrieren …") { controller.startCalibration() }
+        Button("Kalibrierung zurücksetzen") { controller.resetCalibration() }
         if !controller.hasInputMonitoring || !controller.hasAccessibility {
             Divider()
             if !controller.hasInputMonitoring {

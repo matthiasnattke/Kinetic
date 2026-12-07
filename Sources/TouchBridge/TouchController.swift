@@ -18,6 +18,8 @@ final class TouchController: ObservableObject {
     @Published private(set) var hasInputMonitoring = false
     @Published private(set) var hasAccessibility = false
     @Published private(set) var displayName = "–"
+    @Published private(set) var calibrationText = "Nicht kalibriert"
+    @Published private(set) var isCalibrating = false
 
     private let service = HIDTouchService()
     private let poster = EventPoster()
@@ -25,6 +27,14 @@ final class TouchController: ObservableObject {
     private var assembler = FrameAssembler()
     private var pen = PenTracker()
     private var mapping = ScreenMapping(rect: ScreenRect(x: 0, y: 0, width: 1920, height: 1080))
+    private var calibration: Calibration
+    private var pressure = PressureFilter()
+    private var displayID: CGDirectDisplayID = CGMainDisplayID()
+    // Kalibrierung läuft
+    private let calibrationWindow = CalibrationWindow()
+    private var calibrationSamples: [Calibration.Sample] = []
+    private var tapAverager = TapAverager()
+    private var calibrationTouchActive = false
     private var timer: DispatchSourceTimer?
     private var screenObserver: NSObjectProtocol?
 
@@ -32,6 +42,14 @@ final class TouchController: ObservableObject {
         let saved = UserDefaults.standard.string(forKey: "mode").flatMap(InputMode.init(rawValue:)) ?? .standard
         mode = saved
         engine = GestureEngine(mode: saved)
+        if let data = UserDefaults.standard.data(forKey: "calibration"),
+           let cal = try? JSONDecoder().decode(Calibration.self, from: data) {
+            calibration = cal
+        } else {
+            calibration = .identity
+        }
+        calibrationText = calibration == .identity ? "Nicht kalibriert" : "Kalibriert"
+        calibrationWindow.onCancel = { [weak self] in self?.cancelCalibration() }
 
         refreshPermissions()
         updateDisplay()
@@ -46,6 +64,9 @@ final class TouchController: ObservableObject {
         }
         service.onTouchReport = { [weak self] report in
             MainActor.assumeIsolated { self?.handle(report) }
+        }
+        service.onOtherReport = { [weak self] id in
+            MainActor.assumeIsolated { self?.session.other(reportID: id) }
         }
         service.onPenSample = { [weak self] sample in
             MainActor.assumeIsolated { self?.handle(sample) }
@@ -85,6 +106,7 @@ final class TouchController: ObservableObject {
         CGGetActiveDisplayList(count, &ids, &count)
         let samsung = ids.first { CGDisplayVendorNumber($0) == 0x4C2D }
         let target = samsung ?? CGMainDisplayID()
+        displayID = target
         let b = CGDisplayBounds(target)
         mapping.rect = ScreenRect(x: b.origin.x, y: b.origin.y, width: b.width, height: b.height)
         displayName = (samsung != nil ? "Samsung" : "Hauptbildschirm") + " \(Int(b.width)) × \(Int(b.height))"
@@ -109,15 +131,93 @@ final class TouchController: ObservableObject {
 
     private func now() -> Double { ProcessInfo.processInfo.systemUptime }
 
+    private let session = Diag.TouchSession()
+
     private func handle(_ report: TouchReport) {
-        guard let frame = assembler.ingest(report), isEnabled else { return }
+        session.report(report, at: now())
+        guard let raw = assembler.ingest(report) else { return }
+        if raw.isEmpty { session.lifted() }
+        if isCalibrating {
+            calibrationInput(down: raw.first.map { Point($0.x, $0.y) })
+            return
+        }
+        guard isEnabled else { return }
+        let frame = raw.map { pressure.filter(calibration.apply($0)) }
         let out = engine.process(frame, at: now())
+        if !out.isEmpty { Diag.log.debug("Gesten: \(String(describing: out), privacy: .public)") }
         poster.post(out, mapping: mapping, asTablet: mode == .draw)
     }
 
     private func handle(_ sample: PenSample) {
+        if isCalibrating {
+            calibrationInput(down: sample.tip ? Point(sample.x, sample.y) : nil)
+            return
+        }
         guard isEnabled else { return }
-        poster.post(pen.process(sample), mapping: mapping, asTablet: true)
+        var s = sample
+        let p = calibration.apply(Point(s.x, s.y))
+        s.x = p.x
+        s.y = p.y
+        poster.post(pen.process(s), mapping: mapping, asTablet: true)
+    }
+
+    // MARK: - Kalibrierung
+
+    func startCalibration() {
+        guard !isCalibrating else { return }
+        isCalibrating = true
+        calibrationSamples = []
+        calibrationTouchActive = false
+        updateDisplay()
+        calibrationWindow.show(on: displayID)
+        calibrationWindow.update(step: 0, total: Calibration.targets.count, target: Calibration.targets[0])
+    }
+
+    func cancelCalibration() {
+        isCalibrating = false
+        calibrationWindow.close()
+    }
+
+    func resetCalibration() {
+        calibration = .identity
+        UserDefaults.standard.removeObject(forKey: "calibration")
+        calibrationText = "Nicht kalibriert"
+    }
+
+    /// `down`: Rohposition, solange Finger/Stift aufliegt; nil beim Loslassen.
+    private func calibrationInput(down: Point?) {
+        if let p = down {
+            calibrationTouchActive = true
+            tapAverager.add(p)
+            return
+        }
+        guard calibrationTouchActive else { return }
+        calibrationTouchActive = false
+        guard let raw = tapAverager.finish() else { return }
+        let target = Calibration.targets[calibrationSamples.count]
+        calibrationSamples.append(Calibration.Sample(target: target, raw: raw))
+        Diag.log.notice("Kalibrierpunkt \(self.calibrationSamples.count, privacy: .public): Ziel \(String(format: "%.3f/%.3f", target.x, target.y), privacy: .public) · getippt roh \(String(format: "%.4f/%.4f", raw.x, raw.y), privacy: .public)")
+
+        if calibrationSamples.count < Calibration.targets.count {
+            let next = calibrationSamples.count
+            calibrationWindow.update(step: next, total: Calibration.targets.count, target: Calibration.targets[next])
+            return
+        }
+        guard let cal = Calibration.fit(calibrationSamples) else {
+            calibrationSamples = []
+            calibrationWindow.update(step: 0, total: Calibration.targets.count, target: Calibration.targets[0],
+                                     hint: "Das passte nicht zusammen – bitte noch einmal von vorn.")
+            return
+        }
+        let errPt = cal.maxError(calibrationSamples) * max(mapping.rect.width, mapping.rect.height)
+        Diag.log.notice("Kalibrierung: ax \(cal.ax, privacy: .public) bx \(cal.bx, privacy: .public) ay \(cal.ay, privacy: .public) by \(cal.by, privacy: .public) · Restfehler \(Int(errPt), privacy: .public) pt")
+        calibration = cal
+        if let data = try? JSONEncoder().encode(cal) {
+            UserDefaults.standard.set(data, forKey: "calibration")
+        }
+        calibrationText = "Kalibriert · Restabweichung ca. \(Int(errPt.rounded())) pt"
+        isCalibrating = false
+        calibrationWindow.close()
     }
 
     private func startTimer() {

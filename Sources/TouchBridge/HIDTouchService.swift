@@ -19,6 +19,8 @@ final class HIDTouchService {
     var onStatus: ((Status) -> Void)?
     var onTouchReport: ((TouchReport) -> Void)?
     var onPenSample: ((PenSample) -> Void)?
+    /// Reports anderer IDs (z. B. Maus-Ersatz 4), nur für die Diagnose
+    var onOtherReport: ((UInt8) -> Void)?
 
     private let manager: IOHIDManager
     private let match: Match
@@ -52,6 +54,7 @@ final class HIDTouchService {
         }, ctx)
         IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
         let r = IOHIDManagerOpen(manager, IOOptionBits(kIOHIDOptionsTypeNone))
+        Diag.log.notice("HID-Manager öffnen: \(r == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", r), privacy: .public) · Eingabeüberwachung: \(IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted ? "erlaubt" : "fehlt", privacy: .public)")
         if r != kIOReturnSuccess {
             onStatus?(.failed("HID-Zugriff verweigert (\(String(format: "0x%08X", r))) – Eingabeüberwachung erlauben"))
         } else {
@@ -68,11 +71,13 @@ final class HIDTouchService {
     // MARK: - Gerät
 
     private func attach(_ dev: IOHIDDevice) {
+        Diag.log.notice("Gerät gefunden (bereits verbunden: \(self.device != nil, privacy: .public))")
         guard device == nil else { return }
         let name = IOHIDDeviceGetProperty(dev, kIOHIDProductKey as CFString) as? String ?? "Touch-Display"
         guard let raw = IOHIDDeviceGetProperty(dev, kIOHIDReportDescriptorKey as CFString) as? Data,
               let descriptor = try? HIDDescriptor(bytes: [UInt8](raw)),
               let layout = TouchReportLayout(descriptor: descriptor) else {
+            Diag.log.error("Touch-Format nicht erkannt")
             onStatus?(.failed("\(name): Touch-Format nicht erkannt"))
             return
         }
@@ -84,6 +89,7 @@ final class HIDTouchService {
             exclusive = false
             r = IOHIDDeviceOpen(dev, IOOptionBits(kIOHIDOptionsTypeNone))
         }
+        Diag.log.notice("Gerät öffnen: \(r == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", r), privacy: .public) · exklusiv: \(exclusive, privacy: .public)")
         guard r == kIOReturnSuccess else {
             onStatus?(.failed("\(name) lässt sich nicht öffnen (\(String(format: "0x%08X", r)))"))
             return
@@ -92,7 +98,8 @@ final class HIDTouchService {
         // Multitouch-Modus einschalten (manche Displays starten im Maus-Modus)
         if let mode = DeviceModeReport(descriptor: descriptor) {
             var bytes = mode.bytes()
-            _ = IOHIDDeviceSetReport(dev, kIOHIDReportTypeFeature, CFIndex(mode.reportID), &bytes, bytes.count)
+            let res = IOHIDDeviceSetReport(dev, kIOHIDReportTypeFeature, CFIndex(mode.reportID), &bytes, bytes.count)
+            Diag.log.notice("Gerätemodus Multi-Input setzen: \(res == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", res), privacy: .public)")
         }
 
         let maxSize = (IOHIDDeviceGetProperty(dev, kIOHIDMaxInputReportSizeKey as CFString) as? Int) ?? 1024
@@ -108,6 +115,7 @@ final class HIDTouchService {
             let bytes = [UInt8](UnsafeBufferPointer(start: report, count: length))
             Unmanaged<HIDTouchService>.fromOpaque(ctx).takeUnretainedValue().handle(reportID: UInt8(truncatingIfNeeded: reportID), bytes: bytes)
         }, ctx)
+        Diag.log.notice("Verbunden: \(name, privacy: .public) · exklusiv: \(exclusive, privacy: .public) · Finger-Slots: \(layout.slots.count, privacy: .public) · Report \(layout.reportLength + 1, privacy: .public) Byte · Stift: \(self.penLayout != nil, privacy: .public)")
         onStatus?(.connected(name: name, exclusive: exclusive))
     }
 
@@ -127,7 +135,16 @@ final class HIDTouchService {
 
     // MARK: - Reports
 
+    private var loggedFirstReport = false
+
     private func handle(reportID: UInt8, bytes: [UInt8]) {
+        if !loggedFirstReport {
+            loggedFirstReport = true
+            Diag.log.notice("Erster Report: ID \(reportID, privacy: .public), \(bytes.count, privacy: .public) Byte, beginnt mit \(bytes.prefix(12).map { String(format: "%02X", $0) }.joined(separator: " "), privacy: .public)")
+        }
+        if let pen = penLayout, reportID == pen.reportID {
+            Diag.log.debug("Stift-Report \(bytes.map { String(format: "%02X", $0) }.joined(separator: " "), privacy: .public)")
+        }
         // Je nach macOS-Version steht die Report-ID im Puffer oder nicht – vereinheitlichen
         func withID(_ len: Int) -> [UInt8] {
             bytes.count == len ? [reportID] + bytes : bytes
@@ -136,6 +153,9 @@ final class HIDTouchService {
             if let r = touch.decode(withID(touch.reportLength)) { onTouchReport?(r) }
         } else if let pen = penLayout, reportID == pen.reportID {
             if let s = pen.decode(withID(pen.reportLength)) { onPenSample?(s) }
+            onOtherReport?(reportID)
+        } else {
+            onOtherReport?(reportID)
         }
     }
 }
