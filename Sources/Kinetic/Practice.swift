@@ -9,6 +9,7 @@ import KineticCore
 struct PenPracticeBoard: View {
     @ObservedObject var controller: TouchController
     var height: CGFloat = 280
+    var showsHeader = true
 
     @State private var strokes = PracticeStroke.samples()
     @State private var current: PracticeStroke?
@@ -35,9 +36,11 @@ struct PenPracticeBoard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Rubric("Ausprobieren", color: Bauhaus.blue)
-                    Text("Übungstafel").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                if showsHeader {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Rubric("Ausprobieren", color: Bauhaus.blue)
+                        Text("Übungstafel").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                    }
                 }
                 Spacer()
                 Button("Neu befüllen") {
@@ -270,14 +273,19 @@ struct PracticeStroke {
 /// Kleine Aufgaben, die nur mit der richtigen Geste gelingen. Die Fläche empfängt dieselben
 /// Ereignisse wie jede andere App – was hier klappt, klappt auch in Miro oder Vorschau.
 struct GesturePractice: View {
+    var listWidth: CGFloat = 230
+    var stageHeight: CGFloat = 340
+    var showsHeader = true
     @StateObject private var model = GesturePracticeModel()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Rubric("Ausprobieren", color: Bauhaus.blue)
-                    Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                if showsHeader {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Rubric("Ausprobieren", color: Bauhaus.blue)
+                        Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                    }
                 }
                 Spacer()
                 Text("\(model.done.count) von \(GestureLesson.allCases.count) geschafft")
@@ -292,7 +300,7 @@ struct GesturePractice: View {
                         lessonRow(lesson)
                     }
                 }
-                .frame(width: 230)
+                .frame(width: listWidth)
 
                 stage
             }
@@ -369,7 +377,7 @@ struct GesturePractice: View {
                 .allowsHitTesting(false)
                 .animation(.easeInOut(duration: 0.2), value: model.feedback)
         }
-        .frame(height: 340)
+        .frame(height: stageHeight)
         .background(Bauhaus.paper)
         .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
         .clipped()
@@ -750,5 +758,40 @@ struct GestureCatcher: NSViewRepresentable {
         }
         override func magnify(with e: NSEvent) { onEvent?(.magnify(e.magnification)) }
         override func rotate(with e: NSEvent) { onEvent?(.rotate(CGFloat(e.rotation))) }
+    }
+}
+
+// MARK: - Ausprobieren im Onboarding
+
+/// Nach der Kalibrierung: Stift-Tafel oder Gesten-Übungsfeld zum Ausprobieren.
+struct PracticeSwitcher: View {
+    @ObservedObject var controller: TouchController
+    @State private var kind = Kind.pen
+
+    enum Kind: String, CaseIterable {
+        case pen = "Stift & Hand"
+        case gestures = "Gesten"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Rubric("Ausprobieren", color: Bauhaus.blue)
+                    Text("Trifft alles?").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                }
+                Spacer()
+                Picker("Übung", selection: $kind) {
+                    ForEach(Kind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 240)
+            }
+            switch kind {
+            case .pen: PenPracticeBoard(controller: controller, height: 210, showsHeader: false)
+            case .gestures: GesturePractice(listWidth: 190, stageHeight: 300, showsHeader: false)
+            }
+        }
     }
 }

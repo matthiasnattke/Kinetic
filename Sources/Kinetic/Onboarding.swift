@@ -130,8 +130,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 26) {
                 if controller.usesModelCalibration {
                     header("Kalibrierung", "Dein Modell ist bekannt.",
-                           "Kinetic bringt für \(controller.profile?.name ?? "diese Tafel") eine Grundkalibrierung mit. Probiere es aus: Zeichne unten einen Strich. Liegt er genau unter der Spitze, kannst du weiter. Sonst kalibriere – fünf Kreuze, fünf Tipps.")
-                    PenPracticeBoard(controller: controller, height: 190)
+                           "Kinetic bringt für \(controller.profile?.name ?? "diese Tafel") eine Grundkalibrierung mit. Probiere es unten aus: Liegt der Strich genau unter der Spitze und trifft der Finger, kannst du weiter. Sonst kalibriere – fünf Kreuze, fünf Tipps.")
                 } else {
                     header("Kalibrierung", "Fünf Kreuze, fünf Tipps.",
                            "Damit der Strich genau unter der Spitze liegt. Tippe jeweils in die Mitte des Kreuzes und halte kurz. Mit Esc brichst du ab.")
@@ -145,13 +144,17 @@ struct OnboardingView: View {
                     controller.startCalibration()
                 }
                 .bauhausButton(Bauhaus.blue, large: true)
+                if controller.isCalibrated || controller.usesModelCalibration {
+                    Rectangle().fill(Bauhaus.ink).frame(height: 2)
+                    PracticeSwitcher(controller: controller)
+                }
             }
         case .pen:
-            PenSettingsView(controller: controller)
+            PenSettingsView(controller: controller, showsPractice: false)
         case .gestures:
             VStack(alignment: .leading, spacing: 22) {
                 header("Gesten", "Das kann die Tafel.",
-                       "Alle Gesten findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
+                       "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
                 GestureGallery(cardHeight: 120)
             }
         }

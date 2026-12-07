@@ -5,6 +5,7 @@ import KineticCore
 /// Setzt man ein Ende auf die Tafel, leuchtet es in der Grafik auf.
 struct PenSettingsView: View {
     @ObservedObject var controller: TouchController
+    var showsPractice = true
     @State private var glow: ContactKind?
     @State private var glowTask: Task<Void, Never>?
 
@@ -57,9 +58,10 @@ struct PenSettingsView: View {
 
             Rectangle().fill(Bauhaus.ink).frame(height: 2)
 
-            PenPracticeBoard(controller: controller)
-
-            Rectangle().fill(Bauhaus.ink).frame(height: 2)
+            if showsPractice {
+                PenPracticeBoard(controller: controller)
+                Rectangle().fill(Bauhaus.ink).frame(height: 2)
+            }
 
             VStack(alignment: .leading, spacing: 8) {
                 Legend(color: Bauhaus.ink, title: "Schreiben", text: "zeichnet einen Strich.")
