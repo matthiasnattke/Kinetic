@@ -76,6 +76,10 @@ Kinetic walks you through setup on the board itself – big tap targets, Bauhaus
 
 ## Install
 
+- **Download** – [Kinetic.dmg](https://github.com/matthiasnattke/Kinetic/releases/latest/download/Kinetic.dmg)
+  from the [latest release](https://github.com/matthiasnattke/Kinetic/releases/latest): signed with a Developer ID
+  and notarized by Apple. Open it and drag Kinetic into Applications. This is the full version (3Dconnexion
+  driver, detection of other touch drivers).
 - **Mac App Store** – once available. This version runs in Apple’s sandbox; the SpaceMouse works there only
   without the 3Dconnexion driver.
 - **Build it yourself** – see below. This version can also use the 3Dconnexion driver and detect other touch drivers.

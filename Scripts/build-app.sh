@@ -2,12 +2,15 @@
 # Baut Kinetic.app (Release) nach build/ und signiert es.
 # Signatur mit festem Zertifikat, damit macOS Eingabeüberwachung/Bedienungshilfen nach jedem Build behält.
 # Eigenes Zertifikat: SIGN_IDENTITY="…" Scripts/build-app.sh   ·   Ad-hoc: SIGN_IDENTITY=- Scripts/build-app.sh
+# Für Release-Builds (Scripts/release.sh): APP_DIR=<Ordner> und SIGN_TIMESTAMP=1 (sicherer Zeitstempel).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 IDENTITY="${SIGN_IDENTITY:-Apple Development}"
 DERIVED=.build/xcode
-APP=build/Kinetic.app
+APP="${APP_DIR:-build}/Kinetic.app"
+TIMESTAMP=--timestamp=none
+[[ "${SIGN_TIMESTAMP:-0}" == 1 ]] && TIMESTAMP=--timestamp
 
 # xcodebuild statt "swift build": auf diesem Mac stören System-Header unter /usr/local/include den SwiftPM-Compiler.
 xcodebuild -scheme Kinetic -configuration Release -destination 'platform=macOS' \
@@ -31,6 +34,6 @@ xcrun actool Resources/Kinetic.icon --compile "$ICON_OUT" --platform macosx \
   --minimum-deployment-target 14.0 --app-icon Kinetic \
   --output-partial-info-plist "$ICON_OUT/partial.plist" >/dev/null
 cp "$ICON_OUT/Assets.car" "$ICON_OUT/Kinetic.icns" "$APP/Contents/Resources/"
-codesign --force --options runtime --entitlements Resources/Kinetic.entitlements --timestamp=none --sign "$IDENTITY" "$APP"
+codesign --force --options runtime --entitlements Resources/Kinetic.entitlements "$TIMESTAMP" --sign "$IDENTITY" "$APP"
 codesign --verify --strict "$APP"
 echo "Fertig: $APP"

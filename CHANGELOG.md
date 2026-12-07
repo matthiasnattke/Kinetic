@@ -11,6 +11,8 @@
 - **Mac App Store:** Sandbox-Version, Datenschutz-Manifest, Build-Skript, Metadaten.
 - **Dunkelmodus:** Einführung, Einstellungen und Übungsflächen folgen dem Erscheinungsbild von macOS –
   dunkel wie eine Schultafel. Auch das App-Icon hat eine dunkle Tafel.
+- **Herunterladen:** `Scripts/release.sh` baut ein notarisiertes DMG für GitHub-Releases
+  (`docs/Release.md`).
 - **Bilder:** Einführung und Einstellungen hell und dunkel in README und Projektseite
   (`Scripts/screenshots.sh`).
 

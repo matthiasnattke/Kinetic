@@ -81,6 +81,10 @@ Kinetic führt direkt an der Tafel durch die Einrichtung – große Flächen zum
 
 ## Installieren
 
+- **Herunterladen** – [Kinetic.dmg](https://github.com/matthiasnattke/Kinetic/releases/latest/download/Kinetic.dmg)
+  aus der [neuesten Version](https://github.com/matthiasnattke/Kinetic/releases/latest): mit Developer ID signiert
+  und von Apple notarisiert. Öffnen und Kinetic in „Programme“ ziehen. Das ist die volle Version
+  (3Dconnexion-Treiber, Erkennung anderer Touch-Treiber).
 - **Mac App Store** – sobald verfügbar. Diese Version läuft in Apples Sandbox; die SpaceMouse funktioniert
   dort nur ohne den 3Dconnexion-Treiber.
 - **Selbst bauen** – siehe unten. Diese Version kann zusätzlich den 3Dconnexion-Treiber nutzen und andere
@@ -97,6 +101,7 @@ Das Skript baut mit `xcodebuild` (Release), setzt Icon, Modellprofile und Übers
 dem Zertifikat „Apple Development“ – so behält macOS die Erlaubnisse nach jedem Build. Anderes Zertifikat:
 `SIGN_IDENTITY="…" Scripts/build-app.sh`, ohne Zertifikat: `SIGN_IDENTITY=- Scripts/build-app.sh`.
 
+Zum Herunterladen (DMG, notarisiert, GitHub-Release): [docs/Release.md](docs/Release.md).
 Für den Mac App Store: [docs/AppStore.md](docs/AppStore.md).
 
 ## Tests
