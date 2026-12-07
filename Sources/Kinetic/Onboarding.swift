@@ -126,20 +126,10 @@ struct OnboardingView: View {
                 }
             }
         case .calibration:
-            let practice = controller.isCalibrated || controller.usesModelCalibration
-            // Breit: Kalibrierung links, Ausprobieren rechts; schmal: untereinander
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 40) {
-                    calibrationControls.frame(width: 400, alignment: .leading)
-                    if practice { PracticeSwitcher(controller: controller).frame(minWidth: 680) }
-                }
-                VStack(alignment: .leading, spacing: 26) {
-                    calibrationControls
-                    if practice {
-                        Rectangle().fill(Bauhaus.ink).frame(height: 2)
-                        PracticeSwitcher(controller: controller)
-                    }
-                }
+            if controller.isCalibrated || controller.usesModelCalibration {
+                calibrationCheck
+            } else {
+                calibrationControls
             }
         case .pen:
             PenSettingsView(controller: controller, showsPractice: false)
@@ -147,8 +137,34 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 22) {
                 header("Gesten", "Das kann die Tafel.",
                        "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
-                GestureGallery(cardHeight: 120)
+                GestureGallery(cardHeight: 84, minCardWidth: 140)
             }
+        }
+    }
+
+    /// Nach der Kalibrierung (oder mit Grundkalibrierung des Modells): kompakter Status und gleich ausprobieren.
+    private var calibrationCheck: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Rubric("Kalibrierung", color: page.color)
+            Text(controller.isCalibrated ? "Trifft alles?" : "Dein Modell ist bekannt.")
+                .font(Bauhaus.display(38))
+                .foregroundStyle(Bauhaus.ink)
+            Text(controller.isCalibrated
+                 ? "Probier Stift und Finger aus. Liegt etwas daneben, kalibriere einfach noch einmal."
+                 : "Kinetic bringt eine Grundkalibrierung mit. Probier Stift und Finger aus – liegt etwas daneben, kalibriere selbst.")
+                .font(.system(size: 15))
+                .foregroundStyle(Bauhaus.ink.opacity(0.78))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : Bauhaus.yellow).frame(width: 14, height: 14)
+                Text(controller.calibrationText).font(Bauhaus.heading(14)).foregroundStyle(Bauhaus.ink)
+                Spacer()
+                Button(controller.isCalibrated ? "Noch einmal kalibrieren" : "Selbst kalibrieren") {
+                    controller.startCalibration()
+                }
+                .bauhausSecondaryButton()
+            }
+            PracticeSwitcher(controller: controller, showsHeader: false)
         }
     }
 

@@ -34,15 +34,18 @@ final class WindowManager {
             let screen = NSScreen.screens.first {
                 ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == controller.displayID
             } ?? NSScreen.main
-            // Füllt die ganze Tafel (ohne Menüleiste und Dock), damit alles ohne Scrollen sichtbar ist
-            let frame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-            let w = makeWindow(title: "Willkommen", size: frame.size, content: root)
+            // Mittig auf der Tafel, nicht bildschirmfüllend – angenehmer fürs Auge und gut erreichbar
+            let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+            let size = NSSize(width: min(1240, visible.width * 0.9), height: min(800, visible.height * 0.9))
+            let frame = NSRect(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2,
+                               width: size.width, height: size.height)
+            let w = makeWindow(title: "Willkommen", size: size, content: root)
             w.setFrame(frame, display: false)
             onboarding = w
             onboardingFrame = frame
         }
         present(onboarding)
-        // SwiftUI passt die Größe beim ersten Anzeigen noch an – danach erneut auf die ganze Tafel legen
+        // SwiftUI passt die Größe beim ersten Anzeigen noch an – danach erneut mittig ausrichten
         if let frame = onboardingFrame {
             onboarding?.setFrame(frame, display: true)
             DispatchQueue.main.async { [weak self] in self?.onboarding?.setFrame(frame, display: true) }

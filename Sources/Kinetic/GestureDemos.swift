@@ -393,6 +393,7 @@ struct GestureCard: View {
 
 struct GestureGallery: View {
     var cardHeight: CGFloat = 150
+    var minCardWidth: CGFloat = 210
     var groups: [GestureDemo.Group] = GestureDemo.Group.allCases
 
     var body: some View {
@@ -408,7 +409,7 @@ struct GestureGallery: View {
                             .foregroundStyle(Bauhaus.ink)
                         Rectangle().fill(Bauhaus.ink).frame(height: 2)
                     }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 22, alignment: .top)], alignment: .leading, spacing: 22) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: minCardWidth), spacing: 22, alignment: .top)], alignment: .leading, spacing: 22) {
                         ForEach(GestureDemo.all.filter { $0.group == group }) { demo in
                             GestureCard(demo: demo, height: cardHeight)
                         }

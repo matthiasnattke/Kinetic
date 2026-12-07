@@ -18,6 +18,9 @@ struct PenPracticeBoard: View {
     @State private var eraserAt: CGPoint?
     @State private var trail: [CGPoint] = []
     @State private var lastUsed: String?
+    @State private var praised = false
+    /// Felder, deren Vorlage schon ganz weggeräumt ist
+    @State private var cleared: Set<Int> = []
 
     enum BoardTool: Equatable {
         case write, operate, erasePen, erasePalm
@@ -47,6 +50,8 @@ struct PenPracticeBoard: View {
                     withAnimation(.easeInOut(duration: 0.25)) {
                         strokes = PracticeStroke.samples()
                         lastUsed = nil
+                        praised = false
+                        cleared = []
                     }
                 }
                 .bauhausSecondaryButton()
@@ -69,7 +74,9 @@ struct PenPracticeBoard: View {
 
             Text(lastUsed ?? "Probiere jedes Feld mit dem passenden Ende aus – oder stelle oben um und probiere erneut.")
                 .font(Bauhaus.heading(13))
-                .foregroundStyle(lastUsed == nil ? Bauhaus.ink.opacity(0.55) : Bauhaus.red)
+                .foregroundStyle(lastUsed == nil ? Bauhaus.ink.opacity(0.55) : praised ? Bauhaus.blue : Bauhaus.red)
+                .fixedSize(horizontal: false, vertical: true)
+                .animation(.easeInOut(duration: 0.2), value: lastUsed)
         }
     }
 
@@ -156,12 +163,50 @@ struct PenPracticeBoard: View {
 
     private func ended() {
         if let c = current, c.points.count > 1 { strokes.append(c) }
-        if let tool { lastUsed = "Dein letzter Strich: \(contactName) \(tool.label)." }
+        if let tool {
+            lastUsed = "Dein letzter Strich: \(contactName) \(tool.label)."
+            praised = false
+            checkCleared(by: tool)
+        }
         current = nil
         tool = nil
         lastPoint = nil
         eraserAt = nil
         withAnimation(.easeOut(duration: 0.4)) { trail = [] }
+    }
+
+    /// Ist ein Feld leer geräumt: loben. Mit dem „anderen“ Werkzeug geschafft, kommt die Vorlage
+    /// wieder, damit man es auch mit dem eigentlich gemeinten probieren kann.
+    private func checkCleared(by tool: BoardTool) {
+        guard tool == .erasePen || tool == .erasePalm else { return }
+        for zone in [2, 3] where !cleared.contains(zone) {
+            let left = strokes.filter { $0.zone == zone }.reduce(0) { $0 + $1.points.count }
+            guard Double(left) < Double(PracticeStroke.sampleCount(zone: zone)) * 0.08 else { continue }
+            cleared.insert(zone)
+            praised = true
+            let intended: BoardTool = zone == 2 ? .erasePen : .erasePalm
+            if tool == intended {
+                lastUsed = zone == 2
+                    ? "Sauber wegradiert – genau dafür ist das breite Ende da."
+                    : "Weggewischt wie mit einem Schwamm – perfekt."
+            } else {
+                lastUsed = zone == 2
+                    ? "Klappt auch mit der Hand – super! Der Kritzel kommt wieder: Probier jetzt das breite Ende des Stifts."
+                    : "Gut radiert! Die Linien kommen wieder: Wisch sie jetzt mit der flachen Hand weg."
+                restore(zone: zone)
+            }
+        }
+    }
+
+    private func restore(zone: Int) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.4))
+            withAnimation(.easeInOut(duration: 0.4)) {
+                strokes.removeAll { $0.zone == zone }
+                strokes.append(contentsOf: PracticeStroke.samples().filter { $0.zone == zone })
+                cleared.remove(zone)
+            }
+        }
     }
 
     private var recentContact: ContactKind? {
@@ -237,6 +282,12 @@ struct PracticeStroke {
     var width: CGFloat
     var dashed = false
     var erasable = true
+    /// Übungsfeld der Vorlage (1 nachzeichnen, 2 radieren, 3 wischen), nil für eigene Striche
+    var zone: Int?
+
+    static func sampleCount(zone: Int) -> Int {
+        samples().filter { $0.zone == zone }.reduce(0) { $0 + $1.points.count }
+    }
 
     func with(points: [CGPoint]) -> PracticeStroke {
         var s = self
@@ -261,10 +312,10 @@ struct PracticeStroke {
         let colors = [Bauhaus.blue, Bauhaus.red, Bauhaus.ink]
         let waves = [0.42, 0.62, 0.82].enumerated().map { i, y in
             PracticeStroke(points: curve(0.71, 0.95) { y + 0.05 * sin($0 * .pi * 4 + Double(i)) },
-                           color: colors[i], width: 6)
+                           color: colors[i], width: 6, zone: 3)
         }
-        return [PracticeStroke(points: guide, color: Bauhaus.ink.opacity(0.4), width: 5, dashed: true, erasable: false),
-                PracticeStroke(points: scribble, color: Bauhaus.red, width: 5)] + waves
+        return [PracticeStroke(points: guide, color: Bauhaus.ink.opacity(0.4), width: 5, dashed: true, erasable: false, zone: 1),
+                PracticeStroke(points: scribble, color: Bauhaus.red, width: 5, zone: 2)] + waves
     }
 }
 
@@ -276,6 +327,8 @@ struct GesturePractice: View {
     var listWidth: CGFloat = 230
     var stageHeight: CGFloat = 340
     var showsHeader = true
+    /// Ohne Erklärzeile in der Aufgabenliste – die Bühne erklärt ja auch
+    var compactList = false
     @StateObject private var model = GesturePracticeModel()
 
     var body: some View {
@@ -326,7 +379,9 @@ struct GesturePractice: View {
                 .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(lesson.title.uppercased()).font(Bauhaus.display(12)).tracking(1).foregroundStyle(Bauhaus.ink)
-                    Text(lesson.how).font(.system(size: 11)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                    if !compactList {
+                        Text(lesson.how).font(.system(size: 11)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -345,7 +400,9 @@ struct GesturePractice: View {
                     .onAppear { model.size = geo.size }
                     .onChange(of: geo.size) { _, s in model.size = s }
             }
-            GestureCatcher { model.handle($0) }
+            GeometryReader { geo in
+                GestureCatcher(layoutSize: geo.size) { model.handle($0) }
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(model.lesson.task).font(Bauhaus.display(17)).foregroundStyle(Bauhaus.ink)
@@ -728,25 +785,34 @@ final class GesturePracticeModel: ObservableObject {
 
 /// Fängt Maus-, Scroll-, Zoom- und Drehereignisse für das Übungsfeld ab.
 struct GestureCatcher: NSViewRepresentable {
+    /// Größe im SwiftUI-Layout – wird die Seite verkleinert dargestellt, rechnet die Ansicht darauf um
+    var layoutSize: CGSize = .zero
     let onEvent: (CaughtEvent) -> Void
 
     func makeNSView(context: Context) -> CatcherView {
         let v = CatcherView()
         v.onEvent = onEvent
+        v.layoutSize = layoutSize
         return v
     }
 
     func updateNSView(_ v: CatcherView, context: Context) {
         v.onEvent = onEvent
+        v.layoutSize = layoutSize
     }
 
     final class CatcherView: NSView {
         var onEvent: ((CaughtEvent) -> Void)?
+        var layoutSize: CGSize = .zero
 
         override var isFlipped: Bool { true }
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-        private func point(_ e: NSEvent) -> CGPoint { convert(e.locationInWindow, from: nil) }
+        private func point(_ e: NSEvent) -> CGPoint {
+            let p = convert(e.locationInWindow, from: nil)
+            guard layoutSize.width > 0, layoutSize.height > 0, bounds.width > 0, bounds.height > 0 else { return p }
+            return CGPoint(x: p.x * layoutSize.width / bounds.width, y: p.y * layoutSize.height / bounds.height)
+        }
 
         override func mouseDown(with e: NSEvent) { onEvent?(.down(point(e), clicks: e.clickCount)) }
         override func mouseDragged(with e: NSEvent) { onEvent?(.drag(point(e))) }
@@ -766,6 +832,7 @@ struct GestureCatcher: NSViewRepresentable {
 /// Nach der Kalibrierung: Stift-Tafel oder Gesten-Übungsfeld zum Ausprobieren.
 struct PracticeSwitcher: View {
     @ObservedObject var controller: TouchController
+    var showsHeader = true
     @State private var kind = Kind.pen
 
     enum Kind: String, CaseIterable {
@@ -776,9 +843,11 @@ struct PracticeSwitcher: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Rubric("Ausprobieren", color: Bauhaus.blue)
-                    Text("Trifft alles?").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                if showsHeader {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Rubric("Ausprobieren", color: Bauhaus.blue)
+                        Text("Trifft alles?").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                    }
                 }
                 Spacer()
                 Picker("Übung", selection: $kind) {
@@ -789,8 +858,8 @@ struct PracticeSwitcher: View {
                 .frame(width: 240)
             }
             switch kind {
-            case .pen: PenPracticeBoard(controller: controller, height: 210, showsHeader: false)
-            case .gestures: GesturePractice(listWidth: 190, stageHeight: 300, showsHeader: false)
+            case .pen: PenPracticeBoard(controller: controller, height: 200, showsHeader: false)
+            case .gestures: GesturePractice(listWidth: 170, stageHeight: 250, showsHeader: false, compactList: true)
             }
         }
     }
