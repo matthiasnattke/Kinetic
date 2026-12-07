@@ -101,7 +101,7 @@ struct PenPracticeBoard: View {
         HStack(spacing: 8) {
             Text("\(n)")
                 .font(Bauhaus.display(13))
-                .foregroundStyle(color == Bauhaus.yellow ? Bauhaus.ink : .white)
+                .foregroundStyle(Bauhaus.onColor(color))
                 .frame(width: 22, height: 22)
                 .background(Circle().fill(color))
                 .overlay(Circle().stroke(Bauhaus.ink, lineWidth: 1.5))
@@ -455,7 +455,7 @@ struct GesturePractice: View {
                     if done {
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .heavy))
-                            .foregroundStyle(lesson.color == Bauhaus.yellow ? Bauhaus.ink : .white)
+                            .foregroundStyle(Bauhaus.onColor(lesson.color))
                     }
                 }
                 .frame(width: 20, height: 20)
@@ -469,7 +469,7 @@ struct GesturePractice: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? Color.white.opacity(0.75) : .clear))
+            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? Bauhaus.surface.opacity(0.75) : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -502,7 +502,7 @@ struct GesturePractice: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .background(Color.white.opacity(0.75))
+            .background(Bauhaus.surface.opacity(0.75))
             .allowsHitTesting(false)
 
             Rectangle().fill(Bauhaus.ink).frame(height: 1.5)
@@ -528,7 +528,7 @@ struct GesturePractice: View {
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                .background(Color.white.opacity(0.75))
+                .background(Bauhaus.surface.opacity(0.75))
                 .allowsHitTesting(false)
                 .animation(.easeInOut(duration: 0.2), value: model.feedback)
         }
@@ -833,7 +833,7 @@ final class GesturePracticeModel: ObservableObject {
 
         case .rightClick:
             let card = CGRect(x: c.x - 110, y: c.y - 60, width: 220, height: 120)
-            ctx.fill(Path(card), with: .color(.white))
+            ctx.fill(Path(card), with: .color(Bauhaus.surface))
             ctx.stroke(Path(card), with: .color(Bauhaus.ink), lineWidth: 2.5)
             ctx.fill(Path(CGRect(x: card.minX, y: card.minY, width: 12, height: card.height)), with: .color(Bauhaus.blue))
             for i in 0..<3 {
@@ -842,7 +842,7 @@ final class GesturePracticeModel: ObservableObject {
             }
             if let m = menuAt {
                 let menu = CGRect(x: min(m.x, size.width - 170), y: min(m.y, size.height - 128), width: 160, height: 118)
-                ctx.fill(Path(roundedRect: menu, cornerRadius: 10), with: .color(.white))
+                ctx.fill(Path(roundedRect: menu, cornerRadius: 10), with: .color(Bauhaus.surface))
                 ctx.stroke(Path(roundedRect: menu, cornerRadius: 10), with: .color(Bauhaus.ink), lineWidth: 2)
                 for (i, w) in [96.0, 120, 80, 104].enumerated() {
                     let y = menu.minY + 16 + CGFloat(i) * 25

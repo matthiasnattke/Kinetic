@@ -46,6 +46,19 @@
       "name": "Flipchart",
       "layers": [
         {
+          "name": "Tafelfläche",
+          "image-name": "screen.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.10196,0.12157,0.17647,1.00000"
+              }
+            }
+          ]
+        },
+        {
           "name": "Flipchart",
           "image-name": "board.svg",
           "glass": true

@@ -1,14 +1,34 @@
+import AppKit
 import SwiftUI
 
 /// Gestaltung im Bauhaus-Stil: Papier, Schwarz und die drei Grundfarben,
 /// geometrische Formen, strenges Raster, Futura für Überschriften.
 enum Bauhaus {
-    static let paper = Color(red: 0.953, green: 0.933, blue: 0.890)
-    static let ink = Color(red: 0.10, green: 0.10, blue: 0.10)
-    static let red = Color(red: 0.851, green: 0.227, blue: 0.169)
+    // Papier und Tinte folgen dem Erscheinungsbild: hell wie Zeichenkarton, dunkel wie eine Schultafel
+    static let paper = adaptive(light: (0.953, 0.933, 0.890), dark: (0.110, 0.114, 0.122))
+    static let ink = adaptive(light: (0.10, 0.10, 0.10), dark: (0.925, 0.906, 0.867))
+    /// Flächen für Karten, Tafeln und Auswahl: hell weiß, dunkel ein Ton über dem Papier
+    static let surface = adaptive(light: (1, 1, 1), dark: (0.176, 0.180, 0.192))
+    /// Festes Schwarz – für Schrift auf Gelb, das in beiden Erscheinungsbildern hell bleibt
+    static let black = Color(red: 0.10, green: 0.10, blue: 0.10)
+    static let red = adaptive(light: (0.851, 0.227, 0.169), dark: (0.918, 0.318, 0.259))
     static let yellow = Color(red: 0.949, green: 0.718, blue: 0.020)
-    static let blue = Color(red: 0.122, green: 0.373, blue: 0.749)
-    static let rule = Color(red: 0.10, green: 0.10, blue: 0.10).opacity(0.14)
+    static let blue = adaptive(light: (0.122, 0.373, 0.749), dark: (0.302, 0.529, 0.902))
+    static let rule = ink.opacity(0.14)
+
+    /// Schriftfarbe auf einer Grundfarbe: Schwarz auf Gelb, Papier auf Tinte, sonst Weiß
+    static func onColor(_ fill: Color) -> Color {
+        if fill == yellow { return black }
+        if fill == ink { return paper }
+        return .white
+    }
+
+    private static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let c = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+    }
 
     static func display(_ size: CGFloat) -> Font { .custom("Futura-Bold", size: size) }
     static func heading(_ size: CGFloat) -> Font { .custom("Futura-Medium", size: size) }
@@ -124,7 +144,7 @@ extension View {
         if #available(macOS 26.0, *) {
             self.buttonStyle(GlassTintButtonStyle(color: color, large: large))
         } else {
-            self.buttonStyle(BauhausButtonStyle(fill: color, foreground: color == Bauhaus.yellow ? Bauhaus.ink : .white, large: large))
+            self.buttonStyle(BauhausButtonStyle(fill: color, foreground: Bauhaus.onColor(color), large: large))
         }
     }
 
@@ -146,7 +166,7 @@ struct GlassTintButtonStyle: ButtonStyle {
     var large = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let text: Color = color == nil || color == Bauhaus.yellow ? Bauhaus.ink : .white
+        let text: Color = color.map(Bauhaus.onColor) ?? Bauhaus.ink
         configuration.label
             .font(color == nil ? Bauhaus.heading(large ? 18 : 14) : Bauhaus.display(large ? 20 : 15))
             .tracking(0.6)

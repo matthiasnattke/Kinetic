@@ -82,7 +82,7 @@ struct ForeignDriverCard: View {
                 }
             }
             .padding(16)
-            .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.7)))
+            .background(RoundedRectangle(cornerRadius: 14).fill(Bauhaus.surface.opacity(0.7)))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(Bauhaus.red, lineWidth: 2))
         }
     }

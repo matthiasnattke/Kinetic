@@ -52,7 +52,7 @@ struct SpaceMousePractice: View {
                     Rectangle().stroke(Bauhaus.ink, lineWidth: 2)
                     if done {
                         Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy))
-                            .foregroundStyle(lesson.color == Bauhaus.yellow ? Bauhaus.ink : .white)
+                            .foregroundStyle(Bauhaus.onColor(lesson.color))
                     }
                 }
                 .frame(width: 20, height: 20)
@@ -64,7 +64,7 @@ struct SpaceMousePractice: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 10).fill(model.lesson == lesson ? Color.white.opacity(0.75) : .clear))
+            .background(RoundedRectangle(cornerRadius: 10).fill(model.lesson == lesson ? Bauhaus.surface.opacity(0.75) : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -93,7 +93,7 @@ struct SpaceMousePractice: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
-            .background(Color.white.opacity(0.75))
+            .background(Bauhaus.surface.opacity(0.75))
 
             Rectangle().fill(Bauhaus.ink).frame(height: 1.5)
 
@@ -113,7 +113,7 @@ struct SpaceMousePractice: View {
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                .background(Color.white.opacity(0.75))
+                .background(Bauhaus.surface.opacity(0.75))
                 .animation(.easeInOut(duration: 0.2), value: model.feedback)
         }
         .frame(height: stageHeight)

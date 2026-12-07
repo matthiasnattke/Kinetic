@@ -350,7 +350,7 @@ private struct OnboardingArt: View {
     /// Tafel auf Rollständer (wie das App-Icon), ein roter Strich schreibt sich selbst.
     private func board(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint) -> CGRect {
         let frame = CGRect(x: c.x - s * 0.46, y: c.y - s * 0.42, width: s * 0.92, height: s * 0.56)
-        ctx.fill(Path(frame), with: .color(.white))
+        ctx.fill(Path(frame), with: .color(Bauhaus.surface))
         ctx.stroke(Path(frame), with: .color(Bauhaus.ink), lineWidth: 5)
         ctx.fill(Path(CGRect(x: c.x - 5, y: frame.maxY, width: 10, height: s * 0.28)), with: .color(Bauhaus.ink))
         ctx.fill(Path(CGRect(x: c.x - s * 0.26, y: frame.maxY + s * 0.28, width: s * 0.52, height: 10)), with: .color(Bauhaus.ink))
@@ -410,7 +410,7 @@ private struct OnboardingArt: View {
 
     private func calibration(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
         let rect = CGRect(x: c.x - s * 0.46, y: c.y - s * 0.32, width: s * 0.92, height: s * 0.64)
-        ctx.fill(Path(rect), with: .color(.white))
+        ctx.fill(Path(rect), with: .color(Bauhaus.surface))
         ctx.stroke(Path(rect), with: .color(Bauhaus.ink), lineWidth: 5)
         let active = Int(time / 0.9) % Calibration.targets.count
         for (i, target) in Calibration.targets.enumerated() {

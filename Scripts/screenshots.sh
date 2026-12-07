@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Nimmt die Bilder für README und Projektseite auf: alle Seiten der Einführung und alle
-# Einstellungsreiter, je Sprache. Startet Kinetic dafür mehrfach neu (Startoptionen
+# Einstellungsreiter, je Sprache hell und dunkel (<Name>.webp und <Name>-dark.webp). Startet Kinetic dafür mehrfach neu (Startoptionen
 # -onboardingPage N und -openSettings <Reiter>) und startet es am Ende normal.
 # Braucht die Erlaubnis „Bildschirmaufnahme“ für das Terminal.
 #   Scripts/screenshots.sh [Sprachen …]     z. B. Scripts/screenshots.sh de en
@@ -24,7 +24,13 @@ window_id() {
     best === null ? "" : String(best);'
 }
 
-shoot() {  # shoot <Sprache> <Name> <Startoptionen …>
+shoot() {  # shoot <Sprache> <Name> <Startoptionen …>, hell und dunkel
+  local lang=$1 name=$2; shift 2
+  shoot_one $lang $name "$@"
+  shoot_one $lang $name-dark "$@" -AppleInterfaceStyle Dark
+}
+
+shoot_one() {
   local lang=$1 name=$2; shift 2
   pkill -x Kinetic || true; sleep 1
   open -n "$APP" --args -AppleLanguages "($lang)" -AppleLocale "$lang" "$@"

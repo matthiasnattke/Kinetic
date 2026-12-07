@@ -50,7 +50,7 @@ struct DemoCanvas {
         var c = ctx
         c.opacity = k
         let rect = CGRect(x: origin.x, y: origin.y, width: w, height: h * k)
-        c.fill(Path(rect), with: .color(.white))
+        c.fill(Path(rect), with: .color(Bauhaus.surface))
         c.stroke(Path(rect), with: .color(Bauhaus.ink), lineWidth: 2)
         for i in 0..<3 {
             let y = origin.y + h * (0.2 + 0.28 * Double(i))
@@ -204,7 +204,7 @@ struct GestureDemo: Identifiable {
             let r = CGRect(x: d.size.width / 2 - w / 2, y: d.size.height / 2 - h / 2, width: w, height: h)
             var c = d.ctx
             c.opacity = open
-            c.fill(Path(r), with: .color(.white))
+            c.fill(Path(r), with: .color(Bauhaus.surface))
             c.stroke(Path(r), with: .color(Bauhaus.ink), lineWidth: 2)
             c.fill(Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: r.height * 0.16)), with: .color(Bauhaus.red))
         }
@@ -262,7 +262,7 @@ struct GestureDemo: Identifiable {
         let drag = smooth(seg(t, 0.15, 0.5)) * 0.42
         let coast = (1 - pow(1 - seg(t, 0.5, 0.85), 3)) * 0.3
         let offset = (drag + coast) * Double(page.height)
-        d.ctx.fill(Path(page), with: .color(.white))
+        d.ctx.fill(Path(page), with: .color(Bauhaus.surface))
         var inner = d.ctx
         inner.clip(to: Path(page))
         let lengths = [0.8, 0.55, 0.9, 0.45, 0.7, 0.85, 0.5, 0.75, 0.6, 0.9, 0.4, 0.7, 0.8, 0.55, 0.65, 0.85]

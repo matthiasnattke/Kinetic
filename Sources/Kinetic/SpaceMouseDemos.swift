@@ -64,7 +64,7 @@ extension DemoCanvas {
 
     /// Seite mit Zeilen, um `offset` (Anteil der Seitenhöhe) nach oben gescrollt
     func page(_ rect: CGRect, offset: Double) {
-        ctx.fill(Path(rect), with: .color(.white))
+        ctx.fill(Path(rect), with: .color(Bauhaus.surface))
         var inner = ctx
         inner.clip(to: Path(rect))
         let spacing = Double(rect.height) * 0.14
@@ -138,7 +138,7 @@ extension GestureDemo {
         for i in 0..<3 {
             let r = CGRect(x: d.size.width * 0.6, y: d.size.height * (0.16 + 0.26 * Double(i)), width: d.size.width * 0.3, height: d.size.height * 0.18)
             let on = i == step
-            d.ctx.fill(Path(r), with: .color(on ? colors[i] : .white))
+            d.ctx.fill(Path(r), with: .color(on ? colors[i] : Bauhaus.surface))
             d.ctx.stroke(Path(r), with: .color(Bauhaus.ink), lineWidth: on ? 2.5 : 1.5)
         }
     }

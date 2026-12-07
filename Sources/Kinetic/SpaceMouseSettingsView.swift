@@ -184,7 +184,7 @@ private struct FlowList: View {
                         .buttonStyle(.plain).foregroundStyle(Bauhaus.ink.opacity(0.6))
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Capsule().fill(.white.opacity(0.6)))
+                .background(Capsule().fill(Bauhaus.surface.opacity(0.6)))
             }
         }
     }

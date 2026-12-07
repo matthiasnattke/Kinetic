@@ -61,7 +61,6 @@ final class WindowManager {
         w.titleVisibility = .hidden
         w.isMovableByWindowBackground = true
         w.isReleasedWhenClosed = false
-        w.appearance = NSAppearance(named: .aqua)
         let host = NSHostingView(rootView: content)
         // Nur die Mindestgröße vorgeben – sonst vergrößert die Wunschgröße des Inhalts das Fenster über den Bildschirm hinaus
         host.sizingOptions = [.minSize]
@@ -178,7 +177,7 @@ struct SettingsRoot: View {
                     .padding(.vertical, 10)
                     .background {
                         if model.tab == tab {
-                            Capsule().fill(.white.opacity(0.75))
+                            Capsule().fill(Bauhaus.surface.opacity(0.75))
                         }
                     }
                     .contentShape(Capsule())

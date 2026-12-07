@@ -9,6 +9,10 @@
   der Hinweis erscheint nur bei einem Konflikt.
 - **Übersetzungen:** Englisch und alle Sprachen des App Stores sowie der EU (maschinell, Prüfung erwünscht).
 - **Mac App Store:** Sandbox-Version, Datenschutz-Manifest, Build-Skript, Metadaten.
+- **Dunkelmodus:** Einführung, Einstellungen und Übungsflächen folgen dem Erscheinungsbild von macOS –
+  dunkel wie eine Schultafel. Auch das App-Icon hat eine dunkle Tafel.
+- **Bilder:** Einführung und Einstellungen hell und dunkel in README und Projektseite
+  (`Scripts/screenshots.sh`).
 
 ## 0.1 – Erste Version
 
