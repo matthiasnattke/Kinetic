@@ -26,6 +26,7 @@ shots=(
   "onboarding-4|-onboardingPage 3|dark"
   "onboarding-7|-onboardingPage 6|light"
   "settings-gestures|-openSettings Gesten|dark"
+  "onboarding-7-dark|-onboardingPage 6|dark"  # nur für die Fensterecke im Video (Clip 2)
 )
 # Clips: Nummer, Startoptionen, Erscheinungsbild, Sekunden – muss zu CLIPS in appstore-video.py passen
 clips=(
@@ -77,4 +78,4 @@ for lang in $langs; do
     echo "$OUT/$lang/clip-$n.mov"
   done
 done
-pkill -x Kinetic || true; sleep 1; open "$APP"
+pkill -x Kinetic || true; sleep 1; open "$APP" || true  # normal neu starten

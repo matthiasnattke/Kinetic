@@ -61,7 +61,7 @@ struct AboutView: View {
                     Text(title.uppercased()).font(Bauhaus.display(11)).tracking(1.2).foregroundStyle(Bauhaus.ink.opacity(0.6))
                     Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(Bauhaus.ink)
                 }
-                Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Bauhaus.ink.opacity(0.5))
+                Image(systemName: "arrow.up.forward").font(.system(size: 11, weight: .bold)).foregroundStyle(Bauhaus.ink.opacity(0.5))
             }
             .contentShape(Rectangle())
         }
