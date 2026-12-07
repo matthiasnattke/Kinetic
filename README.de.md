@@ -2,7 +2,14 @@
 
 **Touch-Displays am Mac so bedienen, wie man es vom Trackpad kennt – und sauber darauf schreiben.**
 
-[English](README.md) · [Projektseite](https://couch-blog.de/projekte/kinetic/) · [Lizenz: MIT](LICENSE) · [Buy me a coffee](https://buymeacoffee.com/couch)
+<p align="center">
+  <a href="https://github.com/matthiasnattke/Kinetic/releases/latest/download/Kinetic.dmg"><img src="https://img.shields.io/badge/Herunterladen-Kinetic.dmg-1F5FBF?style=for-the-badge&logo=apple&logoColor=white" alt="Herunterladen Kinetic.dmg"></a>
+  <a href="https://github.com/matthiasnattke/Kinetic/releases/latest"><img src="https://img.shields.io/github/v/release/matthiasnattke/Kinetic?style=for-the-badge&label=Release" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/matthiasnattke/Kinetic?style=for-the-badge" alt="License"></a>
+  <a href="https://buymeacoffee.com/couch"><img src="https://img.shields.io/badge/Buy%20me%20a-coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
+[English](README.md) · [Projektseite](https://couch-blog.de/projekte/kinetic/)
 
 Kinetic ist eine kleine Menüleisten-App für macOS. Sie liest ein USB-Touch-Display direkt über die
 HID-Schnittstelle von macOS und macht daraus Mac-typische Eingaben: Klicken, Ziehen, Rechtsklick, Scrollen
