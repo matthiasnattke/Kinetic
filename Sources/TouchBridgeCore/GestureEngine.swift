@@ -54,6 +54,9 @@ public struct GestureConfig: Sendable {
     public var penMaxWidth = 0.024
     /// So lange darf beim Scrollen ein Finger kurz verschwinden, ohne dass das Scrollen endet.
     public var scrollDropoutGrace = 0.08
+    /// Zeitfenster nach dem Aufsetzen, in dem ein zweiter Finger noch zum Scrollen dazukommen kann.
+    /// Erst danach wird aus Bewegung Ziehen (Markieren); der Weg geht nicht verloren.
+    public var twoFingerJoinWindow = 0.1
     public init() {}
 }
 
@@ -224,7 +227,7 @@ public struct GestureEngine: Sendable {
                 return [.down(start, clickCount: count, pressure: 1), .up(start, clickCount: count)]
             }
             let p = Point(c.x, c.y)
-            if p.distance(to: start) > config.slop {
+            if p.distance(to: start) > config.slop, time - startTime >= config.twoFingerJoinWindow {
                 state = .dragging(id: id, last: p)
                 lastTap = nil
                 return [.down(start, clickCount: 1, pressure: 1), .drag(p, pressure: 1)]
@@ -262,8 +265,9 @@ public struct GestureEngine: Sendable {
                 state = .twoFinger(g)
                 return []
             }
-            if g.scrolling, !active.isEmpty {
+            if !active.isEmpty {
                 // Ein Finger fehlt: kurz abwarten, ob er wieder gemeldet wird
+                // (das Display lässt einzelne Pakete aus – sonst Rechtsklick/Abbruch mitten in der Geste)
                 let since = g.lostSince ?? time
                 if time - since < config.scrollDropoutGrace {
                     g.lostSince = since
@@ -330,7 +334,8 @@ public struct GestureEngine: Sendable {
             }
             return out
         }
-        if time - g.startTime <= config.twoFingerTapMaxDuration {
+        // Zwei-Finger-Tippen nur, wenn wirklich beide Finger losgelassen wurden
+        if !fingersRemain, time - g.startTime <= config.twoFingerTapMaxDuration {
             return [.rightClick(g.start)]
         }
         return []

@@ -35,12 +35,14 @@ struct StandardGestureTests {
     @Test mutating func dragStartsAtTouchdownPoint() {
         _ = engine.process([touch(1, 0.2, 0.2)], at: 0)
         #expect(engine.process([touch(1, 0.202, 0.2)], at: 0.02) == []) // innerhalb der Toleranz
-        #expect(engine.process([touch(1, 0.3, 0.2)], at: 0.04) == [
+        // Bewegung, aber noch im Fenster für einen zweiten Finger: noch kein Ziehen
+        #expect(engine.process([touch(1, 0.25, 0.2)], at: 0.05) == [])
+        #expect(engine.process([touch(1, 0.3, 0.2)], at: 0.11) == [
             .down(Point(0.2, 0.2), clickCount: 1, pressure: 1),
             .drag(Point(0.3, 0.2), pressure: 1),
         ])
-        #expect(engine.process([touch(1, 0.4, 0.2)], at: 0.06) == [.drag(Point(0.4, 0.2), pressure: 1)])
-        #expect(engine.process([], at: 0.08) == [.up(Point(0.4, 0.2), clickCount: 1)])
+        #expect(engine.process([touch(1, 0.4, 0.2)], at: 0.13) == [.drag(Point(0.4, 0.2), pressure: 1)])
+        #expect(engine.process([], at: 0.15) == [.up(Point(0.4, 0.2), clickCount: 1)])
     }
 
     @Test mutating func holdIsRightClick() {
@@ -163,6 +165,45 @@ struct StandardGestureTests {
         _ = engine.process([touch(1, 0.4, 0.6), touch(2, 0.6, 0.6)], at: 0.032)
         _ = engine.process([touch(1, 0.4, 0.55)], at: 0.04)
         #expect(engine.process([], at: 0.05) == [.scroll(dx: 0, dy: 0, phase: .ended), .momentum(dx: 0, dy: 0, phase: .began)])
+    }
+
+    @Test mutating func lateSecondFingerScrollsInsteadOfSelecting() {
+        _ = engine.process([touch(1, 0.5, 0.6)], at: 0)
+        // Erster Finger rutscht schon los, bevor der zweite gemeldet wird
+        #expect(engine.process([touch(1, 0.5, 0.59)], at: 0.006) == [])
+        #expect(engine.process([touch(1, 0.5, 0.58)], at: 0.03) == [])
+        let out = engine.process([touch(1, 0.5, 0.57), touch(2, 0.52, 0.57)], at: 0.05)
+        #expect(!out.contains { if case .down = $0 { return true } else { return false } })
+        let next = engine.process([touch(1, 0.5, 0.55), touch(2, 0.52, 0.55)], at: 0.06)
+        guard case .scroll(_, _, .began)? = next.first else {
+            Issue.record("kein Scroll-Beginn: \(next)")
+            return
+        }
+    }
+
+    @Test mutating func singlePacketDropoutAtStartIsNoRightClick() {
+        _ = engine.process([touch(1, 0.74, 0.58), touch(2, 0.75, 0.58)], at: 0)
+        #expect(engine.process([touch(2, 0.75, 0.58)], at: 0.01) == [])
+        #expect(engine.process([touch(1, 0.74, 0.58), touch(2, 0.75, 0.58)], at: 0.02) == [])
+        // Danach normal scrollen
+        let out = engine.process([touch(1, 0.74, 0.56), touch(2, 0.75, 0.56)], at: 0.03)
+        guard case .scroll(_, _, .began)? = out.first else {
+            Issue.record("kein Scroll-Beginn: \(out)")
+            return
+        }
+    }
+
+    @Test mutating func twoFingerTapWithStaggeredLiftIsRightClick() {
+        _ = engine.process([touch(1, 0.4, 0.5), touch(2, 0.6, 0.5)], at: 0)
+        #expect(engine.process([touch(2, 0.6, 0.5)], at: 0.1) == [])
+        #expect(engine.process([], at: 0.14) == [.rightClick(Point(0.5, 0.5))])
+    }
+
+    @Test mutating func oneFingerStayingAfterTwoFingerTouchIsNoRightClick() {
+        _ = engine.process([touch(1, 0.4, 0.5), touch(2, 0.6, 0.5)], at: 0)
+        _ = engine.process([touch(2, 0.6, 0.5)], at: 0.05)
+        #expect(engine.tick(at: 0.2) == [])
+        #expect(engine.process([], at: 0.3) == [])
     }
 
     @Test mutating func slowTwoFingerLiftWithoutMovementDoesNothing() {
