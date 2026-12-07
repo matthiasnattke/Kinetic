@@ -1,4 +1,4 @@
-"""TouchBridge-App-Icon: digitales Flipchart auf Rollständer, handgeschriebene Schleife, Touch-Punkt.
+"""TouchBridge-App-Icon: breites digitales Flipchart auf Rollständer, handgeschriebene Schleife, Touch-Punkt.
 
 Erzeugt
 - Resources/TouchBridge.icon  – Icon-Composer-Dokument (macOS 26: Hell, Dunkel, Getönt, Klar macht das System)
@@ -20,19 +20,19 @@ INK = "#F0503C"                                    # Strich: Whiteboard-Marker r
 TOUCH_COLOR = "#2F6BFF"                            # Touch-Punkt: kräftiges Blau
 WHITE = "#FFFFFF"
 
-# Motiv (1024er Raster): digitales Flipchart – hochkantes Touch-Display mit dunklem Rahmen auf einem
-# Rollständer (Gerätegattung wie Samsung Flip, ohne Marke). Darauf eine geschriebene Schleife,
-# Notizzeilen und der Finger, der gerade schreibt.
-FRAME = dict(x=282, y=136, w=460, h=660, r=36)
-SCREEN = dict(x=302, y=156, w=420, h=620, r=20)
-COLUMN = dict(x=496, y=796, w=32, h=64)
-BASE = dict(x=362, y=856, w=300, h=24, r=12)
-WHEELS = [(388, 898), (636, 898)]
-STROKE = ("M340 440 C 380 350, 440 318, 478 354 C 516 390, 470 456, 442 438 "
-          "C 414 420, 458 316, 540 308 C 600 302, 612 396, 640 356")
-NOTES = ["M350 520 C 450 508, 580 508, 672 518", "M350 600 L590 600", "M350 670 L500 670"]
-TOUCH = (640, 356)
-CENTER_Y = 524  # Mitte von Rahmenoberkante bis Rollen
+# Motiv (1024er Raster): digitales Flipchart im Querformat – breites Touch-Display mit dünnem dunklem
+# Rahmen auf einem Rollständer (Gerätegattung wie Samsung Flip, ohne Marke). Darauf eine geschriebene
+# Schleife mit Unterstrich und der Finger, der gerade schreibt.
+FRAME = dict(x=132, y=196, w=760, h=478, r=38)
+SCREEN = dict(x=152, y=216, w=720, h=438, r=22)
+COLUMN = dict(x=496, y=674, w=32, h=146)
+BASE = dict(x=322, y=816, w=380, h=26, r=13)
+WHEELS = [(350, 860), (674, 860)]
+STROKE = ("M262 520 C 312 412, 382 372, 428 416 C 474 460, 418 542, 384 520 "
+          "C 350 498, 404 370, 520 360 C 616 352, 626 472, 706 412")
+NOTES = ["M290 590 C 420 574, 580 574, 700 586"]
+TOUCH = (706, 412)
+CENTER_Y = 535  # Mitte von Rahmenoberkante bis Rollen
 
 MOTIF_SCALE = 1.0
 
@@ -55,7 +55,7 @@ def layer_board(screen=WHITE, frame="#262B36", stand="#E9EDF5"):
 
 
 def layer_stroke(color=INK):
-    notes = "".join(f'<path d="{d}" stroke-width="22"/>' for d in NOTES)
+    notes = "".join(f'<path d="{d}" stroke-width="24"/>' for d in NOTES)
     return svg(f'<g fill="none" stroke="{color}" stroke-linecap="round" stroke-linejoin="round">'
                f'<path d="{STROKE}" stroke-width="36"/>{notes}</g>')
 

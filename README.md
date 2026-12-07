@@ -46,7 +46,7 @@ UPDD und TouchBridge können das Display nicht gleichzeitig benutzen:
 
 ## App-Icon
 
-Digitales Flipchart auf Rollständer (Gerätegattung wie Samsung Flip), darauf ein handgeschriebener Strich
+Breites digitales Flipchart im Querformat auf Rollständer (Gerätegattung wie Samsung Flip), darauf ein handgeschriebener Strich
 und der schreibende Finger. Quelle ist `tools/icon_art.py`: Es erzeugt die SVG-Ebenen, das
 Icon-Composer-Dokument `Resources/TouchBridge.icon` und Vorschauen in `docs/icon/`.
 `Scripts/build-app.sh` kompiliert es mit `actool`; macOS 26 erzeugt daraus Hell, Dunkel, Getönt und Klar,
