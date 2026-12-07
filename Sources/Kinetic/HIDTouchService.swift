@@ -69,7 +69,9 @@ final class HIDTouchService {
             guard let ctx else { return }
             Unmanaged<HIDTouchService>.fromOpaque(ctx).takeUnretainedValue().detach(device)
         }, ctx)
-        IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
+        // Gemeinsame Modi: auch während macOS eine Maustaste verfolgt (Auswahlfelder, Schalter, Menüs
+        // in Kinetics eigenen Fenstern) müssen Berührungen ankommen – sonst fehlt das Loslassen
+        IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         let r = IOHIDManagerOpen(manager, IOOptionBits(kIOHIDOptionsTypeNone))
         Diag.log.notice("HID-Manager öffnen: \(r == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", r), privacy: .public) · Eingabeüberwachung: \(IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted ? "erlaubt" : "fehlt", privacy: .public)")
         if r != kIOReturnSuccess {
@@ -83,7 +85,7 @@ final class HIDTouchService {
         guard running else { return }
         running = false
         if let device { close(device) }
-        IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
+        IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         IOHIDManagerClose(manager, IOOptionBits(kIOHIDOptionsTypeNone))
     }
 
