@@ -105,6 +105,66 @@ struct StandardGestureTests {
         #expect(!engine.isMomentumActive)
     }
 
+    /// Scroll-Ausgaben (nur dy) eines Frames
+    private func dys(_ out: [GestureOutput]) -> [Double] {
+        out.compactMap { if case let .scroll(_, dy, _) = $0 { return dy } else { return nil } }
+    }
+
+    @Test mutating func upwardScrollKeepsGoing() {
+        _ = engine.process([touch(1, 0.4, 0.8), touch(2, 0.6, 0.8)], at: 0)
+        var y = 0.8
+        var total = 0.0
+        for i in 1...20 {
+            y -= 0.015
+            let out = engine.process([touch(1, 0.4, y), touch(2, 0.6, y)], at: 0.016 * Double(i))
+            #expect(!out.contains(.scroll(dx: 0, dy: 0, phase: .ended)))
+            total += dys(out).reduce(0, +)
+        }
+        #expect(abs(total - -0.3) < 1e-9)
+    }
+
+    @Test mutating func briefFingerDropoutDoesNotEndOrJump() {
+        _ = engine.process([touch(1, 0.4, 0.8), touch(2, 0.6, 0.8)], at: 0)
+        _ = engine.process([touch(1, 0.4, 0.78), touch(2, 0.6, 0.78)], at: 0.016)
+        _ = engine.process([touch(1, 0.4, 0.76), touch(2, 0.6, 0.76)], at: 0.032)
+        // Finger 2 fehlt kurz, Finger 1 läuft weiter
+        #expect(engine.process([touch(1, 0.4, 0.74)], at: 0.048) == [])
+        #expect(engine.tick(at: 0.06) == [])
+        // Finger 2 ist zurück (mit neuer ID, wie manche Displays es melden)
+        #expect(engine.process([touch(1, 0.4, 0.72), touch(5, 0.6, 0.73)], at: 0.064) == [])
+        let out = engine.process([touch(1, 0.4, 0.70), touch(5, 0.6, 0.71)], at: 0.08)
+        #expect(dys(out).count == 1)
+        #expect(abs(dys(out)[0] - -0.02) < 1e-9)
+    }
+
+    @Test mutating func thirdContactDoesNotMoveScroll() {
+        _ = engine.process([touch(1, 0.4, 0.8), touch(2, 0.6, 0.8)], at: 0)
+        _ = engine.process([touch(1, 0.4, 0.78), touch(2, 0.6, 0.78)], at: 0.016)
+        // Handkante kommt dazu – weit weg; nur die beiden Scroll-Finger zählen
+        let out = engine.process([touch(1, 0.4, 0.76), touch(2, 0.6, 0.76), touch(3, 0.9, 0.2)], at: 0.032)
+        #expect(dys(out).count == 1)
+        #expect(abs(dys(out)[0] - -0.02) < 1e-9)
+    }
+
+    @Test mutating func lostFingerEndsScrollAfterGrace() {
+        _ = engine.process([touch(1, 0.4, 0.8), touch(2, 0.6, 0.8)], at: 0)
+        _ = engine.process([touch(1, 0.4, 0.7), touch(2, 0.6, 0.7)], at: 0.016)
+        #expect(engine.process([touch(1, 0.4, 0.7)], at: 0.032) == [])
+        #expect(engine.tick(at: 0.2) == [.scroll(dx: 0, dy: 0, phase: .ended)])
+        #expect(!engine.isMomentumActive)
+        // Der verbliebene Finger löst nichts mehr aus
+        #expect(engine.process([touch(1, 0.45, 0.7)], at: 0.25) == [])
+        #expect(engine.process([], at: 0.3) == [])
+    }
+
+    @Test mutating func bothFingersLiftingWithinGraceGivesMomentum() {
+        _ = engine.process([touch(1, 0.4, 0.8), touch(2, 0.6, 0.8)], at: 0)
+        _ = engine.process([touch(1, 0.4, 0.7), touch(2, 0.6, 0.7)], at: 0.016)
+        _ = engine.process([touch(1, 0.4, 0.6), touch(2, 0.6, 0.6)], at: 0.032)
+        _ = engine.process([touch(1, 0.4, 0.55)], at: 0.04)
+        #expect(engine.process([], at: 0.05) == [.scroll(dx: 0, dy: 0, phase: .ended), .momentum(dx: 0, dy: 0, phase: .began)])
+    }
+
     @Test mutating func slowTwoFingerLiftWithoutMovementDoesNothing() {
         _ = engine.process([touch(1, 0.4, 0.5), touch(2, 0.6, 0.5)], at: 0)
         #expect(engine.process([], at: 1.0) == [])

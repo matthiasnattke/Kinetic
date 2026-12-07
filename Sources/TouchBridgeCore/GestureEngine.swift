@@ -52,6 +52,8 @@ public struct GestureConfig: Sendable {
     public var palmSize = 0.06
     /// Kontakte bis zu dieser Breite gelten als Stift. Samsung-Display: Stift 2 bzw. 4, Finger 8 von 255.
     public var penMaxWidth = 0.024
+    /// So lange darf beim Scrollen ein Finger kurz verschwinden, ohne dass das Scrollen endet.
+    public var scrollDropoutGrace = 0.08
     public init() {}
 }
 
@@ -66,9 +68,21 @@ public struct GestureEngine: Sendable {
         case pending(id: Int, start: Point, startTime: Double, last: Point)
         case dragging(id: Int, last: Point)
         case holdFired(id: Int)
-        case twoFinger(start: Point, startTime: Double, last: Point, lastTime: Double, scrolling: Bool)
+        case twoFinger(TwoFinger)
         case drawing(id: Int, last: Point)
         case waitAllUp
+    }
+
+    /// Zwei-Finger-Geste: merkt sich, welche Finger sie führen, damit ein dritter Kontakt
+    /// oder ein kurz verschwindender Finger den Schwerpunkt nicht springen lässt.
+    private struct TwoFinger: Equatable {
+        var ids: [Int]
+        var start: Point
+        var startTime: Double
+        var last: Point
+        var lastTime: Double
+        var scrolling = false
+        var lostSince: Double?
     }
 
     private var state: State = .idle
@@ -161,6 +175,10 @@ public struct GestureEngine: Sendable {
             out.append(.rightClick(start))
             state = .holdFired(id: id)
         }
+        if case let .twoFinger(g) = state, let since = g.lostSince, time - since >= config.scrollDropoutGrace {
+            // Finger kam nicht zurück: Scrollen beenden (der verbliebene Finger liegt noch auf)
+            out += endTwoFinger(g, fingersRemain: true, time)
+        }
         if let m = momentum {
             let dt = max(0, time - m.lastTime)
             guard dt > 0 else { return out }
@@ -227,40 +245,33 @@ public struct GestureEngine: Sendable {
             if active.isEmpty { state = .idle }
             return []
 
-        case let .twoFinger(start, startTime, last, lastTime, scrolling):
-            guard active.count >= 2 else {
-                state = active.isEmpty ? .idle : .waitAllUp
-                if scrolling {
-                    var out: [GestureOutput] = [.scroll(dx: 0, dy: 0, phase: .ended)]
-                    let speed = (velocity.x * velocity.x + velocity.y * velocity.y).squareRoot()
-                    if speed >= config.momentumMinSpeed {
-                        momentum = (velocity.x, velocity.y, time)
-                        out.append(.momentum(dx: 0, dy: 0, phase: .began))
-                    }
-                    return out
-                }
-                if time - startTime <= config.twoFingerTapMaxDuration {
-                    return [.rightClick(start)]
-                }
+        case var .twoFinger(g):
+            let tracked = active.filter { g.ids.contains($0.id) }
+            if tracked.count == 2 {
+                g.lostSince = nil
+                return continueTwoFinger(g, centroid(tracked), time)
+            }
+            if active.count >= 2 {
+                // Andere Finger als zuvor: neu ansetzen, ohne Sprung
+                let two = Array(active.prefix(2))
+                g.ids = two.map(\.id)
+                g.last = centroid(two)
+                g.lastTime = time
+                g.lostSince = nil
+                if !g.scrolling { g.start = g.last }
+                state = .twoFinger(g)
                 return []
             }
-            let c = centroid(active)
-            if !scrolling {
-                guard c.distance(to: start) > config.slop else { return [] }
-                velocity = (0, 0)
-                state = .twoFinger(start: start, startTime: startTime, last: c, lastTime: time, scrolling: true)
-                return [.scroll(dx: c.x - start.x, dy: c.y - start.y, phase: .began)]
+            if g.scrolling, !active.isEmpty {
+                // Ein Finger fehlt: kurz abwarten, ob er wieder gemeldet wird
+                let since = g.lostSince ?? time
+                if time - since < config.scrollDropoutGrace {
+                    g.lostSince = since
+                    state = .twoFinger(g)
+                    return []
+                }
             }
-            let dx = c.x - last.x
-            let dy = c.y - last.y
-            let dt = time - lastTime
-            if dt > 0 {
-                // Geglättete Geschwindigkeit für den Schwung nach dem Loslassen
-                let a = 0.4
-                velocity = (velocity.x * (1 - a) + dx / dt * a, velocity.y * (1 - a) + dy / dt * a)
-            }
-            state = .twoFinger(start: start, startTime: startTime, last: c, lastTime: time, scrolling: true)
-            return dx == 0 && dy == 0 ? [] : [.scroll(dx: dx, dy: dy, phase: .changed)]
+            return endTwoFinger(g, fingersRemain: !active.isEmpty, time)
 
         case .drawing:
             // Moduswechsel mitten im Strich wird über releaseCurrent abgefangen
@@ -274,10 +285,55 @@ public struct GestureEngine: Sendable {
     }
 
     private mutating func beginTwoFinger(_ active: [TouchContact], _ startTime: Double) -> [GestureOutput] {
-        let c = centroid(active)
-        state = .twoFinger(start: c, startTime: startTime, last: c, lastTime: startTime, scrolling: false)
+        let two = Array(active.prefix(2))
+        let c = centroid(two)
+        state = .twoFinger(TwoFinger(ids: two.map(\.id), start: c, startTime: startTime, last: c, lastTime: startTime))
         // Zeiger unter die Finger, damit das richtige Fenster scrollt
         return [.move(c)]
+    }
+
+    private mutating func continueTwoFinger(_ g: TwoFinger, _ c: Point, _ time: Double) -> [GestureOutput] {
+        var g = g
+        if !g.scrolling {
+            state = .twoFinger(g)
+            guard c.distance(to: g.start) > config.slop else { return [] }
+            velocity = (0, 0)
+            g.scrolling = true
+            g.last = c
+            g.lastTime = time
+            state = .twoFinger(g)
+            return [.scroll(dx: c.x - g.start.x, dy: c.y - g.start.y, phase: .began)]
+        }
+        let dx = c.x - g.last.x
+        let dy = c.y - g.last.y
+        let dt = time - g.lastTime
+        if dt > 0 {
+            // Geglättete Geschwindigkeit für den Schwung nach dem Loslassen
+            let a = 0.4
+            velocity = (velocity.x * (1 - a) + dx / dt * a, velocity.y * (1 - a) + dy / dt * a)
+        }
+        g.last = c
+        g.lastTime = time
+        state = .twoFinger(g)
+        return dx == 0 && dy == 0 ? [] : [.scroll(dx: dx, dy: dy, phase: .changed)]
+    }
+
+    /// Beendet die Zwei-Finger-Geste. Schwung nur, wenn alle Finger weg sind.
+    private mutating func endTwoFinger(_ g: TwoFinger, fingersRemain: Bool, _ time: Double) -> [GestureOutput] {
+        state = fingersRemain ? .waitAllUp : .idle
+        if g.scrolling {
+            var out: [GestureOutput] = [.scroll(dx: 0, dy: 0, phase: .ended)]
+            let speed = (velocity.x * velocity.x + velocity.y * velocity.y).squareRoot()
+            if !fingersRemain, speed >= config.momentumMinSpeed {
+                momentum = (velocity.x, velocity.y, time)
+                out.append(.momentum(dx: 0, dy: 0, phase: .began))
+            }
+            return out
+        }
+        if time - g.startTime <= config.twoFingerTapMaxDuration {
+            return [.rightClick(g.start)]
+        }
+        return []
     }
 
     // MARK: - Zeichnen
@@ -314,7 +370,7 @@ public struct GestureEngine: Sendable {
         switch state {
         case let .dragging(_, last), let .drawing(_, last):
             return [.up(last, clickCount: 1)]
-        case let .twoFinger(_, _, _, _, scrolling) where scrolling:
+        case let .twoFinger(g) where g.scrolling:
             return [.scroll(dx: 0, dy: 0, phase: .ended)]
         case .idle:
             defer { state = .idle }
@@ -329,7 +385,7 @@ public struct GestureEngine: Sendable {
     }
 
     private func centroid(_ contacts: [TouchContact]) -> Point {
-        let two = contacts.prefix(2)
+        let two = contacts
         let n = Double(two.count)
         return Point(two.reduce(0) { $0 + $1.x } / n, two.reduce(0) { $0 + $1.y } / n)
     }

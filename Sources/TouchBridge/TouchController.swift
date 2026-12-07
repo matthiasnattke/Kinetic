@@ -143,8 +143,12 @@ final class TouchController: ObservableObject {
         }
         guard isEnabled else { return }
         let frame = raw.map { pressure.filter(calibration.apply($0)) }
+        if frame.count >= 2 {
+            let desc = frame.map { String(format: "#%d %.3f/%.3f w%.3f", $0.id, $0.x, $0.y, $0.width ?? -1) }.joined(separator: " · ")
+            Diag.log.notice("Mehrfinger: \(desc, privacy: .public)")
+        }
         let out = engine.process(frame, at: now())
-        if !out.isEmpty { Diag.log.debug("Gesten: \(String(describing: out), privacy: .public)") }
+        if !out.isEmpty { Diag.log.notice("Gesten: \(String(describing: out), privacy: .public)") }
         poster.post(out, mapping: mapping, asTablet: engine.lastOutputIsPen)
     }
 
