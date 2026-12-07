@@ -34,10 +34,10 @@ struct PenPracticeBoard: View {
         var radius: CGFloat { self == .erasePalm ? 42 : 14 }
         var label: String {
             switch self {
-            case .write: "schreibt"
-            case .operate: "bedient (hier malt er zur Probe mit)"
-            case .erasePen: "radiert"
-            case .erasePalm: "wischt weg"
+            case .write: String(localized: "schreibt")
+            case .operate: String(localized: "bedient (hier malt er zur Probe mit)")
+            case .erasePen: String(localized: "radiert")
+            case .erasePalm: String(localized: "wischt weg")
             }
         }
     }
@@ -47,7 +47,7 @@ struct PenPracticeBoard: View {
             HStack(alignment: .firstTextBaseline) {
                 if showsHeader {
                     VStack(alignment: .leading, spacing: 4) {
-                        Rubric("Ausprobieren", color: Bauhaus.blue)
+                        Rubric(String(localized: "Ausprobieren"), color: Bauhaus.blue)
                         Text("Übungstafel").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
                     }
                 }
@@ -80,7 +80,7 @@ struct PenPracticeBoard: View {
             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
             .overlay(alignment: .top) { zoneLabels.padding(.top, 10) }
 
-            Text(lastUsed ?? "Links ein Rätsel: Fahr die gestrichelten Formen nach – jedes Werkzeug malt in seiner eigenen Farbe. Schaffst du Kandinskys Farben?")
+            Text(lastUsed ?? String(localized: "Links ein Rätsel: Fahr die gestrichelten Formen nach – jedes Werkzeug malt in seiner eigenen Farbe. Schaffst du Kandinskys Farben?"))
                 .font(Bauhaus.heading(13))
                 .foregroundStyle(lastUsed == nil ? Bauhaus.ink.opacity(0.55) : praised ? Bauhaus.blue : Bauhaus.red)
                 .fixedSize(horizontal: false, vertical: true)
@@ -90,9 +90,9 @@ struct PenPracticeBoard: View {
 
     private var zoneLabels: some View {
         HStack(spacing: 0) {
-            zoneLabel(1, "Bauhaus-Bild", "△ gelb · □ rot · ○ blau", Bauhaus.ink)
-            zoneLabel(2, "Breites Ende", "wegradieren", Bauhaus.yellow)
-            zoneLabel(3, "Flache Hand", "wegwischen", Bauhaus.blue)
+            zoneLabel(1, String(localized: "Bauhaus-Bild"), String(localized: "△ gelb · □ rot · ○ blau"), Bauhaus.ink)
+            zoneLabel(2, String(localized: "Breites Ende"), String(localized: "wegradieren"), Bauhaus.yellow)
+            zoneLabel(3, String(localized: "Flache Hand"), String(localized: "wegwischen"), Bauhaus.blue)
         }
         .allowsHitTesting(false)
     }
@@ -172,7 +172,7 @@ struct PenPracticeBoard: View {
     private func ended() {
         if let c = current, c.points.count > 1 { strokes.append(c) }
         if let tool {
-            lastUsed = "Dein letzter Strich: \(contactName) \(tool.label)."
+            lastUsed = String(localized: "Zuletzt: \(contactName) · \(tool.label)")
             praised = false
             checkCleared(by: tool)
             paintArt()
@@ -196,12 +196,12 @@ struct PenPracticeBoard: View {
             let intended: BoardTool = zone == 2 ? .erasePen : .erasePalm
             if tool == intended {
                 lastUsed = zone == 2
-                    ? "Sauber wegradiert – genau dafür ist das breite Ende da."
-                    : "Weggewischt wie mit einem Schwamm – perfekt."
+                    ? String(localized: "Sauber wegradiert – genau dafür ist das breite Ende da.")
+                    : String(localized: "Weggewischt wie mit einem Schwamm – perfekt.")
             } else {
                 lastUsed = zone == 2
-                    ? "Klappt auch mit der Hand – super! Der Kritzel kommt wieder: Probier jetzt das breite Ende des Stifts."
-                    : "Gut radiert! Die Linien kommen wieder: Wisch sie jetzt mit der flachen Hand weg."
+                    ? String(localized: "Klappt auch mit der Hand – super! Der Kritzel kommt wieder: Probier jetzt das breite Ende des Stifts.")
+                    : String(localized: "Gut radiert! Die Linien kommen wieder: Wisch sie jetzt mit der flachen Hand weg.")
                 restore(zone: zone)
             }
         }
@@ -236,16 +236,16 @@ struct PenPracticeBoard: View {
         praised = true
         let shape = painted[0]
         if ArtShape.Kind.allCases.allSatisfy({ fills[$0]?.color == $0.kandinsky }) {
-            lastUsed = "Ein echter Kandinsky! Gelbes Dreieck, rotes Quadrat, blauer Kreis – Rätsel gelöst."
+            lastUsed = String(localized: "Ein echter Kandinsky! Gelbes Dreieck, rotes Quadrat, blauer Kreis – Rätsel gelöst.")
             withAnimation(.spring(duration: 0.6).repeatCount(3, autoreverses: true)) { celebrate = true }
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2))
                 celebrate = false
             }
         } else if paint.color == shape.kind.kandinsky {
-            lastUsed = "\(paint.name) malt \(paint.colorName) – \(shape.kind.name) passt genau. Was fehlt noch?"
+            lastUsed = String(localized: "\(paint.sentence) \(shape.kind.fitsSentence)")
         } else {
-            lastUsed = "\(paint.name) malt \(paint.colorName). Kandinsky sah \(shape.kind.article) aber \(shape.kind.kandinskyName) – welches Werkzeug malt so?"
+            lastUsed = String(localized: "\(paint.sentence) \(shape.kind.hintSentence)")
         }
     }
 
@@ -299,11 +299,11 @@ struct PenPracticeBoard: View {
 
     private var contactName: String {
         switch recentContact {
-        case .thinPen: "Das feine Ende"
-        case .thickPen: "Das breite Ende"
-        case .finger: "Der Finger"
-        case .palm: "Die Hand"
-        case nil: "Die Maus"
+        case .thinPen: String(localized: "feines Ende")
+        case .thickPen: String(localized: "breites Ende")
+        case .finger: String(localized: "Finger")
+        case .palm: String(localized: "Hand")
+        case nil: String(localized: "Maus")
         }
     }
 
@@ -418,7 +418,7 @@ struct GesturePractice: View {
             HStack(alignment: .firstTextBaseline) {
                 if showsHeader {
                     VStack(alignment: .leading, spacing: 4) {
-                        Rubric("Ausprobieren", color: Bauhaus.blue)
+                        Rubric(String(localized: "Ausprobieren"), color: Bauhaus.blue)
                         Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
                     }
                 }
@@ -546,49 +546,49 @@ enum GestureLesson: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .tap: "Tippen"
-        case .doubleTap: "Doppeltippen"
-        case .drag: "Ziehen"
-        case .rightClick: "Rechtsklick"
-        case .scroll: "Scrollen"
-        case .zoom: "Zoomen"
-        case .rotate: "Drehen"
+        case .tap: String(localized: "Tippen")
+        case .doubleTap: String(localized: "Doppeltippen")
+        case .drag: String(localized: "Ziehen")
+        case .rightClick: String(localized: "Rechtsklick")
+        case .scroll: String(localized: "Scrollen")
+        case .zoom: String(localized: "Zoomen")
+        case .rotate: String(localized: "Drehen")
         }
     }
 
     var how: String {
         switch self {
-        case .tap: "ein Finger, kurz"
-        case .doubleTap: "ein Finger, zweimal schnell"
-        case .drag: "ein Finger, aufsetzen und schieben"
-        case .rightClick: "zwei Finger tippen oder halten"
-        case .scroll: "zwei Finger schieben"
-        case .zoom: "zwei Finger auseinander"
-        case .rotate: "zwei Finger drehen"
+        case .tap: String(localized: "ein Finger, kurz")
+        case .doubleTap: String(localized: "ein Finger, zweimal schnell")
+        case .drag: String(localized: "ein Finger, aufsetzen und schieben")
+        case .rightClick: String(localized: "zwei Finger tippen oder halten")
+        case .scroll: String(localized: "zwei Finger schieben")
+        case .zoom: String(localized: "zwei Finger auseinander")
+        case .rotate: String(localized: "zwei Finger drehen")
         }
     }
 
     var task: String {
         switch self {
-        case .tap: "Tippe den roten Kreis an."
-        case .doubleTap: "Öffne das gelbe Quadrat mit einem Doppeltipp."
-        case .drag: "Zieh den blauen Kreis in den Ring."
-        case .rightClick: "Öffne das Kontextmenü der Karte."
-        case .scroll: "Scrolle bis zum roten Ziel."
-        case .zoom: "Zieh das Quadrat auf Rahmengröße."
-        case .rotate: "Dreh das Dreieck in den Umriss."
+        case .tap: String(localized: "Tippe den roten Kreis an.")
+        case .doubleTap: String(localized: "Öffne das gelbe Quadrat mit einem Doppeltipp.")
+        case .drag: String(localized: "Zieh den blauen Kreis in den Ring.")
+        case .rightClick: String(localized: "Öffne das Kontextmenü der Karte.")
+        case .scroll: String(localized: "Scrolle bis zum roten Ziel.")
+        case .zoom: String(localized: "Zieh das Quadrat auf Rahmengröße.")
+        case .rotate: String(localized: "Dreh das Dreieck in den Umriss.")
         }
     }
 
     var detail: String {
         switch self {
-        case .tap: "Kurz aufsetzen und gleich wieder abheben – wie ein Mausklick."
-        case .doubleTap: "Zweimal schnell an derselben Stelle."
-        case .drag: "Finger auf den Kreis, ohne abzusetzen hinüberschieben."
-        case .rightClick: "Zwei Finger gleichzeitig kurz tippen – oder einen Finger ½ Sekunde halten."
-        case .scroll: "Zwei Finger nach oben schieben. Loslassen mit Schwung scrollt weiter."
-        case .zoom: "Zwei Finger aufsetzen und auseinanderziehen, zusammen verkleinert."
-        case .rotate: "Zwei Finger aufsetzen und wie einen Drehknopf im Uhrzeigersinn drehen."
+        case .tap: String(localized: "Kurz aufsetzen und gleich wieder abheben – wie ein Mausklick.")
+        case .doubleTap: String(localized: "Zweimal schnell an derselben Stelle.")
+        case .drag: String(localized: "Finger auf den Kreis, ohne abzusetzen hinüberschieben.")
+        case .rightClick: String(localized: "Zwei Finger gleichzeitig kurz tippen – oder einen Finger ½ Sekunde halten.")
+        case .scroll: String(localized: "Zwei Finger nach oben schieben. Loslassen mit Schwung scrollt weiter.")
+        case .zoom: String(localized: "Zwei Finger aufsetzen und auseinanderziehen, zusammen verkleinert.")
+        case .rotate: String(localized: "Zwei Finger aufsetzen und wie einen Drehknopf im Uhrzeigersinn drehen.")
         }
     }
 
@@ -693,7 +693,7 @@ final class GesturePracticeModel: ObservableObject {
             if let next {
                 withAnimation(.spring(duration: 0.35)) { self.select(next) }
             } else {
-                self.say("Alles geschafft – du kennst jetzt jede Geste.", good: true)
+                self.say(String(localized: "Alles geschafft – du kennst jetzt jede Geste."), good: true)
             }
         }
     }
@@ -703,22 +703,22 @@ final class GesturePracticeModel: ObservableObject {
     func handle(_ e: CaughtEvent) {
         switch (lesson, e) {
         case let (.tap, .down(p, clicks)):
-            if hypot(p.x - center.x, p.y - center.y) < 54 { succeed("Klick! Genau so tippst du Schaltflächen an.") }
-            else if clicks == 1 { say("Knapp daneben – mitten in den Kreis.") }
+            if hypot(p.x - center.x, p.y - center.y) < 54 { succeed(String(localized: "Klick! Genau so tippst du Schaltflächen an.")) }
+            else if clicks == 1 { say(String(localized: "Knapp daneben – mitten in den Kreis.")) }
 
         case let (.doubleTap, .down(p, clicks)):
             let inside = abs(p.x - center.x) < 55 && abs(p.y - center.y) < 55
-            if inside && clicks >= 2 { succeed("Geöffnet! So öffnest du Dateien und Ordner.") }
-            else if inside { say("Einmal getippt – jetzt schneller zweimal.") }
-            else { say("Auf das Quadrat tippen.") }
+            if inside && clicks >= 2 { succeed(String(localized: "Geöffnet! So öffnest du Dateien und Ordner.")) }
+            else if inside { say(String(localized: "Einmal getippt – jetzt schneller zweimal.")) }
+            else { say(String(localized: "Auf das Quadrat tippen.")) }
 
         case let (.drag, .down(p, _)):
             let pos = dragPos ?? dragStart
             if hypot(p.x - pos.x, p.y - pos.y) < 40 {
                 grabbed = true
                 grabOffset = CGSize(width: pos.x - p.x, height: pos.y - p.y)
-                say("Gegriffen – jetzt schieben, ohne abzusetzen.", good: true)
-            } else { say("Setz den Finger auf den blauen Kreis.") }
+                say(String(localized: "Gegriffen – jetzt schieben, ohne abzusetzen."), good: true)
+            } else { say(String(localized: "Setz den Finger auf den blauen Kreis.")) }
         case let (.drag, .drag(p)):
             guard grabbed else { return }
             dragPos = CGPoint(x: p.x + grabOffset.width, y: p.y + grabOffset.height)
@@ -728,21 +728,21 @@ final class GesturePracticeModel: ObservableObject {
             let pos = dragPos ?? dragStart
             if hypot(pos.x - dragTarget.x, pos.y - dragTarget.y) < 34 {
                 withAnimation(.spring(duration: 0.3)) { dragPos = dragTarget }
-                succeed("Abgelegt! So verschiebst du Fenster, Karten und Dateien.")
-            } else { say("Losgelassen – noch nicht im Ring. Nochmal greifen.") }
+                succeed(String(localized: "Abgelegt! So verschiebst du Fenster, Karten und Dateien."))
+            } else { say(String(localized: "Losgelassen – noch nicht im Ring. Nochmal greifen.")) }
 
         case let (.rightClick, .right(p)):
             withAnimation(.spring(duration: 0.25)) { menuAt = p }
-            succeed("Menü offen! Rechtsklick ohne Maus.")
+            succeed(String(localized: "Menü offen! Rechtsklick ohne Maus."))
         case (.rightClick, .down):
-            if menuAt == nil { say("Das war ein normaler Tipp. Zwei Finger gleichzeitig – oder einen halten.") }
+            if menuAt == nil { say(String(localized: "Das war ein normaler Tipp. Zwei Finger gleichzeitig – oder einen halten.")) }
             else { withAnimation { menuAt = nil } }
 
         case let (.scroll, .scroll(_, dy)):
             scrollOffset = min(max(scrollOffset - dy, 0), maxScroll)
-            if scrollOffset >= maxScroll - 2 { succeed("Angekommen! Mit Schwung geht es noch schneller.") }
+            if scrollOffset >= maxScroll - 2 { succeed(String(localized: "Angekommen! Mit Schwung geht es noch schneller.")) }
         case (.scroll, .down):
-            say("Mit zwei Fingern schieben, nicht mit einem.")
+            say(String(localized: "Mit zwei Fingern schieben, nicht mit einem."))
 
         case let (.zoom, .magnify(m, ended)):
             // Höchstens so groß, dass das Quadrat in die Spielfläche passt
@@ -755,14 +755,14 @@ final class GesturePracticeModel: ObservableObject {
             }
             if abs(scale - zoomTarget) < 0.3 {
                 withAnimation(.spring(duration: 0.3)) { scale = zoomTarget }
-                succeed("Passt! So zoomst du in Karten, Bilder und Miro.")
+                succeed(String(localized: "Passt! So zoomst du in Karten, Bilder und Miro."))
             } else if scale > zoomTarget {
-                say("Etwas zu groß – zieh es mit zwei Fingern wieder kleiner.")
+                say(String(localized: "Etwas zu groß – zieh es mit zwei Fingern wieder kleiner."))
             } else {
-                say("Noch etwas größer – Finger weiter auseinander.")
+                say(String(localized: "Noch etwas größer – Finger weiter auseinander."))
             }
         case (.zoom, .down):
-            say("Zwei Finger gleichzeitig aufsetzen.")
+            say(String(localized: "Zwei Finger gleichzeitig aufsetzen."))
 
         case let (.rotate, .rotate(r, ended)):
             angle -= Double(r)
@@ -774,14 +774,14 @@ final class GesturePracticeModel: ObservableObject {
             let off = norm - rotateTarget
             if abs(off) < 14 {
                 withAnimation(.spring(duration: 0.3)) { angle = rotateTarget }
-                succeed("Gedreht! Funktioniert z. B. in Vorschau und Fotos.")
+                succeed(String(localized: "Gedreht! Funktioniert z. B. in Vorschau und Fotos."))
             } else if off > 0 && off < 180 {
-                say("Ein Stück zu weit – dreh etwas zurück.")
+                say(String(localized: "Ein Stück zu weit – dreh etwas zurück."))
             } else {
-                say("Noch weiter drehen, bis die rote Spitze im Umriss liegt.")
+                say(String(localized: "Noch weiter drehen, bis die rote Spitze im Umriss liegt."))
             }
         case (.rotate, .down):
-            say("Zwei Finger aufsetzen und drehen.")
+            say(String(localized: "Zwei Finger aufsetzen und drehen."))
 
         default:
             break
@@ -957,20 +957,23 @@ struct Paint: Equatable {
     let color: Color
     let width: CGFloat
     let tolerance: CGFloat
-    let name: String
-    let colorName: String
+    /// „Das feine Ende malt schwarz.“ – als ganzer Satz, damit er sich übersetzen lässt
+    let sentence: String
 
     init(contact: ContactKind?) {
         switch contact {
         case .thinPen, nil:
-            (color, width, tolerance, colorName) = (Bauhaus.ink, 4, 14, "schwarz")
-            name = contact == nil ? "Die Maus" : "Das feine Ende"
+            (color, width, tolerance) = (Bauhaus.ink, 4, 14)
+            sentence = contact == nil ? String(localized: "Die Maus malt schwarz.") : String(localized: "Das feine Ende malt schwarz.")
         case .thickPen:
-            (color, width, tolerance, name, colorName) = (Bauhaus.red, 8, 18, "Das breite Ende", "rot")
+            (color, width, tolerance) = (Bauhaus.red, 8, 18)
+            sentence = String(localized: "Das breite Ende malt rot.")
         case .finger:
-            (color, width, tolerance, name, colorName) = (Bauhaus.blue, 6, 18, "Der Finger", "blau")
+            (color, width, tolerance) = (Bauhaus.blue, 6, 18)
+            sentence = String(localized: "Der Finger malt blau.")
         case .palm:
-            (color, width, tolerance, name, colorName) = (Bauhaus.yellow, 14, 40, "Die Hand", "gelb")
+            (color, width, tolerance) = (Bauhaus.yellow, 14, 40)
+            sentence = String(localized: "Die Hand malt gelb.")
         }
     }
 }
@@ -988,28 +991,22 @@ struct ArtShape {
             case .line: Bauhaus.ink
             }
         }
-        var kandinskyName: String {
+        /// Richtige Farbe getroffen
+        var fitsSentence: String {
             switch self {
-            case .circle: "blau"
-            case .square: "rot"
-            case .triangle: "gelb"
-            case .line: "schwarz"
+            case .circle: String(localized: "Der Kreis passt genau. Was fehlt noch?")
+            case .square: String(localized: "Das Quadrat passt genau. Was fehlt noch?")
+            case .triangle: String(localized: "Das Dreieck passt genau. Was fehlt noch?")
+            case .line: String(localized: "Die Linie passt genau. Was fehlt noch?")
             }
         }
-        var name: String {
+        /// Falsche Farbe: Hinweis auf Kandinskys Farbe
+        var hintSentence: String {
             switch self {
-            case .circle: "der Kreis"
-            case .square: "das Quadrat"
-            case .triangle: "das Dreieck"
-            case .line: "die Linie"
-            }
-        }
-        var article: String {
-            switch self {
-            case .circle: "den Kreis"
-            case .square: "das Quadrat"
-            case .triangle: "das Dreieck"
-            case .line: "die Linie"
+            case .circle: String(localized: "Kandinsky sah den Kreis aber blau – welches Werkzeug malt so?")
+            case .square: String(localized: "Kandinsky sah das Quadrat aber rot – welches Werkzeug malt so?")
+            case .triangle: String(localized: "Kandinsky sah das Dreieck aber gelb – welches Werkzeug malt so?")
+            case .line: String(localized: "Kandinsky sah die Linie aber schwarz – welches Werkzeug malt so?")
             }
         }
     }

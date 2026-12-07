@@ -1,0 +1,10 @@
+{
+  "name": "Kinetic – 白板触控",
+  "subtitle": "触控显示器变身触控板",
+  "promotionalText": "把 Mac 上的触控显示器变成数字白板：像在触控板上一样点按、滚动、缩放和旋转——还能用笔流畅书写。",
+  "description": "Kinetic 把连接到 Mac 的 USB 触控显示器变成带笔的大触控板——非常适合学校、高校和会议室里的数字白板与翻页板。\n\n像触控板一样操作\n• 点按、连按两次、拖移和辅助点按\n• 用两根手指滚动——带惯性\n• 用两根手指缩放和旋转，例如在“地图”“预览”和 Miro 中\n\n用笔书写\n• Kinetic 能识别笔的细端还是粗端接触了白板\n• 为每一端设定功能：书写、擦除或操作\n• 手掌平放抹动，像海绵一样擦除\n• 在自动模式下，笔立即绘制，手指负责操作\n\n精准到位\n• 用五个十字进行校准，并为每块白板保存\n• 已知型号自带基础校准\n\n了解它能做什么\n• 简短的引导会带你完成许可、连接和校准\n• 笔、手和手势的练习区——还有一个小小的包豪斯谜题\n\nSPACEMOUSE\n• 已连接的 SpaceMouse 可滚动、缩放和旋转；它的按钮用来控制 Kinetic\n• 在 3D 程序中，Kinetic 会退让\n\n系统要求\n• 通过 USB 作为标准多点触控设备（HID）连接的触控显示器——已在三星触控显示器上测试\n• macOS 14 或更高版本\n• “输入监控”和“辅助功能”权限，让 Kinetic 可以读取触摸并将其转换为点按和手势\n• SpaceMouse：在 App Store 版本中，仅能在不使用制造商驱动程序时使用\n\n隐私\nKinetic 不收集任何数据，也不建立任何网络连接。一切都留在你的 Mac 上。\n\n开源\nKinetic 是开源软件（MIT 许可证）。欢迎提供更多显示器的型号配置文件。",
+  "keywords": "白板,触摸屏,黑板,翻页板,笔,触控笔,触控板,手势,课堂,演示,触控,教学",
+  "supportURL": "https://couch-blog.de/en/projekte/kinetic/",
+  "marketingURL": "https://couch-blog.de/en/projekte/kinetic/",
+  "privacyPolicyURL": "https://couch-blog.de/en/projekte/kinetic/#datenschutz"
+}

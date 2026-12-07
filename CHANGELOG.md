@@ -1,0 +1,20 @@
+# Änderungen
+
+## Unveröffentlicht (geplant als 1.0)
+
+- **SpaceMouse:** Kappe scrollt, zoomt und dreht; Tasten schalten den Modus oder Touch an/aus. Über den
+  3Dconnexion-Treiber oder direkt per HID; in 3D-Programmen hält Kinetic sich heraus. Gewanderter Nullpunkt
+  wird automatisch abgeglichen. Animationen, Übungsfeld, Einstellungsreiter, Einführungsschritt.
+- **Anderer Touch-Treiber:** Erkennt eine aktive fremde Treibererweiterung und hilft beim Ausschalten –
+  der Hinweis erscheint nur bei einem Konflikt.
+- **Übersetzungen:** Englisch und alle Sprachen des App Stores sowie der EU (maschinell, Prüfung erwünscht).
+- **Mac App Store:** Sandbox-Version, Datenschutz-Manifest, Build-Skript, Metadaten.
+
+## 0.1 – Erste Version
+
+- Menüleisten-App liest USB-Touch-Displays (HID-Digitizer) direkt, ohne Treibererweiterung.
+- Tippen, Rechtsklick, Ziehen, Zwei-Finger-Scrollen, Zoomen und Drehen als echte macOS-Ereignisse.
+- Stift, Finger und flache Hand werden an der Kontaktbreite unterschieden; Radieren mit der Hand oder dem
+  breiten Stiftende, Werkzeugwechsel in Miro und Goodnotes.
+- Modellprofile (`Profiles/`) und Kalibrierung pro Tafel.
+- Einführung mit Erlaubnissen, Kalibrierung, Gesten-Übungsfeld und Übungstafel; Einstellungen im Bauhaus-Stil.

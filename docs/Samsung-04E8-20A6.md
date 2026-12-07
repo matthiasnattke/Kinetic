@@ -1,7 +1,7 @@
 # Samsung „Touch Signage (S)“ – USB 04E8:20A6
 
 Gerätename über USB: „Samsung HID Multi-Touch“. Full Speed (12 Mbit/s), ein Interface.
-Descriptor gelesen am 07.12.2026 mit `upddutils diag`, liegt als Test-Fixture unter
+Descriptor ausgelesen am 07.12.2026, liegt als Test-Fixture unter
 `Tests/KineticCoreTests/Fixtures/samsung-04e8-20a6.hidrd.txt`.
 
 ## Reports

@@ -85,7 +85,7 @@ extension GestureDemo {
     static let spaceMouseAll: [GestureDemo] = [smScroll, smZoom, smRotate, smButtons]
 
     /// Kappe nach vorn schieben → Seite scrollt
-    static let smScroll = GestureDemo(id: "smScroll", group: .spaceMouse, title: "Kappe schieben", effect: "Scrollen", period: 3.6) { d, t in
+    static let smScroll = GestureDemo(id: "smScroll", group: .spaceMouse, title: String(localized: "Kappe schieben"), effect: String(localized: "Scrollen"), period: 3.6) { d, t in
         let k = swing(t, 0.1, 0.8)
         let w = d.size.width * 0.42
         let c = d.p(0.27, 0.62)
@@ -97,7 +97,7 @@ extension GestureDemo {
     }
 
     /// Kappe hochziehen vergrößert, hineindrücken verkleinert
-    static let smZoom = GestureDemo(id: "smZoom", group: .spaceMouse, title: "Hochziehen · Drücken", effect: "Zoomen", period: 4) { d, t in
+    static let smZoom = GestureDemo(id: "smZoom", group: .spaceMouse, title: String(localized: "Hochziehen · Drücken"), effect: String(localized: "Zoomen"), period: 4) { d, t in
         let up = swing(t, 0.08, 0.46)
         let down = swing(t, 0.54, 0.92)
         let w = d.size.width * 0.42
@@ -111,7 +111,7 @@ extension GestureDemo {
     }
 
     /// Kappe drehen → Bild dreht sich
-    static let smRotate = GestureDemo(id: "smRotate", group: .spaceMouse, title: "Kappe drehen", effect: "Drehen", period: 3.6) { d, t in
+    static let smRotate = GestureDemo(id: "smRotate", group: .spaceMouse, title: String(localized: "Kappe drehen"), effect: String(localized: "Drehen"), period: 3.6) { d, t in
         let k = smooth(seg(t, 0.12, 0.7))
         let back = smooth(seg(t, 0.78, 0.95))
         let angle = (k - back) * .pi / 2.4
@@ -127,7 +127,7 @@ extension GestureDemo {
     }
 
     /// Tasten schalten Kinetic – hier: Modus wechseln
-    static let smButtons = GestureDemo(id: "smButtons", group: .spaceMouse, title: "Tasten", effect: "Kinetic schalten, z. B. Modus wechseln", period: 4.2) { d, t in
+    static let smButtons = GestureDemo(id: "smButtons", group: .spaceMouse, title: String(localized: "Tasten"), effect: String(localized: "Kinetic schalten, z. B. Modus wechseln"), period: 4.2) { d, t in
         let w = d.size.width * 0.42
         let c = d.p(0.27, 0.62)
         let step = Int(t * 3) % 3

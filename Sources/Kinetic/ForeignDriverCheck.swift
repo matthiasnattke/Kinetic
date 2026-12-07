@@ -66,12 +66,12 @@ struct ForeignDriverCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 6) {
                     if f.driverExtensionActive {
-                        step(1, "Unter „Treibererweiterungen“ (ⓘ) den Touch-Treiber ausschalten.")
-                        step(2, "Unter „Im Hintergrund erlauben“ seine Hilfsprogramme ausschalten.")
-                        step(3, "USB-Kabel der Tafel kurz ab- und wieder anstecken.")
+                        step(1, String(localized: "Unter „Treibererweiterungen“ (ⓘ) den Touch-Treiber ausschalten."))
+                        step(2, String(localized: "Unter „Im Hintergrund erlauben“ seine Hilfsprogramme ausschalten."))
+                        step(3, String(localized: "USB-Kabel der Tafel kurz ab- und wieder anstecken."))
                     } else {
-                        step(1, "Unter „Im Hintergrund erlauben“ die Hilfsprogramme des Touch-Treibers ausschalten.")
-                        step(2, "Ab- und wieder anmelden, falls sie weiterlaufen.")
+                        step(1, String(localized: "Unter „Im Hintergrund erlauben“ die Hilfsprogramme des Touch-Treibers ausschalten."))
+                        step(2, String(localized: "Ab- und wieder anmelden, falls sie weiterlaufen."))
                     }
                 }
                 HStack(spacing: 10) {

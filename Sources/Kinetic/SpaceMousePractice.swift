@@ -15,7 +15,7 @@ struct SpaceMousePractice: View {
             HStack(alignment: .firstTextBaseline) {
                 if showsHeader {
                     VStack(alignment: .leading, spacing: 4) {
-                        Rubric("Ausprobieren", color: Bauhaus.blue)
+                        Rubric(String(localized: "Ausprobieren"), color: Bauhaus.blue)
                         Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
                     }
                 }
@@ -130,40 +130,40 @@ enum SpaceMouseLesson: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .scroll: "Scrollen"
-        case .zoom: "Zoomen"
-        case .rotate: "Drehen"
-        case .button1: "Taste 1"
-        case .button2: "Taste 2"
+        case .scroll: String(localized: "Scrollen")
+        case .zoom: String(localized: "Zoomen")
+        case .rotate: String(localized: "Drehen")
+        case .button1: String(localized: "Taste 1")
+        case .button2: String(localized: "Taste 2")
         }
     }
 
     var how: String {
         switch self {
-        case .scroll: "Kappe schieben"
-        case .zoom: "Kappe hochziehen"
-        case .rotate: "Kappe drehen"
-        case .button1: "linke Taste"
-        case .button2: "rechte Taste"
+        case .scroll: String(localized: "Kappe schieben")
+        case .zoom: String(localized: "Kappe hochziehen")
+        case .rotate: String(localized: "Kappe drehen")
+        case .button1: String(localized: "linke Taste")
+        case .button2: String(localized: "rechte Taste")
         }
     }
 
     var task: String {
         switch self {
-        case .scroll: "Scrolle bis zum roten Ziel."
-        case .zoom: "Zieh das Quadrat auf Rahmengröße."
-        case .rotate: "Dreh das Dreieck in den Umriss."
-        case .button1: "Drück die linke Taste."
-        case .button2: "Drück die rechte Taste."
+        case .scroll: String(localized: "Scrolle bis zum roten Ziel.")
+        case .zoom: String(localized: "Zieh das Quadrat auf Rahmengröße.")
+        case .rotate: String(localized: "Dreh das Dreieck in den Umriss.")
+        case .button1: String(localized: "Drück die linke Taste.")
+        case .button2: String(localized: "Drück die rechte Taste.")
         }
     }
 
     var detail: String {
         switch self {
-        case .scroll: "Kappe leicht von dir weg schieben – je weiter, desto schneller. Loslassen hält an."
-        case .zoom: "Kappe sanft hochziehen vergrößert, hineindrücken verkleinert. Bewertet wird beim Loslassen."
-        case .rotate: "Kappe wie einen Drehknopf im Uhrzeigersinn drehen, dann loslassen."
-        case .button1, .button2: "Im Übungsfeld schaltet sie nichts um – hier siehst du nur, was sie sonst tut."
+        case .scroll: String(localized: "Kappe leicht von dir weg schieben – je weiter, desto schneller. Loslassen hält an.")
+        case .zoom: String(localized: "Kappe sanft hochziehen vergrößert, hineindrücken verkleinert. Bewertet wird beim Loslassen.")
+        case .rotate: String(localized: "Kappe wie einen Drehknopf im Uhrzeigersinn drehen, dann loslassen.")
+        case .button1, .button2: String(localized: "Im Übungsfeld schaltet sie nichts um – hier siehst du nur, was sie sonst tut.")
         }
     }
 
@@ -245,7 +245,7 @@ final class SpaceMousePracticeModel: ObservableObject {
             if let next = (1...all.count).map({ all[(start + $0) % all.count] }).first(where: { !self.done.contains($0) }) {
                 withAnimation(.spring(duration: 0.35)) { self.select(next) }
             } else {
-                self.say("Alles geschafft – die SpaceMouse ist startklar.", good: true)
+                self.say(String(localized: "Alles geschafft – die SpaceMouse ist startklar."), good: true)
             }
         }
     }
@@ -257,9 +257,9 @@ final class SpaceMousePracticeModel: ObservableObject {
             if next < 0 { wrongWay += -next }
             scrollOffset = min(max(next, 0), maxScroll)
             if scrollOffset >= maxScroll - 2 {
-                succeed("Angekommen! So scrollst du durch Seiten, Tafelbilder und PDFs.")
+                succeed(String(localized: "Angekommen! So scrollst du durch Seiten, Tafelbilder und PDFs."))
             } else if phase == .ended, wrongWay > 30, scrollOffset < 5 {
-                say("Andersherum schieben – oder unter „Kappe“ die Richtung umkehren.")
+                say(String(localized: "Andersherum schieben – oder unter „Kappe“ die Richtung umkehren."))
             } else if phase == .began {
                 wrongWay = 0
                 if !feedbackGood { say("") }
@@ -274,11 +274,11 @@ final class SpaceMousePracticeModel: ObservableObject {
             }
             if abs(scale - zoomTarget) < 0.3 {
                 withAnimation(.spring(duration: 0.3)) { scale = zoomTarget }
-                succeed("Passt! So zoomst du in Karten, Bilder und Miro.")
+                succeed(String(localized: "Passt! So zoomst du in Karten, Bilder und Miro."))
             } else if scale > zoomTarget {
-                say("Etwas zu groß – Kappe kurz hineindrücken.")
+                say(String(localized: "Etwas zu groß – Kappe kurz hineindrücken."))
             } else {
-                say("Noch etwas größer – Kappe nochmal hochziehen.")
+                say(String(localized: "Noch etwas größer – Kappe nochmal hochziehen."))
             }
 
         case let (.rotate, .gesture(.rotate(deg, phase))):
@@ -291,23 +291,27 @@ final class SpaceMousePracticeModel: ObservableObject {
             let off = norm - rotateTarget
             if abs(off) < 14 {
                 withAnimation(.spring(duration: 0.3)) { angle = rotateTarget }
-                succeed("Gedreht! Funktioniert z. B. in Vorschau und Fotos.")
+                succeed(String(localized: "Gedreht! Funktioniert z. B. in Vorschau und Fotos."))
             } else if off > 0 && off < 180 {
-                say("Ein Stück zu weit – dreh etwas zurück.")
+                say(String(localized: "Ein Stück zu weit – dreh etwas zurück."))
             } else {
-                say("Noch weiter drehen, bis die rote Spitze im Umriss liegt.")
+                say(String(localized: "Noch weiter drehen, bis die rote Spitze im Umriss liegt."))
             }
 
         case let (_, .button(i)):
             withAnimation(.spring(duration: 0.25)) { lit = i }
             let name = buttonNames(i)
-            let does = name == "Nichts" ? "ist frei – belegen kannst du sie unten." : "macht sonst: \(name)."
+            let n = i + 1
+            let free = name == String(localized: "Nichts")
+            let plain = free ? String(localized: "Taste \(n) ist frei – belegen kannst du sie unten.")
+                             : String(localized: "Taste \(n) macht sonst: \(name).")
             if (lesson == .button1 && i == 0) || (lesson == .button2 && i == 1) {
-                succeed("Taste \(i + 1) \(does)")
+                succeed(plain)
             } else if lesson == .button1 || lesson == .button2 {
-                say("Das war Taste \(i + 1) – sie \(does)")
+                say(free ? String(localized: "Das war Taste \(n) – sie ist frei, belegen kannst du sie unten.")
+                         : String(localized: "Das war Taste \(n) – sie macht sonst: \(name)."))
             } else {
-                say("Taste \(i + 1) \(does)", good: true)
+                say(plain, good: true)
             }
 
         default:

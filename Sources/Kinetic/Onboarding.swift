@@ -82,23 +82,23 @@ struct OnboardingView: View {
         switch page {
         case .welcome:
             VStack(alignment: .leading, spacing: 34) {
-                header("Willkommen", "Die Tafel wird zum Mac.",
-                       "Kinetic macht dein Touch-Display zu einem großen Trackpad mit Stift.")
+                header(String(localized: "Willkommen"), String(localized: "Die Tafel wird zum Mac."),
+                       String(localized: "Kinetic macht dein Touch-Display zu einem großen Trackpad mit Stift."))
                 HStack(spacing: 16) {
-                    FeatureTile(shape: .circle, color: Bauhaus.blue, title: "Finger", text: "tippen, scrollen, zoomen, drehen")
-                    FeatureTile(shape: .triangle, color: Bauhaus.ink, title: "Stift", text: "feines Ende schreibt, breites radiert")
-                    FeatureTile(shape: .halfDisc, color: Bauhaus.yellow, title: "Hand", text: "wischt weg wie ein Schwamm")
+                    FeatureTile(shape: .circle, color: Bauhaus.blue, title: String(localized: "Finger"), text: String(localized: "tippen, scrollen, zoomen, drehen"))
+                    FeatureTile(shape: .triangle, color: Bauhaus.ink, title: String(localized: "Stift"), text: String(localized: "feines Ende schreibt, breites radiert"))
+                    FeatureTile(shape: .halfDisc, color: Bauhaus.yellow, title: String(localized: "Hand"), text: String(localized: "wischt weg wie ein Schwamm"))
                 }
             }
         case .permissions:
             VStack(alignment: .leading, spacing: 26) {
-                header("Zwei Erlaubnisse", "Kurz freigeben.",
-                       "macOS fragt einmal nach, bevor eine App Berührungen lesen und in Klicks verwandeln darf.")
-                PermissionRow(color: Bauhaus.red, title: "Eingabeüberwachung",
-                              text: "damit Kinetic die Tafel lesen darf",
+                header(String(localized: "Zwei Erlaubnisse"), String(localized: "Kurz freigeben."),
+                       String(localized: "macOS fragt einmal nach, bevor eine App Berührungen lesen und in Klicks verwandeln darf."))
+                PermissionRow(color: Bauhaus.red, title: String(localized: "Eingabeüberwachung"),
+                              text: String(localized: "damit Kinetic die Tafel lesen darf"),
                               granted: controller.hasInputMonitoring) { controller.requestInputMonitoring() }
-                PermissionRow(color: Bauhaus.blue, title: "Bedienungshilfen",
-                              text: "damit aus Berührungen Klicks, Striche und Gesten werden",
+                PermissionRow(color: Bauhaus.blue, title: String(localized: "Bedienungshilfen"),
+                              text: String(localized: "damit aus Berührungen Klicks, Striche und Gesten werden"),
                               granted: controller.hasAccessibility) { controller.requestAccessibility() }
                 if !controller.hasInputMonitoring || !controller.hasAccessibility {
                     VStack(alignment: .leading, spacing: 10) {
@@ -113,10 +113,10 @@ struct OnboardingView: View {
             }
         case .connection:
             VStack(alignment: .leading, spacing: 26) {
-                header("Verbindung", controller.isConnected ? "Tafel gefunden." : "Tafel suchen …",
+                header(String(localized: "Verbindung"), controller.isConnected ? String(localized: "Tafel gefunden.") : String(localized: "Tafel suchen …"),
                        controller.isConnected
-                           ? "Das Display ist verbunden und Kinetic hat es übernommen."
-                           : "Ist das USB-Kabel des Displays am Mac?")
+                           ? String(localized: "Das Display ist verbunden und Kinetic hat es übernommen.")
+                           : String(localized: "Ist das USB-Kabel des Displays am Mac?"))
                 HStack(spacing: 12) {
                     Rectangle().fill(controller.isConnected ? Bauhaus.blue : Bauhaus.red).frame(width: 14, height: 14)
                     Text(controller.statusText).font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
@@ -135,22 +135,22 @@ struct OnboardingView: View {
             }
         case .practice:
             VStack(alignment: .leading, spacing: 18) {
-                header("Gesten üben", "Probier jede Geste einmal.",
-                       "Sieben kleine Aufgaben – jede klappt nur mit der richtigen Geste. Du musst nicht alle schaffen.")
+                header(String(localized: "Gesten üben"), String(localized: "Probier jede Geste einmal."),
+                       String(localized: "Sieben kleine Aufgaben – jede klappt nur mit der richtigen Geste. Du musst nicht alle schaffen."))
                 GesturePractice(listWidth: 210, stageHeight: 330, showsHeader: false)
             }
         case .pen:
             PenSettingsView(controller: controller, showsPractice: false)
         case .gestures:
             VStack(alignment: .leading, spacing: 22) {
-                header("Gesten", "Das kann die Tafel.",
-                       "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
+                header("Gesten", String(localized: "Das kann die Tafel."),
+                       String(localized: "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü."))
                 GestureGallery(cardHeight: 84, minCardWidth: 140)
             }
         case .spaceMouse:
             VStack(alignment: .leading, spacing: 18) {
-                header("SpaceMouse", "Auch die 3D-Maus macht mit.",
-                       "Die Kappe scrollt, zoomt und dreht, die Tasten schalten Kinetic. In 3D-Programmen bleibt sie, wie sie war.")
+                header("SpaceMouse", String(localized: "Auch die 3D-Maus macht mit."),
+                       String(localized: "Die Kappe scrollt, zoomt und dreht, die Tasten schalten Kinetic. In 3D-Programmen bleibt sie, wie sie war."))
                 SpaceMousePractice(controller: controller, listWidth: 200, stageHeight: 300, showsHeader: false)
             }
         }
@@ -164,7 +164,7 @@ struct OnboardingView: View {
     /// Nach der Kalibrierung (oder mit Grundkalibrierung des Modells): kompakter Status und gleich ausprobieren.
     private var calibrationCheck: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Rubric("Kalibrierung", color: page.color)
+            Rubric(String(localized: "Kalibrierung"), color: page.color)
             Text(controller.isCalibrated ? "Trifft alles?" : "Dein Modell ist bekannt.")
                 .font(Bauhaus.display(38))
                 .foregroundStyle(Bauhaus.ink)
@@ -190,11 +190,11 @@ struct OnboardingView: View {
     private var calibrationControls: some View {
             VStack(alignment: .leading, spacing: 26) {
                 if controller.usesModelCalibration {
-                    header("Kalibrierung", "Dein Modell ist bekannt.",
-                           "Kinetic bringt für \(controller.profile?.name ?? "diese Tafel") eine Grundkalibrierung mit. Probiere es unten aus: Liegt der Strich genau unter der Spitze und trifft der Finger, kannst du weiter. Sonst kalibriere – fünf Kreuze, fünf Tipps.")
+                    header(String(localized: "Kalibrierung"), String(localized: "Dein Modell ist bekannt."),
+                           String(localized: "Kinetic bringt für \(controller.profile?.name ?? String(localized: "diese Tafel")) eine Grundkalibrierung mit. Probiere es unten aus: Liegt der Strich genau unter der Spitze und trifft der Finger, kannst du weiter. Sonst kalibriere – fünf Kreuze, fünf Tipps."))
                 } else {
-                    header("Kalibrierung", "Fünf Kreuze, fünf Tipps.",
-                           "Damit der Strich genau unter der Spitze liegt. Tippe jeweils in die Mitte des Kreuzes und halte kurz. Mit Esc brichst du ab.")
+                    header("Kalibrierung", String(localized: "Fünf Kreuze, fünf Tipps."),
+                           String(localized: "Damit der Strich genau unter der Spitze liegt. Tippe jeweils in die Mitte des Kreuzes und halte kurz. Mit Esc brichst du ab."))
                 }
                 HStack(spacing: 12) {
                     Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : controller.usesModelCalibration ? Bauhaus.yellow : Bauhaus.red)

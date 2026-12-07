@@ -12,7 +12,7 @@ struct PenSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 6) {
-                Rubric("Zwei Enden, zwei Werkzeuge", color: Bauhaus.red)
+                Rubric(String(localized: "Zwei Enden, zwei Werkzeuge"), color: Bauhaus.red)
                 Text("Der Stift")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
@@ -26,9 +26,9 @@ struct PenSettingsView: View {
                 .frame(height: 110)
 
             HStack(alignment: .top, spacing: 18) {
-                EndSetting(title: "Feines Ende", detail: "dünne Spitze", color: Bauhaus.ink,
+                EndSetting(title: String(localized: "Feines Ende"), detail: String(localized: "dünne Spitze"), color: Bauhaus.ink,
                            selection: $controller.thinPenFunction, active: glow == .thinPen)
-                EndSetting(title: "Breites Ende", detail: "dicke Rückseite", color: Bauhaus.yellow,
+                EndSetting(title: String(localized: "Breites Ende"), detail: String(localized: "dicke Rückseite"), color: Bauhaus.yellow,
                            selection: $controller.thickPenFunction, active: glow == .thickPen)
             }
 
@@ -64,9 +64,9 @@ struct PenSettingsView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Legend(color: Bauhaus.ink, title: "Schreiben", text: "zeichnet einen Strich.")
-                Legend(color: Bauhaus.red, title: "Radieren", text: "löscht. In Miro und Goodnotes schaltet Kinetic dafür per Tastenkürzel um (E = Radiergummi, danach P = Stift).")
-                Legend(color: Bauhaus.blue, title: "Bedienen", text: "klickt, zieht und scrollt wie ein Finger.")
+                Legend(color: Bauhaus.ink, title: String(localized: "Schreiben"), text: String(localized: "zeichnet einen Strich."))
+                Legend(color: Bauhaus.red, title: String(localized: "Radieren"), text: String(localized: "löscht. In Miro und Goodnotes schaltet Kinetic dafür per Tastenkürzel um (E = Radiergummi, danach P = Stift)."))
+                Legend(color: Bauhaus.blue, title: String(localized: "Bedienen"), text: String(localized: "klickt, zieht und scrollt wie ein Finger."))
             }
         }
         .onChange(of: controller.lastContactTime) { _, _ in
@@ -81,11 +81,11 @@ struct PenSettingsView: View {
 
     private var glowText: String {
         switch glow {
-        case .thinPen: "Erkannt: feines Ende"
-        case .thickPen: "Erkannt: breites Ende"
-        case .finger: "Erkannt: Finger"
-        case .palm: "Erkannt: flache Hand"
-        case nil: "Setze ein Stiftende auf die Tafel – es leuchtet hier auf."
+        case .thinPen: String(localized: "Erkannt: feines Ende")
+        case .thickPen: String(localized: "Erkannt: breites Ende")
+        case .finger: String(localized: "Erkannt: Finger")
+        case .palm: String(localized: "Erkannt: flache Hand")
+        case nil: String(localized: "Setze ein Stiftende auf die Tafel – es leuchtet hier auf.")
         }
     }
 }
@@ -98,7 +98,7 @@ private struct Legend: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Rectangle().fill(color).frame(width: 10, height: 10)
-            (Text(title).font(Bauhaus.display(13)) + Text(" " + text).font(.system(size: 13)))
+            (Text(title).font(Bauhaus.display(13)) + Text(": " + text).font(.system(size: 13)))
                 .foregroundStyle(Bauhaus.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
         }

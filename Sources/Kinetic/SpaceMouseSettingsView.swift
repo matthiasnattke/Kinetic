@@ -9,7 +9,7 @@ struct SpaceMouseSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 6) {
-                Rubric("Die 3D-Maus am Pult", color: Bauhaus.red)
+                Rubric(String(localized: "Die 3D-Maus am Pult"), color: Bauhaus.red)
                 Text("SpaceMouse")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
@@ -35,11 +35,11 @@ struct SpaceMouseSettingsView: View {
 
             Text("KAPPE").font(Bauhaus.display(16)).tracking(1.2).foregroundStyle(Bauhaus.ink)
             VStack(alignment: .leading, spacing: 10) {
-                gestureRow("Scrollen", "Kappe seitlich schieben", color: Bauhaus.blue,
+                gestureRow(String(localized: "Scrollen"), String(localized: "Kappe seitlich schieben"), color: Bauhaus.blue,
                            on: $controller.spaceMouse.scroll, invert: $controller.spaceMouse.invertScroll)
-                gestureRow("Zoomen", "Kappe hochziehen oder hineindrücken", color: Bauhaus.red,
+                gestureRow(String(localized: "Zoomen"), String(localized: "Kappe hochziehen oder hineindrücken"), color: Bauhaus.red,
                            on: $controller.spaceMouse.zoom, invert: $controller.spaceMouse.invertZoom)
-                gestureRow("Drehen", "Kappe drehen", color: Bauhaus.yellow,
+                gestureRow(String(localized: "Drehen"), String(localized: "Kappe drehen"), color: Bauhaus.yellow,
                            on: $controller.spaceMouse.rotate, invert: $controller.spaceMouse.invertRotate)
             }
             HStack(spacing: 12) {
@@ -88,13 +88,13 @@ struct SpaceMouseSettingsView: View {
     }
 
     private var statusText: String {
-        if let app = controller.spaceMousePausedFor { return "Pause – \(app) nutzt die SpaceMouse" }
-        if !controller.spaceMouse.enabled { return "Ausgeschaltet" }
-        let via = controller.spaceMouseSource == .driver ? "über den 3Dconnexion-Treiber" : "direkt"
-        if let name = controller.spaceMouseDevice { return "\(name) verbunden · \(via)" }
+        if let app = controller.spaceMousePausedFor { return String(localized: "Pause – \(app) nutzt die SpaceMouse") }
+        if !controller.spaceMouse.enabled { return String(localized: "Ausgeschaltet") }
+        let via = controller.spaceMouseSource == .driver ? String(localized: "über den 3Dconnexion-Treiber") : String(localized: "direkt")
+        if let name = controller.spaceMouseDevice { return String(localized: "\(name) verbunden · \(via)") }
         return controller.spaceMouseSource == .driver
-            ? "Bereit · über den 3Dconnexion-Treiber"
-            : "Keine SpaceMouse gefunden"
+            ? String(localized: "Bereit · über den 3Dconnexion-Treiber")
+            : String(localized: "Keine SpaceMouse gefunden")
     }
 
     private var statusColor: Color {
@@ -146,11 +146,11 @@ struct SpaceMouseSettingsView: View {
 
     static func label(_ a: SpaceMouseAction) -> String {
         switch a {
-        case .none: "Nichts"
-        case .cycleMode: "Modus wechseln"
-        case .toggleTouch: "Touch an/aus"
-        case .calibrate: "Kalibrieren"
-        case .openSettings: "Einstellungen öffnen"
+        case .none: String(localized: "Nichts")
+        case .cycleMode: String(localized: "Modus wechseln")
+        case .toggleTouch: String(localized: "Touch an/aus")
+        case .calibrate: String(localized: "Kalibrieren")
+        case .openSettings: String(localized: "Einstellungen öffnen")
         }
     }
 
@@ -159,7 +159,7 @@ struct SpaceMouseSettingsView: View {
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         panel.allowedContentTypes = [.application]
         panel.allowsMultipleSelection = true
-        panel.message = "Programme wählen, in denen die SpaceMouse dem Programm gehört."
+        panel.message = String(localized: "Programme wählen, in denen die SpaceMouse dem Programm gehört.")
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {

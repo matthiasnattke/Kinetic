@@ -1,0 +1,10 @@
+{
+  "name": "Kinetic – Touch til tavler",
+  "subtitle": "Touchskærm som et trackpad",
+  "promotionalText": "Gør din touchskærm til en digital tavle til din Mac: tryk, rul, zoom og drej som på et trackpad – og skriv pænt med pennen.",
+  "description": "Kinetic gør en USB-touchskærm på din Mac til et stort trackpad med pen – ideelt til digitale tavler og flipover i skolen, på universitetet og i mødelokalet.\n\nBETJEN SOM PÅ ET TRACKPAD\n• Tryk, dobbelttryk, træk og højreklik\n• Rul med to fingre – med sving\n• Zoom og drej med to fingre, f.eks. i Kort, Prøvevisning og Miro\n\nSKRIV MED PENNEN\n• Kinetic genkender, om pennens fine eller brede ende rører tavlen\n• Bestem, hvad hver ende gør: skrive, viske ud eller betjene\n• Den flade hånd visker væk som en svamp\n• I automatisk tilstand tegner pennen med det samme, mens fingre betjener\n\nPRÆCIS PÅ PLETTEN\n• Kalibrering med fem sigtekors, gemt for hver tavle\n• Kendte modeller leveres med en grundkalibrering\n\nLÆR, HVAD DER ER MULIGT\n• En introduktion guider dig gennem tilladelser, forbindelse og kalibrering\n• Øvefelter til pen, hånd og bevægelser – med en lille Bauhaus-gåde\n\nSPACEMOUSE\n• En tilsluttet SpaceMouse ruller, zoomer og drejer; dens taster styrer Kinetic\n• I 3D-programmer holder Kinetic sig ude af billedet\n\nKRAV\n• En touchskærm, der via USB melder sig som standard multitouch-enhed (HID) – afprøvet med Samsung-touchskærme\n• macOS 14 eller nyere\n• Tilladelserne “Overvågning af input” og “Tilgængelighed”, så Kinetic må læse berøringer og omsætte dem til klik og bevægelser\n• SpaceMouse: I App Store-versionen kun brugbar uden producentens driver\n\nPRIVATLIV\nKinetic indsamler ingen data og opretter ingen netværksforbindelser. Alt bliver på din Mac.\n\nOPEN SOURCE\nKinetic er open source (MIT-licens). Modelprofiler til flere skærme er velkomne.",
+  "keywords": "tavle,whiteboard,touchskærm,flipover,pen,stylus,trackpad,bevægelser,skole,præsentation,tegne",
+  "supportURL": "https://couch-blog.de/en/projekte/kinetic/",
+  "marketingURL": "https://couch-blog.de/en/projekte/kinetic/",
+  "privacyPolicyURL": "https://couch-blog.de/en/projekte/kinetic/#datenschutz"
+}

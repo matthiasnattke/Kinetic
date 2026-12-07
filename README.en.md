@@ -1,0 +1,88 @@
+# Kinetic
+
+**Use touch displays on your Mac the way you know from the trackpad – and write cleanly on them.**
+
+[Deutsch](README.md) · [Project page](https://couch-blog.de/en/projekte/kinetic/) · [License: MIT](LICENSE)
+
+Kinetic is a small menu bar app for macOS. It reads a USB touch display directly through macOS’s HID interface
+and turns it into Mac-style input: click, drag, right-click, scroll with momentum, zoom and rotate – plus a pen
+that writes instantly and cleanly. Made for digital whiteboards and flip charts in schools, universities and
+meeting rooms.
+
+Kinetic relies only on the open USB HID standard and public Apple APIs. It needs no driver extension:
+installing means copying the app, removing means deleting it.
+
+## Features
+
+**Fingers – like a trackpad**
+- Tap = click, double-tap = double-click, hold or two-finger tap = right-click
+- Drag = click and drag, starting exactly where the finger touched down
+- Two-finger slide = scrolling with momentum and rubber-banding
+- Pinch = zoom, two-finger twist = rotate (e.g. Maps, Preview, Miro)
+
+**Pen and hand**
+- Kinetic tells the fine and the broad pen end, fingers and the flat hand apart by contact width
+- Per pen end: write, erase or operate
+- The flat hand wipes like a sponge; resting on the board it doesn’t disturb a stroke
+- In Miro and Goodnotes, Kinetic switches to the eraser via keyboard shortcut
+- Strokes arrive as tablet events with pressure – browsers report `pointerType: "pen"`
+
+**Modes** (menu bar): *Automatic* (default – pen draws, fingers operate), *Operate only*, *Draw only*
+
+**Right on the spot**
+- Five-target calibration, saved for each individual board
+- Model profiles provide contact widths and a base calibration for known displays ([Profiles/](Profiles/README.md))
+
+**Learn what it can do**
+- An introduction walks through permissions, connection, calibration, pen and gestures
+- Practice areas for pen, hand and every gesture – including a little Bauhaus puzzle
+- Animated guides for all gestures
+
+**SpaceMouse**
+- The cap scrolls, zooms and rotates; the buttons control Kinetic (mode, touch on/off, calibrate …)
+- With the 3Dconnexion driver installed, Kinetic registers with it and releases the SpaceMouse in 3D apps;
+  without the driver, Kinetic reads it directly
+- A drifting rest position of the cap is compensated automatically
+
+**Help with conflicts**
+- If another touch driver occupies the display, Kinetic detects it and shows how to switch it off
+
+**Languages:** German, English, all other App Store languages and all official EU languages.
+
+macOS limitation: apps don’t know real touch input. There is always exactly one pointer, so drawing with two
+hands at once isn’t possible with any driver.
+
+## Requirements
+
+- macOS 14 or later
+- A touch display that connects via USB as a standard multi-touch device (HID digitizer).
+  Tested with Samsung “Touch Signage (S)”, USB 04E8:20A6.
+- Permissions in **System Settings → Privacy & Security**: **Input Monitoring** (read the display) and
+  **Accessibility** (create clicks and gestures). The introduction takes you there.
+
+## Install
+
+- **Mac App Store** – once available. This version runs in Apple’s sandbox; the SpaceMouse works there only
+  without the 3Dconnexion driver.
+- **Build it yourself** – see below. This version can also use the 3Dconnexion driver and detect other touch drivers.
+
+## Build and run
+
+```bash
+Scripts/build-app.sh
+open build/Kinetic.app
+```
+
+Tests:
+
+```bash
+xcodebuild -scheme Kinetic-Package -destination 'platform=macOS' -derivedDataPath .build/xcode test
+```
+
+More (in German): [architecture](docs/Architektur.md), [App Store](docs/AppStore.md),
+[translating](docs/Uebersetzen.md), [contributing](CONTRIBUTING.md).
+
+## License
+
+MIT ([LICENSE](LICENSE)). Model profiles in `Profiles/` are public domain (CC0).
+Kinetic is not a product of Samsung, 3Dconnexion or Apple; trademarks belong to their owners.

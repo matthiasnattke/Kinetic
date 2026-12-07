@@ -54,14 +54,14 @@ final class TouchController: ObservableObject {
     @Published private(set) var strokeTool = StrokeTool.write
 
     enum StrokeTool { case write, erasePen, erasePalm }
-    @Published private(set) var statusText = "Startet …"
+    @Published private(set) var statusText = String(localized: "Startet …")
     @Published private(set) var isConnected = false
     /// Anderer Touch-Treiber aktiv – nur dann zeigt Kinetic Hilfe zum Ausschalten.
     @Published private(set) var foreignDriver = ForeignDriverFinding()
     @Published private(set) var hasInputMonitoring = false
     @Published private(set) var hasAccessibility = false
     @Published private(set) var displayName = "–"
-    @Published private(set) var calibrationText = "Nicht kalibriert"
+    @Published private(set) var calibrationText = String(localized: "Nicht kalibriert")
     @Published private(set) var isCalibrating = false
     /// Modellprofil der angeschlossenen Tafel (nil = unbekanntes Modell)
     @Published private(set) var profile: DeviceProfile?
@@ -124,7 +124,7 @@ final class TouchController: ObservableObject {
         // Bis die Tafel erkannt ist, gilt die frühere einzelne Kalibrierung
         calibration = d.data(forKey: "calibration").flatMap { try? JSONDecoder().decode(Calibration.self, from: $0) }
             ?? .identity
-        calibrationText = "Tafel wird gesucht …"
+        calibrationText = String(localized: "Tafel wird gesucht …")
         spaceMouse = d.data(forKey: "spaceMouse").flatMap { try? JSONDecoder().decode(SpaceMouseConfig.self, from: $0) }
             ?? SpaceMouseConfig()
         calibrationWindow.onCancel = { [weak self] in self?.cancelCalibration() }
@@ -237,7 +237,7 @@ final class TouchController: ObservableObject {
         let b = CGDisplayBounds(target)
         mapping.rect = ScreenRect(x: b.origin.x, y: b.origin.y, width: b.width, height: b.height)
         if b.height > 0 { engine.config.aspectRatio = b.width / b.height }
-        displayName = (samsung != nil ? "Samsung" : "Hauptbildschirm") + " \(Int(b.width)) × \(Int(b.height))"
+        displayName = (samsung != nil ? "Samsung" : String(localized: "Hauptbildschirm")) + String(localized: " \(Int(b.width)) × \(Int(b.height))")
         identifyBoard()
     }
 
@@ -291,11 +291,13 @@ final class TouchController: ObservableObject {
     private func updateCalibrationText(residual: Int? = nil) {
         switch calibrationSource {
         case .board:
-            calibrationText = residual.map { "Für diese Tafel kalibriert · Restabweichung ca. \($0) pt" } ?? "Für diese Tafel kalibriert"
+            calibrationText = residual.map { String(localized: "Für diese Tafel kalibriert · Restabweichung ca. \($0) pt") }
+                ?? String(localized: "Für diese Tafel kalibriert")
         case let .model(samples):
-            calibrationText = "Grundkalibrierung des Modells" + (samples > 1 ? " (aus \(samples) Tafeln)" : "")
+            calibrationText = samples > 1 ? String(localized: "Grundkalibrierung des Modells (aus \(samples) Tafeln)")
+                : String(localized: "Grundkalibrierung des Modells")
         case .none:
-            calibrationText = "Nicht kalibriert"
+            calibrationText = String(localized: "Nicht kalibriert")
         }
     }
 
@@ -309,14 +311,14 @@ final class TouchController: ObservableObject {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = "\(p.id).json"
         panel.allowedContentTypes = [.json]
-        panel.message = "Modellprofil speichern – zum Teilen per Mail, AirDrop oder als Beitrag im Kinetic-Repo."
+        panel.message = String(localized: "Modellprofil speichern – zum Teilen per Mail, AirDrop oder als Beitrag im Kinetic-Repo.")
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url, let data = try? p.encoded() else { return }
         try? data.write(to: url)
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
-    private var statusName = "Touch-Display"
+    private var statusName = String(localized: "Touch-Display")
 
     // MARK: - Daten
 
@@ -324,13 +326,13 @@ final class TouchController: ObservableObject {
         switch status {
         case .searching:
             isConnected = false
-            statusText = "Kein Display gefunden"
+            statusText = String(localized: "Kein Display gefunden")
         case let .connected(name, exclusive, info):
             isConnected = true
             statusName = name
             device = info
             identifyBoard()
-            statusText = exclusive ? "Verbunden: \(name)" : "Verbunden (nicht exklusiv): \(name)"
+            statusText = exclusive ? String(localized: "Verbunden: \(name)") : String(localized: "Verbunden (nicht exklusiv): \(name)")
         case let .failed(msg):
             isConnected = false
             statusText = msg
@@ -538,7 +540,7 @@ final class TouchController: ObservableObject {
         guard let cal = Calibration.fit(calibrationSamples) else {
             calibrationSamples = []
             calibrationWindow.update(step: 0, total: Calibration.targets.count, target: Calibration.targets[0],
-                                     hint: "Das passte nicht zusammen – bitte noch einmal von vorn.")
+                                     hint: String(localized: "Das passte nicht zusammen – bitte noch einmal von vorn."))
             return
         }
         let errPt = cal.maxError(calibrationSamples) * max(mapping.rect.width, mapping.rect.height)

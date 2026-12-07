@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import KineticCore
 
-/// Echter Descriptor des Samsung-Displays (USB 04E8:20A6), aus `upddutils diag` vom 07.12.2026.
+/// Echter Descriptor des Samsung-Displays (USB 04E8:20A6), ausgelesen am 07.12.2026.
 func samsungDescriptor() throws -> HIDDescriptor {
     let url = try #require(Bundle.module.url(forResource: "Fixtures/samsung-04e8-20a6.hidrd", withExtension: "txt"))
     let text = try String(contentsOf: url, encoding: .utf8)

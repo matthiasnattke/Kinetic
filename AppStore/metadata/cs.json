@@ -1,0 +1,10 @@
+{
+  "name": "Kinetic – Dotyk pro tabule",
+  "subtitle": "Dotykový displej jako trackpad",
+  "promotionalText": "Proměň dotykový displej v digitální tabuli pro Mac: klepej, posouvej, přibližuj a otáčej jako na trackpadu – a perem piš čistě.",
+  "description": "Kinetic promění USB dotykový displej připojený k Macu ve velký trackpad s perem – ideální pro digitální tabule a flipcharty ve školách, na vysokých školách i v zasedacích místnostech.\n\nOVLÁDÁNÍ JAKO NA TRACKPADU\n• Klepnutí, dvojité klepnutí, tažení a kliknutí pravým tlačítkem\n• Posouvání dvěma prsty – s rozmachem\n• Přibližování a otáčení dvěma prsty, např. v Mapách, Náhledu a Miro\n\nPSANÍ PEREM\n• Kinetic pozná, zda se tabule dotýká tenký, nebo široký konec pera\n• Urči, co každý konec dělá: psát, mazat nebo ovládat\n• Plochá dlaň stírá jako houba\n• V automatickém režimu pero hned kreslí a prsty ovládají\n\nPŘESNĚ NA BOD\n• Kalibrace pěti cíli, uložená pro každou tabuli\n• Známé modely mají základní kalibraci\n\nZJISTI, CO VŠECHNO UMÍ\n• Krátký úvod tě provede oprávněními, připojením a kalibrací\n• Cvičné plochy pro pero, dlaň a gesta – s malou hádankou v duchu Bauhausu\n\nSPACEMOUSE\n• Připojená SpaceMouse posouvá, přibližuje a otáčí; její tlačítka ovládají Kinetic\n• V 3D programech se Kinetic drží stranou\n\nPOŽADAVKY\n• Dotykový displej, který se přes USB hlásí jako standardní multitouch zařízení (HID) – vyzkoušeno s dotykovými displeji Samsung\n• macOS 14 nebo novější\n• Oprávnění „Sledování vstupu“ a „Zpřístupnění“, aby Kinetic mohl číst dotyky a měnit je v kliky a gesta\n• SpaceMouse: ve verzi z App Store jde použít jen bez ovladače výrobce\n\nSOUKROMÍ\nKinetic nesbírá žádná data a nenavazuje žádná síťová spojení. Vše zůstává na tvém Macu.\n\nOPEN SOURCE\nKinetic je open source (licence MIT). Profily modelů pro další displeje jsou vítány.",
+  "keywords": "digitální tabule,dotykový displej,tabule,flipchart,pero,stylus,trackpad,gesta,třída,prezentace,dotyk",
+  "supportURL": "https://couch-blog.de/en/projekte/kinetic/",
+  "marketingURL": "https://couch-blog.de/en/projekte/kinetic/",
+  "privacyPolicyURL": "https://couch-blog.de/en/projekte/kinetic/#datenschutz"
+}

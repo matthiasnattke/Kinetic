@@ -149,6 +149,15 @@ struct GestureDemo: Identifiable {
         case penAndHand = "Stift und Hand"
         case spaceMouse = "SpaceMouse"
 
+        var title: String {
+            switch self {
+            case .oneFinger: String(localized: "Ein Finger")
+            case .twoFingers: String(localized: "Zwei Finger")
+            case .penAndHand: String(localized: "Stift und Hand")
+            case .spaceMouse: "SpaceMouse"
+            }
+        }
+
         var color: Color {
             switch self {
             case .oneFinger: Bauhaus.red
@@ -168,7 +177,7 @@ struct GestureDemo: Identifiable {
 
     static let all: [GestureDemo] = [tap, doubleTap, hold, drag, twoFingerTap, scroll, zoom, rotate, penWrite, penErase, palmWipe]
 
-    static let tap = GestureDemo(id: "tap", group: .oneFinger, title: "Tippen", effect: "Klick") { d, t in
+    static let tap = GestureDemo(id: "tap", group: .oneFinger, title: String(localized: "Tippen"), effect: String(localized: "Klick")) { d, t in
         let a = envelope(t)
         let rect = CGRect(x: d.size.width * 0.3, y: d.size.height * 0.36, width: d.size.width * 0.4, height: d.size.height * 0.28)
         let flash = seg(t, 0.36, 0.4) * (1 - seg(t, 0.56, 0.7))
@@ -183,7 +192,7 @@ struct GestureDemo: Identifiable {
         d.finger(pos, pressed: pressed, alpha: a)
     }
 
-    static let doubleTap = GestureDemo(id: "doubleTap", group: .oneFinger, title: "Doppeltippen", effect: "Doppelklick – öffnet") { d, t in
+    static let doubleTap = GestureDemo(id: "doubleTap", group: .oneFinger, title: String(localized: "Doppeltippen"), effect: String(localized: "Doppelklick – öffnet")) { d, t in
         let a = envelope(t)
         let open = smooth(seg(t, 0.52, 0.68)) * (1 - seg(t, 0.86, 0.95))
         let item = CGRect(x: d.size.width * 0.5 - d.u * 0.13, y: d.size.height * 0.5 - d.u * 0.13, width: d.u * 0.26, height: d.u * 0.26)
@@ -206,7 +215,7 @@ struct GestureDemo: Identifiable {
         d.finger(c, pressed: pressed, alpha: a * (1 - open))
     }
 
-    static let hold = GestureDemo(id: "hold", group: .oneFinger, title: "Halten", effect: "Rechtsklick nach ½ Sekunde") { d, t in
+    static let hold = GestureDemo(id: "hold", group: .oneFinger, title: String(localized: "Halten"), effect: String(localized: "Rechtsklick nach ½ Sekunde")) { d, t in
         let a = envelope(t)
         let c = d.p(0.36, 0.5)
         let k = seg(t, 0.15, 0.55)
@@ -219,7 +228,7 @@ struct GestureDemo: Identifiable {
         d.finger(c, pressed: t >= 0.15 && t < 0.78, alpha: a)
     }
 
-    static let drag = GestureDemo(id: "drag", group: .oneFinger, title: "Ziehen", effect: "Verschieben und Markieren") { d, t in
+    static let drag = GestureDemo(id: "drag", group: .oneFinger, title: String(localized: "Ziehen"), effect: String(localized: "Verschieben und Markieren")) { d, t in
         let a = envelope(t)
         var track = Path()
         track.move(to: d.p(0.12, 0.72))
@@ -235,7 +244,7 @@ struct GestureDemo: Identifiable {
         d.finger(center, pressed: t >= 0.18 && t < 0.78, alpha: a)
     }
 
-    static let twoFingerTap = GestureDemo(id: "twoFingerTap", group: .twoFingers, title: "Zwei Finger tippen", effect: "Rechtsklick") { d, t in
+    static let twoFingerTap = GestureDemo(id: "twoFingerTap", group: .twoFingers, title: String(localized: "Zwei Finger tippen"), effect: String(localized: "Rechtsklick")) { d, t in
         let a = envelope(t)
         let c1 = d.p(0.3, 0.52)
         let c2 = d.p(0.44, 0.48)
@@ -247,7 +256,7 @@ struct GestureDemo: Identifiable {
         d.menu(at: CGPoint(x: c2.x + d.u * 0.14, y: c2.y - d.u * 0.18), appear: smooth(seg(t, 0.42, 0.52)) * a)
     }
 
-    static let scroll = GestureDemo(id: "scroll", group: .twoFingers, title: "Zwei Finger schieben", effect: "Scrollen – mit Schwung", period: 3.4) { d, t in
+    static let scroll = GestureDemo(id: "scroll", group: .twoFingers, title: String(localized: "Zwei Finger schieben"), effect: String(localized: "Scrollen – mit Schwung"), period: 3.4) { d, t in
         let a = envelope(t)
         let page = CGRect(x: d.size.width * 0.24, y: d.size.height * 0.08, width: d.size.width * 0.52, height: d.size.height * 0.84)
         let drag = smooth(seg(t, 0.15, 0.5)) * 0.42
@@ -273,7 +282,7 @@ struct GestureDemo: Identifiable {
         d.finger(d.p(0.57, fy + 0.02), pressed: on, alpha: fa)
     }
 
-    static let zoom = GestureDemo(id: "zoom", group: .twoFingers, title: "Auseinanderziehen", effect: "Zoomen") { d, t in
+    static let zoom = GestureDemo(id: "zoom", group: .twoFingers, title: String(localized: "Auseinanderziehen"), effect: String(localized: "Zoomen")) { d, t in
         let a = envelope(t)
         let k = smooth(seg(t, 0.2, 0.65))
         let c = d.p(0.5, 0.5)
@@ -285,7 +294,7 @@ struct GestureDemo: Identifiable {
         d.finger(CGPoint(x: c.x + dir.x * r, y: c.y + dir.y * r), pressed: on, alpha: a)
     }
 
-    static let rotate = GestureDemo(id: "rotate", group: .twoFingers, title: "Drehen", effect: "Drehen, z. B. Bilder in Vorschau") { d, t in
+    static let rotate = GestureDemo(id: "rotate", group: .twoFingers, title: String(localized: "Drehen"), effect: String(localized: "Drehen, z. B. Bilder in Vorschau")) { d, t in
         let a = envelope(t)
         let k = smooth(seg(t, 0.2, 0.68))
         let angle = k * .pi / 2.4
@@ -301,7 +310,7 @@ struct GestureDemo: Identifiable {
         d.finger(CGPoint(x: c.x - cos(base + angle) * r, y: c.y - sin(base + angle) * r), pressed: on, alpha: a)
     }
 
-    static let penWrite = GestureDemo(id: "penWrite", group: .penAndHand, title: "Feines Ende", effect: "Schreiben (einstellbar)", period: 3.4) { d, t in
+    static let penWrite = GestureDemo(id: "penWrite", group: .penAndHand, title: String(localized: "Feines Ende"), effect: String(localized: "Schreiben (einstellbar)"), period: 3.4) { d, t in
         let a = envelope(t)
         let k = smooth(seg(t, 0.1, 0.75))
         var c = d.ctx
@@ -310,7 +319,7 @@ struct GestureDemo: Identifiable {
         d.pen(tip: d.scribblePoint(k), angle: -0.85, thickDown: false, alpha: a)
     }
 
-    static let penErase = GestureDemo(id: "penErase", group: .penAndHand, title: "Breites Ende", effect: "Radieren (einstellbar)", period: 3.4) { d, t in
+    static let penErase = GestureDemo(id: "penErase", group: .penAndHand, title: String(localized: "Breites Ende"), effect: String(localized: "Radieren (einstellbar)"), period: 3.4) { d, t in
         let k = smooth(seg(t, 0.15, 0.72))
         let restore = seg(t, 0.84, 0.98)
         d.ctx.drawLayer { layer in
@@ -329,7 +338,7 @@ struct GestureDemo: Identifiable {
         d.pen(tip: d.scribblePoint(k), angle: -0.85, thickDown: true, alpha: a)
     }
 
-    static let palmWipe = GestureDemo(id: "palmWipe", group: .penAndHand, title: "Flache Hand", effect: "Wegwischen wie mit einem Schwamm", period: 3.6) { d, t in
+    static let palmWipe = GestureDemo(id: "palmWipe", group: .penAndHand, title: String(localized: "Flache Hand"), effect: String(localized: "Wegwischen wie mit einem Schwamm"), period: 3.6) { d, t in
         let k = seg(t, 0.15, 0.75)
         let restore = seg(t, 0.84, 0.98)
         func palmPoint(_ k: Double) -> CGPoint {
@@ -405,7 +414,7 @@ struct GestureGallery: View {
                     HStack(spacing: 10) {
                         Rectangle().fill(group.color).frame(width: 18, height: 18)
                             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
-                        Text(group.rawValue.uppercased())
+                        Text(group.title.uppercased())
                             .font(Bauhaus.display(18))
                             .tracking(1.6)
                             .foregroundStyle(Bauhaus.ink)

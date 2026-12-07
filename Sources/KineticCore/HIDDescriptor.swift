@@ -308,7 +308,7 @@ public enum BitReader {
 }
 
 public extension HIDDescriptor {
-    /// Liest einen Descriptor im Textformat von `upddutils diag` („0x05 0x0D …“, Kopfzeilen werden ignoriert).
+    /// Liest einen Descriptor als Text („0x05 0x0D …“, Kopfzeilen werden ignoriert).
     static func bytes(fromHexDump text: String) -> [UInt8] {
         text.split(whereSeparator: { $0.isWhitespace || $0 == "," })
             .compactMap { token -> UInt8? in

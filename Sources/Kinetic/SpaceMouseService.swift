@@ -21,8 +21,11 @@ final class SpaceMouseService {
     private var state = SpaceMouseState()
     private var active = false
 
+    /// In der Sandbox (App-Store-Version) darf Kinetic das Treiber-Framework nicht nutzen
+    static var sandboxed: Bool { ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil }
+
     func start() {
-        if ConnexionDriver.shared.load() {
+        if !Self.sandboxed, ConnexionDriver.shared.load() {
             source = .driver
             ConnexionDriver.shared.onState = { [weak self] axes, buttons in
                 self?.receive(axes: axes, buttons: buttons)
@@ -154,13 +157,13 @@ final class ConnexionDriver {
     private var clientID: UInt16 = 0
 
     // Aus ConnexionClient.h
-    private static let wildcard: UInt32 = 0x2A2A_2A2A          // '****' – in allen Programmen
-    private static let modeTakeOver: UInt16 = 1
-    private static let maskAll: UInt32 = 0x3FFF
-    private static let maskAllButtons: UInt32 = 0xFFFF_FFFF
-    private static let msgDeviceState: UInt32 = 0x3364_5352    // '3dSR'
-    private static let cmdHandleButtons: UInt16 = 2
-    private static let cmdHandleAxis: UInt16 = 3
+    private nonisolated static let wildcard: UInt32 = 0x2A2A_2A2A          // '****' – in allen Programmen
+    private nonisolated static let modeTakeOver: UInt16 = 1
+    private nonisolated static let maskAll: UInt32 = 0x3FFF
+    private nonisolated static let maskAllButtons: UInt32 = 0xFFFF_FFFF
+    private nonisolated static let msgDeviceState: UInt32 = 0x3364_5352    // '3dSR'
+    private nonisolated static let cmdHandleButtons: UInt16 = 2
+    private nonisolated static let cmdHandleAxis: UInt16 = 3
 
     /// Lädt das Framework und meldet die Handler an. false, wenn der Treiber nicht installiert ist.
     func load() -> Bool {

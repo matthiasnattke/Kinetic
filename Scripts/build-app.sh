@@ -20,6 +20,9 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 # Modellprofile der Tafeln
 mkdir -p "$APP/Contents/Resources/Profiles"
 cp Profiles/*.json "$APP/Contents/Resources/Profiles/"
+cp Resources/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
+# Übersetzungen: aus dem String-Katalog werden <Sprache>.lproj-Ordner
+xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources"
 
 # App-Icon aus dem Icon-Composer-Dokument (Hell/Dunkel/Getönt/Klar + .icns für ältere Systeme)
 ICON_OUT=.build/icon

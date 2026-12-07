@@ -75,7 +75,8 @@ final class HIDTouchService {
         let r = IOHIDManagerOpen(manager, IOOptionBits(kIOHIDOptionsTypeNone))
         Diag.log.notice("HID-Manager öffnen: \(r == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", r), privacy: .public) · Eingabeüberwachung: \(IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted ? "erlaubt" : "fehlt", privacy: .public)")
         if r != kIOReturnSuccess {
-            onStatus?(.failed("HID-Zugriff verweigert (\(String(format: "0x%08X", r))) – Eingabeüberwachung erlauben"))
+            let code = String(format: "0x%08X", r)
+            onStatus?(.failed(String(localized: "HID-Zugriff verweigert (\(code)) – Eingabeüberwachung erlauben")))
         } else {
             onStatus?(.searching)
         }
@@ -99,7 +100,7 @@ final class HIDTouchService {
               let descriptor = try? HIDDescriptor(bytes: [UInt8](raw)),
               let layout = TouchReportLayout(descriptor: descriptor) else {
             Diag.log.error("Touch-Format nicht erkannt")
-            onStatus?(.failed("\(name): Touch-Format nicht erkannt"))
+            onStatus?(.failed(String(localized: "\(name): Touch-Format nicht erkannt")))
             return
         }
 
@@ -112,7 +113,8 @@ final class HIDTouchService {
         }
         Diag.log.notice("Gerät öffnen: \(r == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", r), privacy: .public) · exklusiv: \(exclusive, privacy: .public)")
         guard r == kIOReturnSuccess else {
-            onStatus?(.failed("\(name) lässt sich nicht öffnen (\(String(format: "0x%08X", r)))"))
+            let code = String(format: "0x%08X", r)
+            onStatus?(.failed(String(localized: "\(name) lässt sich nicht öffnen (\(code))")))
             return
         }
 

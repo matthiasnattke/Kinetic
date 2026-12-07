@@ -39,7 +39,7 @@ final class WindowManager {
             let size = NSSize(width: min(1240, visible.width * 0.9), height: min(800, visible.height * 0.9))
             let frame = NSRect(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2,
                                width: size.width, height: size.height)
-            let w = makeWindow(title: "Willkommen", size: size, content: root)
+            let w = makeWindow(title: String(localized: "Willkommen"), size: size, content: root)
             w.setFrame(frame, display: false)
             onboarding = w
             onboardingFrame = frame
@@ -83,6 +83,15 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case spaceMouse = "SpaceMouse"
 
     var id: String { rawValue }
+    /// Angezeigter Name (rawValue bleibt die Kennung für -openSettings)
+    var title: String {
+        switch self {
+        case .gestures: String(localized: "Gesten")
+        case .pen: String(localized: "Stift & Hand")
+        case .calibration: String(localized: "Kalibrierung")
+        case .spaceMouse: "SpaceMouse"
+        }
+    }
     var color: Color {
         switch self {
         case .gestures: Bauhaus.red
@@ -137,7 +146,7 @@ struct SettingsRoot: View {
     private var gestures: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 6) {
-                Rubric("Alles, was die Tafel versteht", color: Bauhaus.red)
+                Rubric(String(localized: "Alles, was die Tafel versteht"), color: Bauhaus.red)
                 Text("Gesten")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
@@ -160,7 +169,7 @@ struct SettingsRoot: View {
                     HStack(spacing: 8) {
                         Rectangle().fill(tab.color).frame(width: 10, height: 10)
                             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 1.5))
-                        Text(tab.rawValue.uppercased())
+                        Text(tab.title.uppercased())
                             .font(Bauhaus.display(13))
                             .tracking(1.2)
                             .foregroundStyle(Bauhaus.ink)
@@ -191,7 +200,7 @@ struct CalibrationSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 6) {
-                Rubric("Damit der Strich unter der Spitze liegt", color: Bauhaus.blue)
+                Rubric(String(localized: "Damit der Strich unter der Spitze liegt"), color: Bauhaus.blue)
                 Text("Kalibrierung")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
@@ -247,8 +256,8 @@ struct ProfileCard: View {
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Rubric("Modellprofil", color: Bauhaus.blue)
-                Text(controller.profile?.name ?? (controller.isConnected ? "Unbekanntes Modell" : "Keine Tafel verbunden"))
+                Rubric(String(localized: "Modellprofil"), color: Bauhaus.blue)
+                Text(controller.profile?.name ?? (controller.isConnected ? String(localized: "Unbekanntes Modell") : String(localized: "Keine Tafel verbunden")))
                     .font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
                 Text(controller.profile != nil
                      ? "Kontaktbreiten und Eigenheiten kommen aus dem Profil. Teile deine Kalibrierung, damit der Modellwert genauer wird."
