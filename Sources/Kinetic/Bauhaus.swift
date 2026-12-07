@@ -1,6 +1,27 @@
 import AppKit
 import SwiftUI
 
+/// Schreibrichtung der App-Sprache: Arabisch und Hebräisch spiegeln die Oberfläche (Text, Reihenfolge, Knöpfe).
+enum AppLayout {
+    static let direction: LayoutDirection = {
+        let id = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale.Language(identifier: id).characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
+    }()
+}
+
+extension View {
+    /// Nicht spiegeln: Übungsflächen, Animationen und Zeichnungen zeigen echte Richtungen auf der Tafel –
+    /// ein Wischen nach rechts bleibt nach rechts, auch auf Hebräisch.
+    func keepsLeftToRight() -> some View { environment(\.layoutDirection, .leftToRight) }
+}
+
+/// Canvas, das in Rechts-nach-links-Sprachen nicht gespiegelt wird (siehe `keepsLeftToRight`).
+struct FixedCanvas: View {
+    let renderer: (inout GraphicsContext, CGSize) -> Void
+    init(renderer: @escaping (inout GraphicsContext, CGSize) -> Void) { self.renderer = renderer }
+    var body: some View { Canvas(renderer: renderer).keepsLeftToRight() }
+}
+
 /// Gestaltung im Bauhaus-Stil: Papier, Schwarz und die drei Grundfarben,
 /// geometrische Formen, strenges Raster, Futura für Überschriften.
 enum Bauhaus {
@@ -58,7 +79,7 @@ struct PaperBackground: View {
     var grid: CGFloat = 32
 
     var body: some View {
-        Canvas { ctx, size in
+        FixedCanvas { ctx, size in
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Bauhaus.paper))
             var lines = Path()
             var x: CGFloat = 0
@@ -102,7 +123,7 @@ struct BauhausButtonStyle: ButtonStyle {
 /// Dekorative Komposition aus Kreis, Quadrat und Dreieck.
 struct BauhausComposition: View {
     var body: some View {
-        Canvas { ctx, size in
+        FixedCanvas { ctx, size in
             let s = min(size.width, size.height)
             let o = CGPoint(x: (size.width - s) / 2, y: (size.height - s) / 2)
             ctx.fill(Path(ellipseIn: CGRect(x: o.x + s * 0.08, y: o.y + s * 0.08, width: s * 0.56, height: s * 0.56)),

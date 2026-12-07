@@ -80,7 +80,7 @@ struct SpaceMousePractice: View {
                 }
                 Spacer(minLength: 0)
                 TimelineView(.animation) { tl in
-                    Canvas { ctx, size in
+                    FixedCanvas { ctx, size in
                         let demo = model.lesson.demo
                         let t = (tl.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
                         demo.draw(DemoCanvas(ctx: ctx, size: size), t)
@@ -98,10 +98,11 @@ struct SpaceMousePractice: View {
             Rectangle().fill(Bauhaus.ink).frame(height: 1.5)
 
             GeometryReader { geo in
-                Canvas { ctx, size in model.draw(ctx, size: size) }
+                FixedCanvas { ctx, size in model.draw(ctx, size: size) }
                     .onAppear { model.size = geo.size }
                     .onChange(of: geo.size) { _, s in model.size = s }
             }
+            .keepsLeftToRight()
             .clipped()
 
             Rectangle().fill(Bauhaus.ink).frame(height: 1.5)

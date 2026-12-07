@@ -2,6 +2,9 @@
 
 ## 1.0.1 – in Vorbereitung
 
+- **Hebräisch und Arabisch:** Einführung und Einstellungen sind von rechts nach links gespiegelt – Text,
+  Reihenfolge, Knöpfe, Fortschritt. Übungsflächen, Animationen und Kalibrierung bleiben, wie sie sind, weil sie
+  echte Richtungen auf der Tafel zeigen; der Stift zeigt mit der Spitze zur Karte „Feines Ende“.
 - **Einführung:** Die Rubriken „Gesten“ und „Kalibrierung“ erscheinen jetzt in allen Sprachen übersetzt.
 - **Mac App Store:** Galerie aus sechs Bildern und ein Vorschauvideo für jede Sprache, hell und dunkel
   gemischt (`Scripts/appstore-capture.sh`, `docs/AppStore.md`). Preis 4,99 €, einmaliger Kauf.

@@ -67,7 +67,7 @@ struct PenPracticeBoard: View {
 
             GeometryReader { geo in
                 let size = geo.size
-                Canvas { ctx, size in draw(ctx, size: size) }
+                FixedCanvas { ctx, size in draw(ctx, size: size) }
                     .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -76,6 +76,7 @@ struct PenPracticeBoard: View {
                     )
             }
             .frame(height: height)
+            .keepsLeftToRight()
             .background(Bauhaus.paper)
             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
             .overlay(alignment: .top) { zoneLabels.padding(.top, 10) }
@@ -489,7 +490,7 @@ struct GesturePractice: View {
                 Spacer(minLength: 0)
                 if let demo = model.lesson.demo {
                     TimelineView(.animation) { tl in
-                        Canvas { ctx, size in
+                        FixedCanvas { ctx, size in
                             let t = (tl.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
                             demo.draw(DemoCanvas(ctx: ctx, size: size), t)
                         }
@@ -509,7 +510,7 @@ struct GesturePractice: View {
 
             ZStack {
                 GeometryReader { geo in
-                    Canvas { ctx, size in model.draw(ctx, size: size) }
+                    FixedCanvas { ctx, size in model.draw(ctx, size: size) }
                         .onAppear { model.size = geo.size }
                         .onChange(of: geo.size) { _, s in model.size = s }
                 }
@@ -517,6 +518,7 @@ struct GesturePractice: View {
                     GestureCatcher(layoutSize: geo.size) { model.handle($0) }
                 }
             }
+            .keepsLeftToRight()
             .clipped()
 
             Rectangle().fill(Bauhaus.ink).frame(height: 1.5)

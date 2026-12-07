@@ -378,7 +378,7 @@ struct GestureCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             TimelineView(.animation) { timeline in
-                Canvas { ctx, size in
+                FixedCanvas { ctx, size in
                     let t = (timeline.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
                     demo.draw(DemoCanvas(ctx: ctx, size: size), t)
                 }

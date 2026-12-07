@@ -106,7 +106,7 @@ struct MadeInStamp: View {
         .overlay(RoundedRectangle(cornerRadius: 16 * scale).strokeBorder(ink, lineWidth: 1.5 * scale))
         // ein wenig abgenutzte Stempelfarbe, so leicht, dass alles lesbar bleibt
         .mask {
-            Canvas { ctx, size in
+            FixedCanvas { ctx, size in
                 ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.white))
                 ctx.blendMode = .destinationOut
                 for i in 0..<140 {

@@ -24,6 +24,8 @@ struct PenSettingsView: View {
 
             PenIllustration(highlight: glow)
                 .frame(height: 110)
+                // Die Spitze zeigt zur Karte „Feines Ende“ – in Rechts-nach-links-Sprachen steht sie rechts
+                .scaleEffect(x: AppLayout.direction == .rightToLeft ? -1 : 1)
 
             HStack(alignment: .top, spacing: 18) {
                 EndSetting(title: String(localized: "Feines Ende"), detail: String(localized: "dünne Spitze"), color: Bauhaus.ink,
@@ -150,7 +152,7 @@ struct PenIllustration: View {
     var highlight: ContactKind?
 
     var body: some View {
-        Canvas { ctx, size in
+        FixedCanvas { ctx, size in
             let midY = size.height / 2
             let left = 50.0
             let right = size.width - 50

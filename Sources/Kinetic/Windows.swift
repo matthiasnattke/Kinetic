@@ -61,7 +61,8 @@ final class WindowManager {
         w.titleVisibility = .hidden
         w.isMovableByWindowBackground = true
         w.isReleasedWhenClosed = false
-        let host = NSHostingView(rootView: content)
+        // Arabisch und Hebräisch: ganzes Fenster gespiegelt (Übungsflächen und Zeichnungen ausgenommen)
+        let host = NSHostingView(rootView: content.environment(\.layoutDirection, AppLayout.direction))
         // Nur die Mindestgröße vorgeben – sonst vergrößert die Wunschgröße des Inhalts das Fenster über den Bildschirm hinaus
         host.sizingOptions = [.minSize]
         w.contentView = host
@@ -281,7 +282,7 @@ struct ProfileCard: View {
 struct CalibrationDemo: View {
     var body: some View {
         TimelineView(.animation) { timeline in
-            Canvas { ctx, size in
+            FixedCanvas { ctx, size in
                 let period = 6.0
                 let t = (timeline.date.timeIntervalSinceReferenceDate / period).truncatingRemainder(dividingBy: 1)
                 let targets = Calibration.targets

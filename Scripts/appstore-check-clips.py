@@ -10,10 +10,11 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 REF = {1: "onboarding-1.png", 3: "onboarding-6.png", 4: "settings-gestures.png"}
 LIMIT = 30  # mittlere Abweichung in Graustufen; Animationen und Text bleiben deutlich darunter
+RTL = {"ar", "he"}  # gespiegelte Oberfläche: Clip 2 mit dem gespiegelten deutschen Clip vergleichen
 
 
 def frame(clip: Path, t: float, out: Path):
@@ -39,7 +40,7 @@ def main():
                     if im is None:
                         worst = 999.0
                         break
-                    ref = de2 if n == 2 else Image.open(root / lang / REF[n]).convert("L")
+                    ref = (ImageOps.mirror(de2) if lang in RTL else de2) if n == 2 else Image.open(root / lang / REF[n]).convert("L")
                     d = ImageStat.Stat(ImageChops.difference(im, ref.resize(im.size))).mean[0]
                     worst = max(worst, d)
                 if worst > LIMIT:

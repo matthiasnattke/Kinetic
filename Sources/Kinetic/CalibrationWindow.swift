@@ -19,7 +19,7 @@ final class CalibrationWindow {
         w.isOpaque = true
         w.backgroundColor = .black
         w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        w.contentView = NSHostingView(rootView: CalibrationView(model: model))
+        w.contentView = NSHostingView(rootView: CalibrationView(model: model).keepsLeftToRight())  // Kreuze sitzen an echten Bildschirmstellen
         w.onEscape = { [weak self] in self?.onCancel?() }
         w.setFrame(screen.frame, display: true)
         NSApp.activate(ignoringOtherApps: true)

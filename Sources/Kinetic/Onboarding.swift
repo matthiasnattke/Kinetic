@@ -330,7 +330,7 @@ private struct OnboardingArt: View {
     var body: some View {
         TimelineView(.animation) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
-            Canvas { ctx, size in
+            FixedCanvas { ctx, size in
                 let s = min(size.width, size.height)
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 switch page {
