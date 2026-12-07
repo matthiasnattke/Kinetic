@@ -9,6 +9,7 @@ final class WindowManager {
 
     private var settings: NSWindow?
     private var onboarding: NSWindow?
+    private var onboardingFrame: NSRect?
     private let settingsModel = SettingsModel()
 
     func showSettings(_ controller: TouchController, tab: SettingsTab = .gestures) {
@@ -33,13 +34,19 @@ final class WindowManager {
             let screen = NSScreen.screens.first {
                 ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == controller.displayID
             } ?? NSScreen.main
+            // Füllt die ganze Tafel (ohne Menüleiste und Dock), damit alles ohne Scrollen sichtbar ist
             let frame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-            let size = NSSize(width: min(1180, frame.width * 0.86), height: min(780, frame.height * 0.86))
-            let w = makeWindow(title: "Willkommen", size: size, content: root)
-            w.setFrameOrigin(NSPoint(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2))
+            let w = makeWindow(title: "Willkommen", size: frame.size, content: root)
+            w.setFrame(frame, display: false)
             onboarding = w
+            onboardingFrame = frame
         }
         present(onboarding)
+        // SwiftUI passt die Größe beim ersten Anzeigen noch an – danach erneut auf die ganze Tafel legen
+        if let frame = onboardingFrame {
+            onboarding?.setFrame(frame, display: true)
+            DispatchQueue.main.async { [weak self] in self?.onboarding?.setFrame(frame, display: true) }
+        }
     }
 
     private func makeWindow<V: View>(title: String, size: NSSize, content: V) -> NSWindow {
@@ -52,7 +59,10 @@ final class WindowManager {
         w.isMovableByWindowBackground = true
         w.isReleasedWhenClosed = false
         w.appearance = NSAppearance(named: .aqua)
-        w.contentView = NSHostingView(rootView: content)
+        let host = NSHostingView(rootView: content)
+        // Nur die Mindestgröße vorgeben – sonst vergrößert die Wunschgröße des Inhalts das Fenster über den Bildschirm hinaus
+        host.sizingOptions = [.minSize]
+        w.contentView = host
         w.setContentSize(size)
         return w
     }

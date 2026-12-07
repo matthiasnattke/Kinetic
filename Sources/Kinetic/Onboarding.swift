@@ -31,16 +31,15 @@ struct OnboardingView: View {
                 artPanel
                     .frame(width: 380)
                 VStack(alignment: .leading, spacing: 0) {
-                    ScrollView {
+                    // Kein Scrollen: passt eine Seite nicht, wird sie als Ganzes verkleinert
+                    ScaleToFit {
                         content
                             .padding(.top, 56)
                             .padding(.horizontal, 44)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .id(page)
-                            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                                    removal: .opacity))
                     }
-                    .scrollContentBackground(.hidden)
+                    .id(page)
+                    .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                            removal: .opacity))
                     footer
                         .padding(.horizontal, 44)
                         .padding(.vertical, 28)
@@ -127,6 +126,33 @@ struct OnboardingView: View {
                 }
             }
         case .calibration:
+            let practice = controller.isCalibrated || controller.usesModelCalibration
+            // Breit: Kalibrierung links, Ausprobieren rechts; schmal: untereinander
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 40) {
+                    calibrationControls.frame(width: 400, alignment: .leading)
+                    if practice { PracticeSwitcher(controller: controller).frame(minWidth: 680) }
+                }
+                VStack(alignment: .leading, spacing: 26) {
+                    calibrationControls
+                    if practice {
+                        Rectangle().fill(Bauhaus.ink).frame(height: 2)
+                        PracticeSwitcher(controller: controller)
+                    }
+                }
+            }
+        case .pen:
+            PenSettingsView(controller: controller, showsPractice: false)
+        case .gestures:
+            VStack(alignment: .leading, spacing: 22) {
+                header("Gesten", "Das kann die Tafel.",
+                       "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
+                GestureGallery(cardHeight: 120)
+            }
+        }
+    }
+
+    private var calibrationControls: some View {
             VStack(alignment: .leading, spacing: 26) {
                 if controller.usesModelCalibration {
                     header("Kalibrierung", "Dein Modell ist bekannt.",
@@ -144,20 +170,7 @@ struct OnboardingView: View {
                     controller.startCalibration()
                 }
                 .bauhausButton(Bauhaus.blue, large: true)
-                if controller.isCalibrated || controller.usesModelCalibration {
-                    Rectangle().fill(Bauhaus.ink).frame(height: 2)
-                    PracticeSwitcher(controller: controller)
-                }
             }
-        case .pen:
-            PenSettingsView(controller: controller, showsPractice: false)
-        case .gestures:
-            VStack(alignment: .leading, spacing: 22) {
-                header("Gesten", "Das kann die Tafel.",
-                       "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü.")
-                GestureGallery(cardHeight: 120)
-            }
-        }
     }
 
     private func header(_ rubric: String, _ title: String, _ text: String) -> some View {
@@ -417,4 +430,31 @@ private struct OnboardingArt: View {
             ctx.stroke(Path(ellipseIn: CGRect(x: p.x - 16, y: p.y - 16, width: 32, height: 32)), with: .color(Bauhaus.ink), lineWidth: 3)
         }
     }
+}
+
+/// Zeigt den Inhalt in natürlicher Größe; ist er höher als der Platz, wird er als Ganzes verkleinert –
+/// so bleibt jede Seite ohne Scrollen vollständig sichtbar.
+struct ScaleToFit<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var natural: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geo in
+            let scale = natural > geo.size.height && natural > 0 ? geo.size.height / natural : 1
+            content
+                .frame(width: geo.size.width / scale, alignment: .topLeading)
+                .fixedSize(horizontal: false, vertical: true)
+                .background(GeometryReader { g in Color.clear.preference(key: NaturalHeightKey.self, value: g.size.height) })
+                .scaleEffect(scale, anchor: .topLeading)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+        }
+        .onPreferenceChange(NaturalHeightKey.self) { h in
+            if abs(h - natural) > 1 { natural = h }
+        }
+    }
+}
+
+private struct NaturalHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
