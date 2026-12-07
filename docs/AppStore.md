@@ -38,6 +38,9 @@ Scripts/build-appstore.sh --local && open build/appstore/Kinetic.app
 - `AppStore/metadata/<Sprache>.json` – Name, Untertitel, Werbetext, Beschreibung, Stichwörter je Sprache
   (die Codes entsprechen denen in App Store Connect).
 - `AppStore/screenshots/` – Bildschirmfotos 2880 × 1800.
+- `docs/screenshots/<Sprache>/` – Bilder für README und Projektseite; `Scripts/screenshots.sh de en`
+  nimmt alle Seiten der Einführung und alle Einstellungsreiter neu auf (braucht die Erlaubnis
+  „Bildschirmaufnahme“ fürs Terminal).
 - `AppStore/README.md` – Hinweise für die App-Prüfung (Englisch), in App Store Connect unter
   „App Review Information → Notes“ eintragen.
 

@@ -12,6 +12,8 @@ meeting rooms.
 Kinetic relies only on the open USB HID standard and public Apple APIs. It needs no driver extension:
 installing means copying the app, removing means deleting it.
 
+<p align="center"><img src="docs/screenshots/en/onboarding-1.webp" alt="Kinetic onboarding: “The board becomes a Mac.”" width="820"></p>
+
 ## Features
 
 **Fingers – like a trackpad**
@@ -51,6 +53,18 @@ installing means copying the app, removing means deleting it.
 
 macOS limitation: apps don’t know real touch input. There is always exactly one pointer, so drawing with two
 hands at once isn’t possible with any driver.
+
+## Screenshots
+
+Kinetic walks you through setup on the board itself – big tap targets, Bauhaus colors, one step per page.
+
+<table>
+<tr><td width="50%"><img src="docs/screenshots/en/onboarding-2.webp" alt="Two permissions, granted in one go"><br><sub>Two permissions, granted in one go</sub></td><td width="50%"><img src="docs/screenshots/en/onboarding-4.webp" alt="Calibration and the Bauhaus practice board"><br><sub>Calibration and the Bauhaus practice board</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/en/onboarding-5.webp" alt="Try every gesture once"><br><sub>Try every gesture once</sub></td><td width="50%"><img src="docs/screenshots/en/onboarding-6.webp" alt="Fine end writes, broad end erases"><br><sub>Fine end writes, broad end erases</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/en/onboarding-7.webp" alt="Everything the board understands"><br><sub>Everything the board understands</sub></td><td width="50%"><img src="docs/screenshots/en/onboarding-8.webp" alt="The SpaceMouse joins in"><br><sub>The SpaceMouse joins in</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/en/settings-gestures.webp" alt="Settings: gestures with a practice area"><br><sub>Settings: gestures with a practice area</sub></td><td width="50%"><img src="docs/screenshots/en/settings-pen-hand.webp" alt="Settings: pen and hand"><br><sub>Settings: pen and hand</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/en/settings-calibration.webp" alt="Settings: calibration and model profile"><br><sub>Settings: calibration and model profile</sub></td><td width="50%"><img src="docs/screenshots/en/settings-spacemouse.webp" alt="Settings: SpaceMouse"><br><sub>Settings: SpaceMouse</sub></td></tr>
+</table>
 
 ## Requirements
 

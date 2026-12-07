@@ -12,6 +12,8 @@ Tafeln und Flipcharts in Schule, Hochschule und Besprechungsraum.
 Kinetic baut nur auf dem offenen USB-HID-Standard und öffentlichen Apple-Schnittstellen auf. Es braucht keine
 Treibererweiterung: Installieren heißt App kopieren, Entfernen heißt App löschen.
 
+<p align="center"><img src="docs/screenshots/de/onboarding-1.webp" alt="Kinetic-Einführung: „Die Tafel wird zum Mac.“" width="820"></p>
+
 ## Was Kinetic kann
 
 **Finger – wie ein Trackpad**
@@ -56,6 +58,18 @@ Treibererweiterung: Installieren heißt App kopieren, Entfernen heißt App lösc
 
 Grenze von macOS: Apps kennen keine echten Touch-Eingaben. Es gibt immer genau einen Zeiger; mit zwei Händen
 gleichzeitig zeichnen geht deshalb mit keinem Treiber.
+
+## Bilder
+
+Kinetic führt direkt an der Tafel durch die Einrichtung – große Flächen zum Antippen, Bauhaus-Farben, ein Schritt pro Seite.
+
+<table>
+<tr><td width="50%"><img src="docs/screenshots/de/onboarding-2.webp" alt="Zwei Erlaubnisse, einmal freigeben"><br><sub>Zwei Erlaubnisse, einmal freigeben</sub></td><td width="50%"><img src="docs/screenshots/de/onboarding-4.webp" alt="Kalibrierung und Übungstafel im Bauhaus-Stil"><br><sub>Kalibrierung und Übungstafel im Bauhaus-Stil</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/de/onboarding-5.webp" alt="Jede Geste einmal ausprobieren"><br><sub>Jede Geste einmal ausprobieren</sub></td><td width="50%"><img src="docs/screenshots/de/onboarding-6.webp" alt="Feines Ende schreibt, breites radiert"><br><sub>Feines Ende schreibt, breites radiert</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/de/onboarding-7.webp" alt="Alles, was die Tafel versteht"><br><sub>Alles, was die Tafel versteht</sub></td><td width="50%"><img src="docs/screenshots/de/onboarding-8.webp" alt="Auch die SpaceMouse macht mit"><br><sub>Auch die SpaceMouse macht mit</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/de/settings-gestures.webp" alt="Einstellungen: Gesten mit Übungsfeld"><br><sub>Einstellungen: Gesten mit Übungsfeld</sub></td><td width="50%"><img src="docs/screenshots/de/settings-pen-hand.webp" alt="Einstellungen: Stift und Hand"><br><sub>Einstellungen: Stift und Hand</sub></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/de/settings-calibration.webp" alt="Einstellungen: Kalibrierung und Modellprofil"><br><sub>Einstellungen: Kalibrierung und Modellprofil</sub></td><td width="50%"><img src="docs/screenshots/de/settings-spacemouse.webp" alt="Einstellungen: SpaceMouse"><br><sub>Einstellungen: SpaceMouse</sub></td></tr>
+</table>
 
 ## Voraussetzungen
 
