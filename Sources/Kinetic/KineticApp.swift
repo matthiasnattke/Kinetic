@@ -7,6 +7,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let d = UserDefaults.standard
+        // Startoption -appearance light|dark, für Bildschirmfotos unabhängig vom Systemmodus
+        if let look = d.string(forKey: "appearance") {
+            NSApp.appearance = NSAppearance(named: look == "dark" ? .darkAqua : .aqua)
+        }
         if let tab = d.string(forKey: "openSettings").flatMap(SettingsTab.init(rawValue:)) {
             // Startoption -openSettings <Tab>, zum Prüfen der Gestaltung
             WindowManager.shared.showSettings(controller, tab: tab)
@@ -65,6 +69,7 @@ struct MenuContent: View {
         Button("Gesten und Einstellungen …") { WindowManager.shared.showSettings(controller) }
             .keyboardShortcut(",")
         Button("Einführung zeigen …") { WindowManager.shared.showOnboarding(controller) }
+        Button("Über Kinetic …") { WindowManager.shared.showSettings(controller, tab: .about) }
         Divider()
         Text(controller.calibrationText)
         Button("Kalibrieren …") { controller.startCalibration() }

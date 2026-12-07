@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht (geplant als 1.0)
+## 1.0 – Mac App Store und Download
 
 - **SpaceMouse:** Kappe scrollt, zoomt und dreht; Tasten schalten den Modus oder Touch an/aus. Über den
   3Dconnexion-Treiber oder direkt per HID; in 3D-Programmen hält Kinetic sich heraus. Gewanderter Nullpunkt
@@ -11,6 +11,10 @@
 - **Mac App Store:** Sandbox-Version, Datenschutz-Manifest, Build-Skript, Metadaten.
 - **Dunkelmodus:** Einführung, Einstellungen und Übungsflächen folgen dem Erscheinungsbild von macOS –
   dunkel wie eine Schultafel. Auch das App-Icon hat eine dunkle Tafel.
+- **Über Kinetic:** neuer Reiter mit Projektseite, Autor, Quellcode, Lizenz, Datenschutz – und dem Stempel
+  „Proudly made in Germany · Brandenburg“. Auch im Menü: „Über Kinetic …“.
+- **SpaceMouse in der Einführung** nur, wenn wirklich eine angeschlossen ist (auch mit installiertem
+  3Dconnexion-Treiber).
 - **Herunterladen:** `Scripts/release.sh` baut ein notarisiertes DMG für GitHub-Releases
   (`docs/Release.md`).
 - **Bilder:** Einführung und Einstellungen hell und dunkel in README und Projektseite

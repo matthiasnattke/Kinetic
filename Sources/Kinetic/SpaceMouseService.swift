@@ -30,15 +30,16 @@ final class SpaceMouseService {
             ConnexionDriver.shared.onState = { [weak self] axes, buttons in
                 self?.receive(axes: axes, buttons: buttons)
             }
-            ConnexionDriver.shared.onDevice = { [weak self] connected in
-                guard let self else { return }
+            ConnexionDriver.shared.onDevice = { connected in
+                // Nur fürs Protokoll: Der Treiber meldet „Gerät da“ auch ohne angeschlossene SpaceMouse.
                 Diag.log.notice("3Dconnexion: Gerät \(connected ? "da" : "weg", privacy: .public)")
-                self.onConnection?(.driver, connected ? "SpaceMouse" : nil)
             }
+            // Ob wirklich eine SpaceMouse steckt, zeigt das HID-Gerät – Eingaben liest hier der Treiber.
+            startDirect(readInput: false)
             Diag.log.notice("SpaceMouse: über den 3Dconnexion-Treiber")
         } else {
             source = .direct
-            startDirect()
+            startDirect(readInput: true)
             Diag.log.notice("SpaceMouse: direkt per HID")
         }
         onConnection?(source, nil)
@@ -57,14 +58,8 @@ final class SpaceMouseService {
         }
     }
 
-    private var driverSeen = false
-
     private func receive(axes: [Int], buttons: UInt32) {
         Diag.log.debug("SpaceMouse-Daten: \(axes, privacy: .public) Tasten \(buttons, privacy: .public) aktiv \(self.active, privacy: .public)")
-        if !driverSeen {
-            driverSeen = true
-            onConnection?(.driver, "SpaceMouse")
-        }
         guard active else { return }
         state.axes = axes
         state.buttons = buttons
@@ -76,7 +71,8 @@ final class SpaceMouseService {
     private var manager: IOHIDManager?
     private var devices = 0
 
-    private func startDirect() {
+    /// Beobachtet angeschlossene SpaceMäuse (HID „Multi-Axis Controller“); mit readInput auch ihre Eingaben.
+    private func startDirect(readInput: Bool) {
         let m = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
         let match: [String: Any] = [
             kIOHIDDeviceUsagePageKey as String: kHIDPage_GenericDesktop,
@@ -91,7 +87,7 @@ final class SpaceMouseService {
                 let s = Unmanaged<SpaceMouseService>.fromOpaque(ctx).takeUnretainedValue()
                 s.devices += 1
                 Diag.log.notice("SpaceMouse gefunden: \(name, privacy: .public)")
-                s.onConnection?(.direct, name)
+                s.onConnection?(s.source, name)
             }
         }, ctx)
         IOHIDManagerRegisterDeviceRemovalCallback(m, { ctx, _, _, _ in
@@ -99,10 +95,10 @@ final class SpaceMouseService {
             MainActor.assumeIsolated {
                 let s = Unmanaged<SpaceMouseService>.fromOpaque(ctx).takeUnretainedValue()
                 s.devices = max(0, s.devices - 1)
-                if s.devices == 0 { s.onConnection?(.direct, nil) }
+                if s.devices == 0 { s.onConnection?(s.source, nil) }
             }
         }, ctx)
-        IOHIDManagerRegisterInputValueCallback(m, { ctx, _, _, value in
+        if readInput { IOHIDManagerRegisterInputValueCallback(m, { ctx, _, _, value in
             guard let ctx else { return }
             let element = IOHIDValueGetElement(value)
             let page = IOHIDElementGetUsagePage(element)
@@ -111,7 +107,7 @@ final class SpaceMouseService {
             MainActor.assumeIsolated {
                 Unmanaged<SpaceMouseService>.fromOpaque(ctx).takeUnretainedValue().direct(page: page, usage: usage, value: v)
             }
-        }, ctx)
+        }, ctx) }
         IOHIDManagerScheduleWithRunLoop(m, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
         let r = IOHIDManagerOpen(m, IOOptionBits(kIOHIDOptionsTypeNone))
         if r != kIOReturnSuccess {

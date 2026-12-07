@@ -80,6 +80,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case pen = "Stift & Hand"
     case calibration = "Kalibrierung"
     case spaceMouse = "SpaceMouse"
+    case about = "Über"
 
     var id: String { rawValue }
     /// Angezeigter Name (rawValue bleibt die Kennung für -openSettings)
@@ -89,6 +90,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .pen: String(localized: "Stift & Hand")
         case .calibration: String(localized: "Kalibrierung")
         case .spaceMouse: "SpaceMouse"
+        case .about: String(localized: "Über")
         }
     }
     var color: Color {
@@ -97,6 +99,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .pen: Bauhaus.yellow
         case .calibration: Bauhaus.blue
         case .spaceMouse: Bauhaus.ink
+        case .about: Bauhaus.paper
         }
     }
 }
@@ -127,6 +130,7 @@ struct SettingsRoot: View {
                         case .pen: PenSettingsView(controller: controller)
                         case .calibration: CalibrationSection(controller: controller)
                         case .spaceMouse: SpaceMouseSettingsView(controller: controller)
+                        case .about: AboutView()
                         }
                     }
                     .padding(28)
