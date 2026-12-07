@@ -37,6 +37,10 @@ final class EventPoster {
             case .ended: 4
             }
             wheel(d, scrollPhase: raw, momentumPhase: 0)
+        case let .magnify(m, phase):
+            gesture(hidType: 8, phase: phase) { $0.setDoubleValueField(Self.field(113), value: m) }
+        case let .rotate(degrees, phase):
+            gesture(hidType: 5, phase: phase) { $0.setDoubleValueField(Self.field(114), value: degrees) }
         case let .momentum(dx, dy, phase):
             let d = mapping.scrollDelta(dx: dx, dy: dy)
             let raw: Int64 = switch phase {
@@ -61,6 +65,27 @@ final class EventPoster {
             ev.setDoubleValueField(.tabletEventPointPressure, value: pressure ?? 1)
         }
         ev.post(tap: .cghidEventTap)
+    }
+
+    /// Trackpad-Geste (Zoomen/Drehen). macOS bietet dafür keine öffentliche API; die Felder sind die
+    /// des Fenstersystems: 55 = Ereignistyp (29 = Geste), 110 = HID-Gestentyp (8 = Zoom, 5 = Drehen),
+    /// 132 = Phase (1 Beginn, 2 Änderung, 4 Ende), 113 = Zoomwert, 114 = Drehwinkel in Grad.
+    private func gesture(hidType: Int64, phase: ScrollPhase, value: (CGEvent) -> Void) {
+        guard let ev = CGEvent(source: source) else { return }
+        ev.setIntegerValueField(Self.field(55), value: 29)
+        ev.setIntegerValueField(Self.field(110), value: hidType)
+        let raw: Int64 = switch phase {
+        case .began: 1
+        case .changed: 2
+        case .ended: 4
+        }
+        ev.setIntegerValueField(Self.field(132), value: raw)
+        value(ev)
+        ev.post(tap: .cghidEventTap)
+    }
+
+    private static func field(_ raw: UInt32) -> CGEventField {
+        unsafeBitCast(raw, to: CGEventField.self)
     }
 
     private func wheel(_ d: (x: Double, y: Double), scrollPhase: Int64, momentumPhase: Int64) {

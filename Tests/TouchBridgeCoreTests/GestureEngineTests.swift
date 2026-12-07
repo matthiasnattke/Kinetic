@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import TouchBridgeCore
 
@@ -204,6 +205,73 @@ struct StandardGestureTests {
         _ = engine.process([touch(2, 0.6, 0.5)], at: 0.05)
         #expect(engine.tick(at: 0.2) == [])
         #expect(engine.process([], at: 0.3) == [])
+    }
+
+    @Test mutating func pinchOutZooms() {
+        // Finger symmetrisch auseinander (waagerecht, Abstand 0,1 → 0,2 Display-Breite)
+        _ = engine.process([touch(1, 0.45, 0.5), touch(2, 0.55, 0.5)], at: 0)
+        var out: [GestureOutput] = []
+        for i in 1...10 {
+            let h = 0.05 + 0.005 * Double(i)
+            out += engine.process([touch(1, 0.5 - h, 0.5), touch(2, 0.5 + h, 0.5)], at: 0.016 * Double(i))
+        }
+        #expect(!out.contains { if case .scroll = $0 { return true } else { return false } })
+        guard case .magnify(_, .began)? = out.first else {
+            Issue.record("kein Zoom-Beginn: \(out)")
+            return
+        }
+        // Gesamtvergrößerung: Produkt der Schritte = 0,2 / 0,1
+        let scale = out.reduce(1.0) { acc, o in
+            if case let .magnify(m, _) = o { return acc * (1 + m) } else { return acc }
+        }
+        #expect(abs(scale - 2) < 1e-9)
+        #expect(engine.process([], at: 0.2) == [.magnify(0, phase: .ended)])
+    }
+
+    @Test mutating func pinchInWithOneFingerStillZoomsOut() {
+        // Nur ein Finger bewegt sich – Schwerpunkt wandert mit, trotzdem Zoom statt Scrollen
+        _ = engine.process([touch(1, 0.3, 0.5), touch(2, 0.6, 0.5)], at: 0)
+        var out: [GestureOutput] = []
+        for i in 1...10 {
+            out += engine.process([touch(1, 0.3, 0.5), touch(2, 0.6 - 0.01 * Double(i), 0.5)], at: 0.016 * Double(i))
+        }
+        #expect(!out.contains { if case .scroll = $0 { return true } else { return false } })
+        let total = out.reduce(1.0) { acc, o in
+            if case let .magnify(m, _) = o { return acc * (1 + m) } else { return acc }
+        }
+        #expect(total < 1)
+    }
+
+    @Test mutating func twistRotates() {
+        // Finger drehen sich um die Mitte, auf dem Bildschirm im Uhrzeigersinn (y zeigt nach unten)
+        let r = 0.1
+        func at(_ a: Double) -> [TouchContact] {
+            [touch(1, 0.5 - r * cos(a), 0.5 - r * sin(a) * 16 / 9), touch(2, 0.5 + r * cos(a), 0.5 + r * sin(a) * 16 / 9)]
+        }
+        _ = engine.process(at(0), at: 0)
+        var out: [GestureOutput] = []
+        for i in 1...12 {
+            out += engine.process(at(Double(i) * 0.05), at: 0.016 * Double(i))
+        }
+        guard case .rotate(_, .began)? = out.first else {
+            Issue.record("kein Dreh-Beginn: \(out)")
+            return
+        }
+        let degrees = out.reduce(0.0) { acc, o in
+            if case let .rotate(d, _) = o { return acc + d } else { return acc }
+        }
+        // 0,6 rad im Uhrzeigersinn ≈ −34,4°
+        #expect(abs(degrees - -0.6 * 180 / .pi) < 1e-6)
+        #expect(engine.process([], at: 0.3) == [.rotate(degrees: 0, phase: .ended)])
+    }
+
+    @Test mutating func parallelMoveStillScrolls() {
+        _ = engine.process([touch(1, 0.4, 0.5), touch(2, 0.6, 0.5)], at: 0)
+        let out = engine.process([touch(1, 0.4, 0.49), touch(2, 0.6, 0.49)], at: 0.016)
+        guard case .scroll(_, _, .began)? = out.first else {
+            Issue.record("kein Scroll-Beginn: \(out)")
+            return
+        }
     }
 
     @Test mutating func slowTwoFingerLiftWithoutMovementDoesNothing() {

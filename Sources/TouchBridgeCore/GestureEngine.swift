@@ -34,6 +34,10 @@ public enum GestureOutput: Equatable, Sendable {
     case up(Point, clickCount: Int)
     case rightClick(Point)
     case scroll(dx: Double, dy: Double, phase: ScrollPhase)
+    /// Zoomen: relative Änderung seit dem letzten Ereignis (0,1 = 10 % größer), wie NSEvent.magnification.
+    case magnify(Double, phase: ScrollPhase)
+    /// Drehen in Grad seit dem letzten Ereignis, positiv = gegen den Uhrzeigersinn (wie NSEvent.rotation).
+    case rotate(degrees: Double, phase: ScrollPhase)
     case momentum(dx: Double, dy: Double, phase: MomentumPhase)
 }
 
@@ -57,6 +61,13 @@ public struct GestureConfig: Sendable {
     /// Zeitfenster nach dem Aufsetzen, in dem ein zweiter Finger noch zum Scrollen dazukommen kann.
     /// Erst danach wird aus Bewegung Ziehen (Markieren); der Weg geht nicht verloren.
     public var twoFingerJoinWindow = 0.1
+    /// Seitenverhältnis des Displays (Breite/Höhe), damit Abstände und Winkel unverzerrt sind.
+    public var aspectRatio = 16.0 / 9.0
+    /// Abstandsänderung der zwei Finger (Display-Breite), ab der Zoomen beginnt. 0,015 ≈ 29 pt.
+    public var zoomThreshold = 0.015
+    /// Bogenweg der Finger (Display-Breite) und Mindestwinkel (Bogenmaß), ab denen Drehen beginnt.
+    public var rotateThreshold = 0.015
+    public var rotateMinAngle = 0.15
     public init() {}
 }
 
@@ -84,8 +95,14 @@ public struct GestureEngine: Sendable {
         var startTime: Double
         var last: Point
         var lastTime: Double
-        var scrolling = false
+        var kind: Kind = .undecided
+        var startSpan: Double
+        var startAngle: Double
+        var lastSpan: Double
+        var lastAngle: Double
         var lostSince: Double?
+
+        enum Kind: Equatable { case undecided, scroll, zoom, rotate }
     }
 
     private var state: State = .idle
@@ -252,7 +269,7 @@ public struct GestureEngine: Sendable {
             let tracked = active.filter { g.ids.contains($0.id) }
             if tracked.count == 2 {
                 g.lostSince = nil
-                return continueTwoFinger(g, centroid(tracked), time)
+                return continueTwoFinger(g, tracked, time)
             }
             if active.count >= 2 {
                 // Andere Finger als zuvor: neu ansetzen, ohne Sprung
@@ -260,8 +277,14 @@ public struct GestureEngine: Sendable {
                 g.ids = two.map(\.id)
                 g.last = centroid(two)
                 g.lastTime = time
+                g.lastSpan = span(two)
+                g.lastAngle = angle(two)
                 g.lostSince = nil
-                if !g.scrolling { g.start = g.last }
+                if g.kind == .undecided {
+                    g.start = g.last
+                    g.startSpan = g.lastSpan
+                    g.startAngle = g.lastAngle
+                }
                 state = .twoFinger(g)
                 return []
             }
@@ -291,41 +314,81 @@ public struct GestureEngine: Sendable {
     private mutating func beginTwoFinger(_ active: [TouchContact], _ startTime: Double) -> [GestureOutput] {
         let two = Array(active.prefix(2))
         let c = centroid(two)
-        state = .twoFinger(TwoFinger(ids: two.map(\.id), start: c, startTime: startTime, last: c, lastTime: startTime))
-        // Zeiger unter die Finger, damit das richtige Fenster scrollt
+        let sp = span(two)
+        let an = angle(two)
+        state = .twoFinger(TwoFinger(ids: two.map(\.id), start: c, startTime: startTime, last: c, lastTime: startTime,
+                                     startSpan: sp, startAngle: an, lastSpan: sp, lastAngle: an))
+        // Zeiger unter die Finger, damit das richtige Fenster scrollt bzw. zoomt
         return [.move(c)]
     }
 
-    private mutating func continueTwoFinger(_ g: TwoFinger, _ c: Point, _ time: Double) -> [GestureOutput] {
+    private mutating func continueTwoFinger(_ g: TwoFinger, _ two: [TouchContact], _ time: Double) -> [GestureOutput] {
         var g = g
-        if !g.scrolling {
-            state = .twoFinger(g)
-            guard c.distance(to: g.start) > config.slop else { return [] }
+        let c = centroid(two)
+        let sp = span(two)
+        let an = angle(two)
+        defer { state = .twoFinger(g) }
+
+        switch g.kind {
+        case .undecided:
+            // Was dominiert: Verschieben (Scrollen), Abstand (Zoomen) oder Drehung?
+            let shift = c.distance(to: g.start)
+            let spread = abs(sp - g.startSpan)
+            let turn = angleDelta(an, g.startAngle)
+            let arc = abs(turn) * sp / 2
+            if spread > config.zoomThreshold, spread > shift, spread > arc, g.startSpan > 0 {
+                g.kind = .zoom
+                g.lastSpan = sp
+                return [.magnify(sp / g.startSpan - 1, phase: .began)]
+            }
+            if arc > config.rotateThreshold, abs(turn) > config.rotateMinAngle, arc > shift, arc > spread {
+                g.kind = .rotate
+                g.lastAngle = an
+                return [.rotate(degrees: -turn * 180 / .pi, phase: .began)]
+            }
+            guard shift > config.slop, shift > spread, shift > arc else { return [] }
             velocity = (0, 0)
-            g.scrolling = true
+            g.kind = .scroll
             g.last = c
             g.lastTime = time
-            state = .twoFinger(g)
             return [.scroll(dx: c.x - g.start.x, dy: c.y - g.start.y, phase: .began)]
+
+        case .scroll:
+            let dx = c.x - g.last.x
+            let dy = c.y - g.last.y
+            let dt = time - g.lastTime
+            if dt > 0 {
+                // Geglättete Geschwindigkeit für den Schwung nach dem Loslassen
+                let a = 0.4
+                velocity = (velocity.x * (1 - a) + dx / dt * a, velocity.y * (1 - a) + dy / dt * a)
+            }
+            g.last = c
+            g.lastTime = time
+            return dx == 0 && dy == 0 ? [] : [.scroll(dx: dx, dy: dy, phase: .changed)]
+
+        case .zoom:
+            guard g.lastSpan > 0, sp != g.lastSpan else { return [] }
+            let m = sp / g.lastSpan - 1
+            g.lastSpan = sp
+            return [.magnify(m, phase: .changed)]
+
+        case .rotate:
+            let turn = angleDelta(an, g.lastAngle)
+            guard turn != 0 else { return [] }
+            g.lastAngle = an
+            return [.rotate(degrees: -turn * 180 / .pi, phase: .changed)]
         }
-        let dx = c.x - g.last.x
-        let dy = c.y - g.last.y
-        let dt = time - g.lastTime
-        if dt > 0 {
-            // Geglättete Geschwindigkeit für den Schwung nach dem Loslassen
-            let a = 0.4
-            velocity = (velocity.x * (1 - a) + dx / dt * a, velocity.y * (1 - a) + dy / dt * a)
-        }
-        g.last = c
-        g.lastTime = time
-        state = .twoFinger(g)
-        return dx == 0 && dy == 0 ? [] : [.scroll(dx: dx, dy: dy, phase: .changed)]
     }
 
     /// Beendet die Zwei-Finger-Geste. Schwung nur, wenn alle Finger weg sind.
     private mutating func endTwoFinger(_ g: TwoFinger, fingersRemain: Bool, _ time: Double) -> [GestureOutput] {
         state = fingersRemain ? .waitAllUp : .idle
-        if g.scrolling {
+        switch g.kind {
+        case .zoom: return [.magnify(0, phase: .ended)]
+        case .rotate: return [.rotate(degrees: 0, phase: .ended)]
+        case .scroll, .undecided: break
+        }
+        if g.kind == .scroll {
             var out: [GestureOutput] = [.scroll(dx: 0, dy: 0, phase: .ended)]
             let speed = (velocity.x * velocity.x + velocity.y * velocity.y).squareRoot()
             if !fingersRemain, speed >= config.momentumMinSpeed {
@@ -375,8 +438,12 @@ public struct GestureEngine: Sendable {
         switch state {
         case let .dragging(_, last), let .drawing(_, last):
             return [.up(last, clickCount: 1)]
-        case let .twoFinger(g) where g.scrolling:
+        case let .twoFinger(g) where g.kind == .scroll:
             return [.scroll(dx: 0, dy: 0, phase: .ended)]
+        case let .twoFinger(g) where g.kind == .zoom:
+            return [.magnify(0, phase: .ended)]
+        case let .twoFinger(g) where g.kind == .rotate:
+            return [.rotate(degrees: 0, phase: .ended)]
         case .idle:
             defer { state = .idle }
             return []
@@ -387,6 +454,28 @@ public struct GestureEngine: Sendable {
 
     private func isPalm(_ c: TouchContact) -> Bool {
         (c.width ?? 0) > config.palmSize || (c.height ?? 0) > config.palmSize
+    }
+
+    /// Abstand der zwei Finger, in Display-Breiten (y mit dem Seitenverhältnis entzerrt).
+    private func span(_ two: [TouchContact]) -> Double {
+        guard two.count == 2 else { return 0 }
+        let dx = two[1].x - two[0].x
+        let dy = (two[1].y - two[0].y) / config.aspectRatio
+        return (dx * dx + dy * dy).squareRoot()
+    }
+
+    /// Winkel der Verbindungslinie (Bogenmaß, Bildschirmkoordinaten: y nach unten).
+    private func angle(_ two: [TouchContact]) -> Double {
+        guard two.count == 2 else { return 0 }
+        let a = two.sorted { $0.id < $1.id }
+        return atan2((a[1].y - a[0].y) / config.aspectRatio, a[1].x - a[0].x)
+    }
+
+    private func angleDelta(_ a: Double, _ b: Double) -> Double {
+        var d = a - b
+        while d > .pi { d -= 2 * .pi }
+        while d < -.pi { d += 2 * .pi }
+        return d
     }
 
     private func centroid(_ contacts: [TouchContact]) -> Point {

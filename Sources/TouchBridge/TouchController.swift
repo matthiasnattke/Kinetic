@@ -109,6 +109,7 @@ final class TouchController: ObservableObject {
         displayID = target
         let b = CGDisplayBounds(target)
         mapping.rect = ScreenRect(x: b.origin.x, y: b.origin.y, width: b.width, height: b.height)
+        if b.height > 0 { engine.config.aspectRatio = b.width / b.height }
         displayName = (samsung != nil ? "Samsung" : "Hauptbildschirm") + " \(Int(b.width)) × \(Int(b.height))"
     }
 
