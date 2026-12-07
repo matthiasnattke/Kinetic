@@ -16,8 +16,14 @@ struct PenPracticeBoard: View {
     @State private var tool: BoardTool?
     @State private var lastPoint: CGPoint?
     @State private var eraserAt: CGPoint?
-    @State private var trail: [CGPoint] = []
     @State private var lastUsed: String?
+    /// Weg des laufenden Strichs in Punkten – fürs Ausmalen im Bild-Feld
+    @State private var path: [CGPoint] = []
+    @State private var strokeContact: ContactKind?
+    /// Ausgemalte Formen des Bauhaus-Bilds
+    @State private var fills: [ArtShape.Kind: Paint] = [:]
+    @State private var celebrate = false
+    @State private var boardSize = CGSize(width: 600, height: 280)
     @State private var praised = false
     /// Felder, deren Vorlage schon ganz weggeräumt ist
     @State private var cleared: Set<Int> = []
@@ -29,7 +35,7 @@ struct PenPracticeBoard: View {
         var label: String {
             switch self {
             case .write: "schreibt"
-            case .operate: "bedient – zeichnet nicht"
+            case .operate: "bedient (hier malt er zur Probe mit)"
             case .erasePen: "radiert"
             case .erasePalm: "wischt weg"
             }
@@ -52,6 +58,8 @@ struct PenPracticeBoard: View {
                         lastUsed = nil
                         praised = false
                         cleared = []
+                        fills = [:]
+                        celebrate = false
                     }
                 }
                 .bauhausSecondaryButton()
@@ -72,7 +80,7 @@ struct PenPracticeBoard: View {
             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
             .overlay(alignment: .top) { zoneLabels.padding(.top, 10) }
 
-            Text(lastUsed ?? "Probiere jedes Feld mit dem passenden Ende aus – oder stelle oben um und probiere erneut.")
+            Text(lastUsed ?? "Links ein Rätsel: Fahr die gestrichelten Formen nach – jedes Werkzeug malt in seiner eigenen Farbe. Schaffst du Kandinskys Farben?")
                 .font(Bauhaus.heading(13))
                 .foregroundStyle(lastUsed == nil ? Bauhaus.ink.opacity(0.55) : praised ? Bauhaus.blue : Bauhaus.red)
                 .fixedSize(horizontal: false, vertical: true)
@@ -82,7 +90,7 @@ struct PenPracticeBoard: View {
 
     private var zoneLabels: some View {
         HStack(spacing: 0) {
-            zoneLabel(1, "Feines Ende", "nachzeichnen", Bauhaus.ink)
+            zoneLabel(1, "Bauhaus-Bild", "△ gelb · □ rot · ○ blau", Bauhaus.ink)
             zoneLabel(2, "Breites Ende", "wegradieren", Bauhaus.yellow)
             zoneLabel(3, "Flache Hand", "wegwischen", Bauhaus.blue)
         }
@@ -115,15 +123,11 @@ struct PenPracticeBoard: View {
             p.addLine(to: CGPoint(x: size.width * f, y: size.height - 12))
             ctx.stroke(p, with: .color(Bauhaus.ink.opacity(0.18)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 6]))
         }
+        drawArt(ctx, size: size)
         for s in strokes + (current.map { [$0] } ?? []) {
             ctx.stroke(s.path(in: size), with: .color(s.color),
                        style: StrokeStyle(lineWidth: s.width, lineCap: .round, lineJoin: .round,
                                           dash: s.dashed ? [0.1, 9] : []))
-        }
-        if trail.count > 1 {
-            var p = Path()
-            p.addLines(trail)
-            ctx.stroke(p, with: .color(Bauhaus.blue.opacity(0.35)), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [6, 6]))
         }
         if let e = eraserAt, let tool, tool == .erasePen || tool == .erasePalm {
             let r = tool.radius
@@ -145,15 +149,19 @@ struct PenPracticeBoard: View {
             tool = now
         }
         guard let tool else { return }
+        if path.isEmpty {
+            boardSize = size
+            strokeContact = recentContact
+        }
+        path.append(p)
         switch tool {
-        case .write:
+        case .write, .operate:
             if current == nil {
-                current = PracticeStroke(points: [], color: Bauhaus.ink, width: 4)
+                let paint = Paint(contact: strokeContact)
+                current = PracticeStroke(points: [], color: paint.color, width: paint.width)
             }
             let n = CGPoint(x: p.x / size.width, y: p.y / size.height)
             current?.points.append(n)
-        case .operate:
-            trail.append(p)
         case .erasePen, .erasePalm:
             eraserAt = p
             erase(from: lastPoint ?? p, to: p, radius: tool.radius, size: size)
@@ -167,12 +175,13 @@ struct PenPracticeBoard: View {
             lastUsed = "Dein letzter Strich: \(contactName) \(tool.label)."
             praised = false
             checkCleared(by: tool)
+            paintArt()
         }
         current = nil
         tool = nil
         lastPoint = nil
         eraserAt = nil
-        withAnimation(.easeOut(duration: 0.4)) { trail = [] }
+        path = []
     }
 
     /// Ist ein Feld leer geräumt: loben. Mit dem „anderen“ Werkzeug geschafft, kommt die Vorlage
@@ -194,6 +203,81 @@ struct PenPracticeBoard: View {
                     ? "Klappt auch mit der Hand – super! Der Kritzel kommt wieder: Probier jetzt das breite Ende des Stifts."
                     : "Gut radiert! Die Linien kommen wieder: Wisch sie jetzt mit der flachen Hand weg."
                 restore(zone: zone)
+            }
+        }
+    }
+
+    // MARK: Bauhaus-Bild
+
+    /// Fährt der Strich eine Form fast ganz nach, wird sie in der Farbe des Werkzeugs ausgemalt.
+    private func paintArt() {
+        guard path.count > 3 else { return }
+        let paint = Paint(contact: strokeContact)
+        let shapes = ArtShape.layout(in: boardSize)
+        // Pro Strich höchstens eine Form – die am vollständigsten nachgefahrene
+        // (bei Gleichstand die, um die der Strich näher kreiste)
+        let mid = CGPoint(x: path.map(\.x).reduce(0, +) / CGFloat(path.count), y: path.map(\.y).reduce(0, +) / CGFloat(path.count))
+        let scored = shapes.map { ($0, $0.coverage(by: path, tolerance: paint.tolerance)) }.filter { $0.1 >= 0.7 }
+        let best = scored.max { a, b in
+            if abs(a.1 - b.1) > 0.05 { return a.1 < b.1 }
+            func d(_ s: ArtShape) -> CGFloat { let r = s.path.boundingRect; return hypot(r.midX - mid.x, r.midY - mid.y) }
+            return d(a.0) > d(b.0)
+        }
+        let painted = best.map { [$0.0] } ?? []
+        guard !painted.isEmpty else {
+            // Striche im Bild-Feld, die nichts ausmalen, bleiben nicht liegen
+            if let first = path.first, first.x < boardSize.width / 3 { removeArtStrokes(after: 0.8) }
+            return
+        }
+        withAnimation(.spring(duration: 0.45)) {
+            for shape in painted { fills[shape.kind] = paint }
+        }
+        removeArtStrokes(after: 0.3)
+        praised = true
+        let shape = painted[0]
+        if ArtShape.Kind.allCases.allSatisfy({ fills[$0]?.color == $0.kandinsky }) {
+            lastUsed = "Ein echter Kandinsky! Gelbes Dreieck, rotes Quadrat, blauer Kreis – Rätsel gelöst."
+            withAnimation(.spring(duration: 0.6).repeatCount(3, autoreverses: true)) { celebrate = true }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                celebrate = false
+            }
+        } else if paint.color == shape.kind.kandinsky {
+            lastUsed = "\(paint.name) malt \(paint.colorName) – \(shape.kind.name) passt genau. Was fehlt noch?"
+        } else {
+            lastUsed = "\(paint.name) malt \(paint.colorName). Kandinsky sah \(shape.kind.article) aber \(shape.kind.kandinskyName) – welches Werkzeug malt so?"
+        }
+    }
+
+    private func removeArtStrokes(after delay: Double) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(delay))
+            withAnimation(.easeOut(duration: 0.35)) {
+                strokes.removeAll { $0.zone == nil && ($0.points.first?.x ?? 1) < 1.0 / 3 }
+            }
+        }
+    }
+
+    private func drawArt(_ ctx: GraphicsContext, size: CGSize) {
+        for shape in ArtShape.layout(in: size) {
+            let path = shape.path
+            if let paint = fills[shape.kind] {
+                var c = ctx
+                if celebrate {
+                    let box = path.boundingRect
+                    c.translateBy(x: box.midX, y: box.midY)
+                    c.scaleBy(x: 1.08, y: 1.08)
+                    c.translateBy(x: -box.midX, y: -box.midY)
+                }
+                if shape.kind == .line {
+                    c.stroke(path, with: .color(paint.color), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                } else {
+                    c.fill(path, with: .color(paint.color))
+                    c.stroke(path, with: .color(Bauhaus.ink), lineWidth: 2)
+                }
+            } else {
+                ctx.stroke(path, with: .color(Bauhaus.ink.opacity(0.4)),
+                           style: StrokeStyle(lineWidth: shape.kind == .line ? 4 : 3, lineCap: .round, dash: [0.1, 8]))
             }
         }
     }
@@ -307,15 +391,13 @@ struct PracticeStroke {
                 CGPoint(x: x0 + (x1 - x0) * t, y: y(t))
             }
         }
-        let guide = curve(0.05, 0.28) { 0.6 + 0.16 * sin($0 * .pi * 3) }
         let scribble = curve(0.38, 0.62, step: 0.0015) { 0.6 + 0.17 * sin($0 * .pi * 14) + 0.04 * sin($0 * .pi * 3) }
         let colors = [Bauhaus.blue, Bauhaus.red, Bauhaus.ink]
         let waves = [0.42, 0.62, 0.82].enumerated().map { i, y in
             PracticeStroke(points: curve(0.71, 0.95) { y + 0.05 * sin($0 * .pi * 4 + Double(i)) },
                            color: colors[i], width: 6, zone: 3)
         }
-        return [PracticeStroke(points: guide, color: Bauhaus.ink.opacity(0.4), width: 5, dashed: true, erasable: false, zone: 1),
-                PracticeStroke(points: scribble, color: Bauhaus.red, width: 5, zone: 2)] + waves
+        return [PracticeStroke(points: scribble, color: Bauhaus.red, width: 5, zone: 2)] + waves
     }
 }
 
@@ -862,5 +944,134 @@ struct PracticeSwitcher: View {
             case .gestures: GesturePractice(listWidth: 170, stageHeight: 250, showsHeader: false, compactList: true)
             }
         }
+    }
+}
+
+// MARK: - Farben und Formen des Bauhaus-Bilds
+
+/// Farbe, in der ein Werkzeug auf der Übungstafel malt.
+struct Paint: Equatable {
+    let color: Color
+    let width: CGFloat
+    let tolerance: CGFloat
+    let name: String
+    let colorName: String
+
+    init(contact: ContactKind?) {
+        switch contact {
+        case .thinPen, nil:
+            (color, width, tolerance, colorName) = (Bauhaus.ink, 4, 14, "schwarz")
+            name = contact == nil ? "Die Maus" : "Das feine Ende"
+        case .thickPen:
+            (color, width, tolerance, name, colorName) = (Bauhaus.red, 8, 18, "Das breite Ende", "rot")
+        case .finger:
+            (color, width, tolerance, name, colorName) = (Bauhaus.blue, 6, 18, "Der Finger", "blau")
+        case .palm:
+            (color, width, tolerance, name, colorName) = (Bauhaus.yellow, 14, 40, "Die Hand", "gelb")
+        }
+    }
+}
+
+/// Eine Form im Bild-Feld (linkes Drittel der Übungstafel).
+struct ArtShape {
+    enum Kind: CaseIterable {
+        case circle, square, triangle, line
+
+        var kandinsky: Color {
+            switch self {
+            case .circle: Bauhaus.blue
+            case .square: Bauhaus.red
+            case .triangle: Bauhaus.yellow
+            case .line: Bauhaus.ink
+            }
+        }
+        var kandinskyName: String {
+            switch self {
+            case .circle: "blau"
+            case .square: "rot"
+            case .triangle: "gelb"
+            case .line: "schwarz"
+            }
+        }
+        var name: String {
+            switch self {
+            case .circle: "der Kreis"
+            case .square: "das Quadrat"
+            case .triangle: "das Dreieck"
+            case .line: "die Linie"
+            }
+        }
+        var article: String {
+            switch self {
+            case .circle: "den Kreis"
+            case .square: "das Quadrat"
+            case .triangle: "das Dreieck"
+            case .line: "die Linie"
+            }
+        }
+    }
+
+    let kind: Kind
+    let path: Path
+    /// Punkte entlang des Umrisses, an denen das Nachfahren gemessen wird
+    let outline: [CGPoint]
+
+    static func layout(in size: CGSize) -> [ArtShape] {
+        let zone = CGRect(x: size.width * 0.03, y: max(size.height * 0.22, 46),
+                          width: size.width * 0.28, height: size.height * 0.95 - max(size.height * 0.22, 46))
+        let s = min(zone.width / 3.1, zone.height * 0.5)
+        func at(_ fx: CGFloat, _ fy: CGFloat) -> CGPoint { CGPoint(x: zone.minX + zone.width * fx, y: zone.minY + zone.height * fy) }
+
+        let sq = CGRect(x: at(0.30, 0.62).x - s / 2, y: at(0.30, 0.62).y - s / 2, width: s, height: s)
+        let cc = at(0.60, 0.33)
+        let r = s * 0.5
+        let tc = at(0.78, 0.68)
+        let th = s * 1.05
+        let tri = [CGPoint(x: tc.x, y: tc.y - th * 0.58), CGPoint(x: tc.x + th * 0.58, y: tc.y + th * 0.42),
+                   CGPoint(x: tc.x - th * 0.58, y: tc.y + th * 0.42)]
+        let line = [at(0.04, 0.10), at(0.96, 0.98)]
+
+        func poly(_ pts: [CGPoint], closed: Bool) -> (Path, [CGPoint]) {
+            var p = Path()
+            p.addLines(pts)
+            if closed { p.closeSubpath() }
+            var samples: [CGPoint] = []
+            let ring = closed ? pts + [pts[0]] : pts
+            for (a, b) in zip(ring, ring.dropFirst()) {
+                let n = max(Int(hypot(b.x - a.x, b.y - a.y) / 4), 1)
+                for i in 0..<n {
+                    let t = CGFloat(i) / CGFloat(n)
+                    samples.append(CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t))
+                }
+            }
+            return (p, samples)
+        }
+        let circleSamples = (0..<max(Int(2 * .pi * r / 4), 12)).map { i -> CGPoint in
+            let a = Double(i) / Double(max(Int(2 * .pi * r / 4), 12)) * 2 * .pi
+            return CGPoint(x: cc.x + r * cos(a), y: cc.y + r * sin(a))
+        }
+        let square = poly([sq.origin, CGPoint(x: sq.maxX, y: sq.minY), CGPoint(x: sq.maxX, y: sq.maxY), CGPoint(x: sq.minX, y: sq.maxY)], closed: true)
+        let triangle = poly(tri, closed: true)
+        let diagonal = poly(line, closed: false)
+        return [
+            ArtShape(kind: .line, path: diagonal.0, outline: diagonal.1),
+            ArtShape(kind: .square, path: square.0, outline: square.1),
+            ArtShape(kind: .circle, path: Path(ellipseIn: CGRect(x: cc.x - r, y: cc.y - r, width: 2 * r, height: 2 * r)), outline: circleSamples),
+            ArtShape(kind: .triangle, path: triangle.0, outline: triangle.1),
+        ]
+    }
+
+    /// Anteil des Umrisses, an dem der Strich näher als `tolerance` vorbeikam.
+    func coverage(by stroke: [CGPoint], tolerance: CGFloat) -> Double {
+        guard stroke.count > 1, !outline.isEmpty else { return 0 }
+        let hit = outline.filter { p in
+            zip(stroke, stroke.dropFirst()).contains { a, b in
+                let dx = b.x - a.x, dy = b.y - a.y
+                let len2 = dx * dx + dy * dy
+                let t = len2 == 0 ? 0 : max(0, min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2))
+                return hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)) < tolerance
+            }
+        }.count
+        return Double(hit) / Double(outline.count)
     }
 }
