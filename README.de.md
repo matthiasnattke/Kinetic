@@ -1,0 +1,118 @@
+# Kinetic
+
+**Touch-Displays am Mac so bedienen, wie man es vom Trackpad kennt – und sauber darauf schreiben.**
+
+[English](README.md) · [Projektseite](https://couch-blog.de/projekte/kinetic/) · [Lizenz: MIT](LICENSE)
+
+Kinetic ist eine kleine Menüleisten-App für macOS. Sie liest ein USB-Touch-Display direkt über die
+HID-Schnittstelle von macOS und macht daraus Mac-typische Eingaben: Klicken, Ziehen, Rechtsklick, Scrollen
+mit Schwung, Zoomen und Drehen – und einen Stift, der sofort und sauber schreibt. Gedacht für digitale
+Tafeln und Flipcharts in Schule, Hochschule und Besprechungsraum.
+
+Kinetic baut nur auf dem offenen USB-HID-Standard und öffentlichen Apple-Schnittstellen auf. Es braucht keine
+Treibererweiterung: Installieren heißt App kopieren, Entfernen heißt App löschen.
+
+## Was Kinetic kann
+
+**Finger – wie ein Trackpad**
+- Tippen = Klick, zweimal tippen = Doppelklick, Halten oder zwei Finger tippen = Rechtsklick
+- Ziehen = Klicken und Ziehen, beginnend genau am Aufsetzpunkt
+- Zwei Finger schieben = Scrollen mit Schwung und Gummiband-Effekt
+- Zwei Finger auseinander = Zoomen, zwei Finger drehen = Drehen (z. B. Karten, Vorschau, Miro)
+
+**Stift und Hand**
+- Kinetic unterscheidet an der Kontaktbreite feines und breites Stiftende, Finger und flache Hand
+- Für jedes Stiftende einstellbar: schreiben, radieren oder bedienen
+- Die flache Hand wischt weg wie ein Schwamm; aufgelegt stört sie keinen Strich
+- In Miro und Goodnotes schaltet Kinetic zum Radieren per Tastenkürzel auf den Radiergummi um
+- Striche kommen als Grafiktablett-Ereignisse mit Druck an – Browser melden `pointerType: "pen"`
+
+**Modi** (Menüleiste)
+- *Automatisch* (Standard) – der Stift zeichnet sofort, Finger bedienen
+- *Nur bedienen* – alles wie ein Trackpad
+- *Nur zeichnen* – auch Finger zeichnen
+
+**Genau auf den Punkt**
+- Kalibrierung mit fünf Zielkreuzen, gespeichert für jede einzelne Tafel
+- Modellprofile bringen für bekannte Displays Kontaktbreiten und eine Grundkalibrierung mit
+  ([Profiles/](Profiles/README.md))
+
+**Lernen, was geht**
+- Eine Einführung führt durch Erlaubnisse, Verbindung, Kalibrierung, Stift und Gesten
+- Übungsfelder für Stift, Hand und jede Geste – mit einem kleinen Bauhaus-Rätsel
+- Animierte Kurzanleitungen für alle Gesten
+
+**SpaceMouse**
+- Die Kappe scrollt, zoomt und dreht, die Tasten schalten Kinetic (Modus, Touch an/aus, Kalibrieren …)
+- Mit installiertem 3Dconnexion-Treiber meldet Kinetic sich dort an und gibt die SpaceMouse in
+  3D-Programmen frei; ohne Treiber liest Kinetic sie direkt
+- Ein gewanderter Nullpunkt der Kappe wird automatisch abgeglichen
+
+**Hilfe bei Unverträglichkeiten**
+- Belegt ein anderer Touch-Treiber das Display, erkennt Kinetic das und zeigt, wie man ihn ausschaltet
+  ([Anleitung](docs/Anderen-Treiber-ausschalten.md))
+
+**Sprachen:** Deutsch, Englisch und alle weiteren Sprachen des App Stores sowie alle EU-Amtssprachen.
+
+Grenze von macOS: Apps kennen keine echten Touch-Eingaben. Es gibt immer genau einen Zeiger; mit zwei Händen
+gleichzeitig zeichnen geht deshalb mit keinem Treiber.
+
+## Voraussetzungen
+
+- macOS 14 oder neuer
+- Ein Touch-Display, das sich per USB als Standard-Multitouch-Gerät (HID-Digitizer) meldet.
+  Erprobt mit Samsung „Touch Signage (S)“, USB 04E8:20A6 ([Gerätedaten](docs/Samsung-04E8-20A6.md)).
+- Erlaubnisse in **Systemeinstellungen → Datenschutz & Sicherheit**: **Eingabeüberwachung** (Display lesen)
+  und **Bedienungshilfen** (Klicks und Gesten erzeugen). Die Einführung führt dorthin.
+
+## Installieren
+
+- **Mac App Store** – sobald verfügbar. Diese Version läuft in Apples Sandbox; die SpaceMouse funktioniert
+  dort nur ohne den 3Dconnexion-Treiber.
+- **Selbst bauen** – siehe unten. Diese Version kann zusätzlich den 3Dconnexion-Treiber nutzen und andere
+  Touch-Treiber erkennen.
+
+## Bauen und starten
+
+```bash
+Scripts/build-app.sh
+open build/Kinetic.app
+```
+
+Das Skript baut mit `xcodebuild` (Release), setzt Icon, Modellprofile und Übersetzungen ein und signiert mit
+dem Zertifikat „Apple Development“ – so behält macOS die Erlaubnisse nach jedem Build. Anderes Zertifikat:
+`SIGN_IDENTITY="…" Scripts/build-app.sh`, ohne Zertifikat: `SIGN_IDENTITY=- Scripts/build-app.sh`.
+
+Für den Mac App Store: [docs/AppStore.md](docs/AppStore.md).
+
+## Tests
+
+```bash
+xcodebuild -scheme Kinetic-Package -destination 'platform=macOS' -derivedDataPath .build/xcode test
+```
+
+Die Tests prüfen den Descriptor-Parser gegen den echten Descriptor des Samsung-Displays, das Dekodieren und
+Zusammensetzen der Reports, alle Gesten aller Modi (zeitgesteuert, ohne Gerät), Bildschirm-Zuordnung,
+Kalibrierung, Modellprofile, die Erkennung anderer Treiber und die SpaceMouse-Logik.
+
+## Aufbau
+
+- `Sources/KineticCore` – reine Logik ohne Systemzugriff, vollständig getestet
+- `Sources/Kinetic` – Menüleisten-App: IOHIDManager, CGEvent, SwiftUI
+- `Profiles/` – Modellprofile (JSON, gemeinfrei)
+- `Resources/` – Info.plist, Icon, String-Katalog, Entitlements, Datenschutz-Manifest
+- `AppStore/` – Texte für App Store Connect in allen Sprachen, Hinweise für die Prüfung
+- Details: [docs/Architektur.md](docs/Architektur.md) · Übersetzen: [docs/Uebersetzen.md](docs/Uebersetzen.md)
+
+## Mitmachen
+
+Fehler, Ideen und Modellprofile für weitere Displays sind willkommen: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Branches
+
+- `dev` – Entwicklung · `beta` – zum Ausprobieren im Alltag · `main` – veröffentlichter Stand
+
+## Lizenz
+
+MIT ([LICENSE](LICENSE)). Die Modellprofile in `Profiles/` sind gemeinfrei (CC0).
+Kinetic ist kein Produkt von Samsung, 3Dconnexion oder Apple; genannte Marken gehören ihren Inhabern.

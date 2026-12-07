@@ -1,118 +1,88 @@
 # Kinetic
 
-**Touch-Displays am Mac so bedienen, wie man es vom Trackpad kennt – und sauber darauf schreiben.**
+**Use touch displays on your Mac the way you know from the trackpad – and write cleanly on them.**
 
-[English](README.en.md) · [Projektseite](https://couch-blog.de/projekte/kinetic/) · [Lizenz: MIT](LICENSE)
+[Deutsch](README.de.md) · [Project page](https://couch-blog.de/en/projekte/kinetic/) · [License: MIT](LICENSE)
 
-Kinetic ist eine kleine Menüleisten-App für macOS. Sie liest ein USB-Touch-Display direkt über die
-HID-Schnittstelle von macOS und macht daraus Mac-typische Eingaben: Klicken, Ziehen, Rechtsklick, Scrollen
-mit Schwung, Zoomen und Drehen – und einen Stift, der sofort und sauber schreibt. Gedacht für digitale
-Tafeln und Flipcharts in Schule, Hochschule und Besprechungsraum.
+Kinetic is a small menu bar app for macOS. It reads a USB touch display directly through macOS’s HID interface
+and turns it into Mac-style input: click, drag, right-click, scroll with momentum, zoom and rotate – plus a pen
+that writes instantly and cleanly. Made for digital whiteboards and flip charts in schools, universities and
+meeting rooms.
 
-Kinetic baut nur auf dem offenen USB-HID-Standard und öffentlichen Apple-Schnittstellen auf. Es braucht keine
-Treibererweiterung: Installieren heißt App kopieren, Entfernen heißt App löschen.
+Kinetic relies only on the open USB HID standard and public Apple APIs. It needs no driver extension:
+installing means copying the app, removing means deleting it.
 
-## Was Kinetic kann
+## Features
 
-**Finger – wie ein Trackpad**
-- Tippen = Klick, zweimal tippen = Doppelklick, Halten oder zwei Finger tippen = Rechtsklick
-- Ziehen = Klicken und Ziehen, beginnend genau am Aufsetzpunkt
-- Zwei Finger schieben = Scrollen mit Schwung und Gummiband-Effekt
-- Zwei Finger auseinander = Zoomen, zwei Finger drehen = Drehen (z. B. Karten, Vorschau, Miro)
+**Fingers – like a trackpad**
+- Tap = click, double-tap = double-click, hold or two-finger tap = right-click
+- Drag = click and drag, starting exactly where the finger touched down
+- Two-finger slide = scrolling with momentum and rubber-banding
+- Pinch = zoom, two-finger twist = rotate (e.g. Maps, Preview, Miro)
 
-**Stift und Hand**
-- Kinetic unterscheidet an der Kontaktbreite feines und breites Stiftende, Finger und flache Hand
-- Für jedes Stiftende einstellbar: schreiben, radieren oder bedienen
-- Die flache Hand wischt weg wie ein Schwamm; aufgelegt stört sie keinen Strich
-- In Miro und Goodnotes schaltet Kinetic zum Radieren per Tastenkürzel auf den Radiergummi um
-- Striche kommen als Grafiktablett-Ereignisse mit Druck an – Browser melden `pointerType: "pen"`
+**Pen and hand**
+- Kinetic tells the fine and the broad pen end, fingers and the flat hand apart by contact width
+- Per pen end: write, erase or operate
+- The flat hand wipes like a sponge; resting on the board it doesn’t disturb a stroke
+- In Miro and Goodnotes, Kinetic switches to the eraser via keyboard shortcut
+- Strokes arrive as tablet events with pressure – browsers report `pointerType: "pen"`
 
-**Modi** (Menüleiste)
-- *Automatisch* (Standard) – der Stift zeichnet sofort, Finger bedienen
-- *Nur bedienen* – alles wie ein Trackpad
-- *Nur zeichnen* – auch Finger zeichnen
+**Modes** (menu bar): *Automatic* (default – pen draws, fingers operate), *Operate only*, *Draw only*
 
-**Genau auf den Punkt**
-- Kalibrierung mit fünf Zielkreuzen, gespeichert für jede einzelne Tafel
-- Modellprofile bringen für bekannte Displays Kontaktbreiten und eine Grundkalibrierung mit
-  ([Profiles/](Profiles/README.md))
+**Right on the spot**
+- Five-target calibration, saved for each individual board
+- Model profiles provide contact widths and a base calibration for known displays ([Profiles/](Profiles/README.md))
 
-**Lernen, was geht**
-- Eine Einführung führt durch Erlaubnisse, Verbindung, Kalibrierung, Stift und Gesten
-- Übungsfelder für Stift, Hand und jede Geste – mit einem kleinen Bauhaus-Rätsel
-- Animierte Kurzanleitungen für alle Gesten
+**Learn what it can do**
+- An introduction walks through permissions, connection, calibration, pen and gestures
+- Practice areas for pen, hand and every gesture – including a little Bauhaus puzzle
+- Animated guides for all gestures
 
 **SpaceMouse**
-- Die Kappe scrollt, zoomt und dreht, die Tasten schalten Kinetic (Modus, Touch an/aus, Kalibrieren …)
-- Mit installiertem 3Dconnexion-Treiber meldet Kinetic sich dort an und gibt die SpaceMouse in
-  3D-Programmen frei; ohne Treiber liest Kinetic sie direkt
-- Ein gewanderter Nullpunkt der Kappe wird automatisch abgeglichen
+- The cap scrolls, zooms and rotates; the buttons control Kinetic (mode, touch on/off, calibrate …)
+- With the 3Dconnexion driver installed, Kinetic registers with it and releases the SpaceMouse in 3D apps;
+  without the driver, Kinetic reads it directly
+- A drifting rest position of the cap is compensated automatically
 
-**Hilfe bei Unverträglichkeiten**
-- Belegt ein anderer Touch-Treiber das Display, erkennt Kinetic das und zeigt, wie man ihn ausschaltet
-  ([Anleitung](docs/Anderen-Treiber-ausschalten.md))
+**Help with conflicts**
+- If another touch driver occupies the display, Kinetic detects it and shows how to switch it off
 
-**Sprachen:** Deutsch, Englisch und alle weiteren Sprachen des App Stores sowie alle EU-Amtssprachen.
+**Languages:** German, English, all other App Store languages and all official EU languages.
 
-Grenze von macOS: Apps kennen keine echten Touch-Eingaben. Es gibt immer genau einen Zeiger; mit zwei Händen
-gleichzeitig zeichnen geht deshalb mit keinem Treiber.
+macOS limitation: apps don’t know real touch input. There is always exactly one pointer, so drawing with two
+hands at once isn’t possible with any driver.
 
-## Voraussetzungen
+## Requirements
 
-- macOS 14 oder neuer
-- Ein Touch-Display, das sich per USB als Standard-Multitouch-Gerät (HID-Digitizer) meldet.
-  Erprobt mit Samsung „Touch Signage (S)“, USB 04E8:20A6 ([Gerätedaten](docs/Samsung-04E8-20A6.md)).
-- Erlaubnisse in **Systemeinstellungen → Datenschutz & Sicherheit**: **Eingabeüberwachung** (Display lesen)
-  und **Bedienungshilfen** (Klicks und Gesten erzeugen). Die Einführung führt dorthin.
+- macOS 14 or later
+- A touch display that connects via USB as a standard multi-touch device (HID digitizer).
+  Tested with Samsung “Touch Signage (S)”, USB 04E8:20A6.
+- Permissions in **System Settings → Privacy & Security**: **Input Monitoring** (read the display) and
+  **Accessibility** (create clicks and gestures). The introduction takes you there.
 
-## Installieren
+## Install
 
-- **Mac App Store** – sobald verfügbar. Diese Version läuft in Apples Sandbox; die SpaceMouse funktioniert
-  dort nur ohne den 3Dconnexion-Treiber.
-- **Selbst bauen** – siehe unten. Diese Version kann zusätzlich den 3Dconnexion-Treiber nutzen und andere
-  Touch-Treiber erkennen.
+- **Mac App Store** – once available. This version runs in Apple’s sandbox; the SpaceMouse works there only
+  without the 3Dconnexion driver.
+- **Build it yourself** – see below. This version can also use the 3Dconnexion driver and detect other touch drivers.
 
-## Bauen und starten
+## Build and run
 
 ```bash
 Scripts/build-app.sh
 open build/Kinetic.app
 ```
 
-Das Skript baut mit `xcodebuild` (Release), setzt Icon, Modellprofile und Übersetzungen ein und signiert mit
-dem Zertifikat „Apple Development“ – so behält macOS die Erlaubnisse nach jedem Build. Anderes Zertifikat:
-`SIGN_IDENTITY="…" Scripts/build-app.sh`, ohne Zertifikat: `SIGN_IDENTITY=- Scripts/build-app.sh`.
-
-Für den Mac App Store: [docs/AppStore.md](docs/AppStore.md).
-
-## Tests
+Tests:
 
 ```bash
 xcodebuild -scheme Kinetic-Package -destination 'platform=macOS' -derivedDataPath .build/xcode test
 ```
 
-Die Tests prüfen den Descriptor-Parser gegen den echten Descriptor des Samsung-Displays, das Dekodieren und
-Zusammensetzen der Reports, alle Gesten aller Modi (zeitgesteuert, ohne Gerät), Bildschirm-Zuordnung,
-Kalibrierung, Modellprofile, die Erkennung anderer Treiber und die SpaceMouse-Logik.
+More (in German): [architecture](docs/Architektur.md), [App Store](docs/AppStore.md),
+[translating](docs/Uebersetzen.md), [contributing](CONTRIBUTING.md).
 
-## Aufbau
+## License
 
-- `Sources/KineticCore` – reine Logik ohne Systemzugriff, vollständig getestet
-- `Sources/Kinetic` – Menüleisten-App: IOHIDManager, CGEvent, SwiftUI
-- `Profiles/` – Modellprofile (JSON, gemeinfrei)
-- `Resources/` – Info.plist, Icon, String-Katalog, Entitlements, Datenschutz-Manifest
-- `AppStore/` – Texte für App Store Connect in allen Sprachen, Hinweise für die Prüfung
-- Details: [docs/Architektur.md](docs/Architektur.md) · Übersetzen: [docs/Uebersetzen.md](docs/Uebersetzen.md)
-
-## Mitmachen
-
-Fehler, Ideen und Modellprofile für weitere Displays sind willkommen: [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Branches
-
-- `dev` – Entwicklung · `beta` – zum Ausprobieren im Alltag · `main` – veröffentlichter Stand
-
-## Lizenz
-
-MIT ([LICENSE](LICENSE)). Die Modellprofile in `Profiles/` sind gemeinfrei (CC0).
-Kinetic ist kein Produkt von Samsung, 3Dconnexion oder Apple; genannte Marken gehören ihren Inhabern.
+MIT ([LICENSE](LICENSE)). Model profiles in `Profiles/` are public domain (CC0).
+Kinetic is not a product of Samsung, 3Dconnexion or Apple; trademarks belong to their owners.
