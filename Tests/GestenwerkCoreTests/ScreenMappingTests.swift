@@ -1,5 +1,5 @@
 import Testing
-@testable import TouchBridgeCore
+@testable import GestenwerkCore
 
 @Suite("Bildschirm-Zuordnung")
 struct ScreenMappingTests {

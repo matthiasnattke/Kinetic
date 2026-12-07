@@ -1,5 +1,5 @@
 import CoreGraphics
-import TouchBridgeCore
+import GestenwerkCore
 
 /// Erzeugt aus Gesten echte macOS-Ereignisse (CGEvent).
 final class EventPoster {

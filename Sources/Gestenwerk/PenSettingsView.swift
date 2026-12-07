@@ -1,5 +1,5 @@
 import SwiftUI
-import TouchBridgeCore
+import GestenwerkCore
 
 /// Was jedes Stiftende tut und ob die flache Hand radiert.
 /// Setzt man ein Ende auf die Tafel, leuchtet es in der Grafik auf.
@@ -59,7 +59,7 @@ struct PenSettingsView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Legend(color: Bauhaus.ink, title: "Schreiben", text: "zeichnet einen Strich.")
-                Legend(color: Bauhaus.red, title: "Radieren", text: "löscht. In Miro und Goodnotes schaltet TouchBridge dafür per Tastenkürzel um (E = Radiergummi, danach P = Stift).")
+                Legend(color: Bauhaus.red, title: "Radieren", text: "löscht. In Miro und Goodnotes schaltet Gestenwerk dafür per Tastenkürzel um (E = Radiergummi, danach P = Stift).")
                 Legend(color: Bauhaus.blue, title: "Bedienen", text: "klickt, zieht und scrollt wie ein Finger.")
             }
         }

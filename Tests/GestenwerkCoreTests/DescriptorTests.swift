@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TouchBridgeCore
+@testable import GestenwerkCore
 
 /// Echter Descriptor des Samsung-Displays (USB 04E8:20A6), aus `upddutils diag` vom 07.12.2026.
 func samsungDescriptor() throws -> HIDDescriptor {

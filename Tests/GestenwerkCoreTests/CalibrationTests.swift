@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TouchBridgeCore
+@testable import GestenwerkCore
 
 @Suite("Kalibrierung")
 struct CalibrationTests {

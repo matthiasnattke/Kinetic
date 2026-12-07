@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TouchBridgeCore
+@testable import GestenwerkCore
 
 private func touch(_ id: Int, _ x: Double, _ y: Double, pressure: Double? = nil, width: Double? = nil) -> TouchContact {
     TouchContact(id: id, tip: true, x: x, y: y, width: width, height: width, pressure: pressure)

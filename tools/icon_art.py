@@ -1,7 +1,7 @@
-"""TouchBridge-App-Icon: breites digitales Flipchart auf Rollständer, handgeschriebene Schleife, Touch-Punkt.
+"""Gestenwerk-App-Icon: breites digitales Flipchart auf Rollständer, handgeschriebene Schleife, Touch-Punkt.
 
 Erzeugt
-- Resources/TouchBridge.icon  – Icon-Composer-Dokument (macOS 26: Hell, Dunkel, Getönt, Klar macht das System)
+- Resources/Gestenwerk.icon  – Icon-Composer-Dokument (macOS 26: Hell, Dunkel, Getönt, Klar macht das System)
 - docs/icon/*.png             – Vorschauen Hell/Dunkel/Getönt (gerendert mit headless Chrome, wie in LocalWeather+)
 
 Aufruf:  python3 tools/icon_art.py
@@ -116,7 +116,7 @@ def p3(hex_color, alpha=1.0):
 
 def write_icon_document():
     """Icon-Composer-Dokument: drei Glas-Ebenen über einem Verlauf, mit eigener Füllung für Dunkel."""
-    path = os.path.join(ROOT, "Resources", "TouchBridge.icon")
+    path = os.path.join(ROOT, "Resources", "Gestenwerk.icon")
     shutil.rmtree(path, ignore_errors=True)
     assets = os.path.join(path, "Assets")
     os.makedirs(assets)

@@ -1,5 +1,5 @@
 import SwiftUI
-import TouchBridgeCore
+import GestenwerkCore
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct TouchBridgeApp: App {
+struct GestenwerkApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
@@ -74,7 +74,7 @@ struct MenuContent: View {
             controller.updateDisplay()
             controller.refreshPermissions()
         }
-        Button("TouchBridge beenden") { NSApplication.shared.terminate(nil) }
+        Button("Gestenwerk beenden") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

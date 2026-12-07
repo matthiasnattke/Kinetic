@@ -1,14 +1,16 @@
-# TouchBridge
+# Gestenwerk
+
+_Früher „TouchBridge“. Einstellungen und Kalibrierung der alten Version übernimmt Gestenwerk beim ersten Start._
 
 **Touch-Displays am Mac so bedienen, wie man es vom Trackpad kennt – und sauber darauf schreiben.**
 
-TouchBridge ist eine kleine Menüleisten-App für macOS. Sie liest ein USB-Touch-Display direkt über die
+Gestenwerk ist eine kleine Menüleisten-App für macOS. Sie liest ein USB-Touch-Display direkt über die
 HID-Schnittstelle von macOS und macht daraus Mac-typische Eingaben: Klicken, Ziehen, Rechtsklick,
 Scrollen mit Schwung – und einen Zeichenmodus, in dem jeder Strich sofort und mit Druck ankommt
 (z. B. in Miro).
 
 Entstanden als Ersatz für den UPDD-Treiber, mit dem Samsung seine Touch-Displays für den Mac ausliefert.
-TouchBridge baut nur auf dem offenen USB-HID-Standard und öffentlichen Apple-Schnittstellen auf;
+Gestenwerk baut nur auf dem offenen USB-HID-Standard und öffentlichen Apple-Schnittstellen auf;
 es enthält keinen Code und keine Analyse von UPDD.
 
 **Status:** Prototyp 0.1 – erprobt mit Samsung „Touch Signage (S)“, USB 04E8:20A6.
@@ -37,23 +39,23 @@ mit zwei Händen gleichzeitig zeichnen geht deshalb mit keinem Treiber.
 
 ```bash
 Scripts/build-app.sh
-open build/TouchBridge.app
+open build/Gestenwerk.app
 ```
 
 Beim ersten Start in **Systemeinstellungen → Datenschutz & Sicherheit** erlauben:
 **Eingabeüberwachung** (Display lesen) und **Bedienungshilfen** (Klicks und Scrollen erzeugen).
 Die Menüleiste zeigt Knöpfe dafür, solange etwas fehlt.
 
-UPDD und TouchBridge können das Display nicht gleichzeitig benutzen:
+UPDD und Gestenwerk können das Display nicht gleichzeitig benutzen:
 [docs/UPDD-umschalten.md](docs/UPDD-umschalten.md).
 
 ## App-Icon
 
 Breites digitales Flipchart im Querformat auf Rollständer (Gerätegattung wie Samsung Flip), darauf ein handgeschriebener Strich
 und der schreibende Finger. Quelle ist `tools/icon_art.py`: Es erzeugt die SVG-Ebenen, das
-Icon-Composer-Dokument `Resources/TouchBridge.icon` und Vorschauen in `docs/icon/`.
+Icon-Composer-Dokument `Resources/Gestenwerk.icon` und Vorschauen in `docs/icon/`.
 `Scripts/build-app.sh` kompiliert es mit `actool`; macOS 26 erzeugt daraus Hell, Dunkel, Getönt und Klar,
-ältere Systeme bekommen `TouchBridge.icns`.
+ältere Systeme bekommen `Gestenwerk.icns`.
 
 ```bash
 python3 tools/icon_art.py
@@ -64,18 +66,18 @@ python3 tools/icon_art.py
 ## Tests
 
 ```bash
-xcodebuild -scheme TouchBridge-Package -destination 'platform=macOS' -derivedDataPath .build/xcode test
+xcodebuild -scheme Gestenwerk-Package -destination 'platform=macOS' -derivedDataPath .build/xcode test
 ```
 
 Die Tests prüfen den Parser gegen den echten Descriptor des Samsung-Displays
-(`Tests/TouchBridgeCoreTests/Fixtures`), das Dekodieren und Zusammensetzen der Reports, alle Gesten
+(`Tests/GestenwerkCoreTests/Fixtures`), das Dekodieren und Zusammensetzen der Reports, alle Gesten
 beider Modi (zeitgesteuert, ohne Gerät) und die Bildschirm-Zuordnung.
 
 ## Aufbau
 
-- `Sources/TouchBridgeCore` – reine Logik ohne Systemzugriff, vollständig getestet:
+- `Sources/GestenwerkCore` – reine Logik ohne Systemzugriff, vollständig getestet:
   HID-Descriptor-Parser, Touch-/Stift-Reports, Gesten-Engine, Bildschirm-Zuordnung
-- `Sources/TouchBridge` – Menüleisten-App: IOHIDManager, CGEvent, SwiftUI
+- `Sources/Gestenwerk` – Menüleisten-App: IOHIDManager, CGEvent, SwiftUI
 - Details: [docs/Architektur.md](docs/Architektur.md), Gerätedaten: [docs/Samsung-04E8-20A6.md](docs/Samsung-04E8-20A6.md)
 
 ## Branches

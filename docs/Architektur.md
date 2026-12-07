@@ -24,7 +24,7 @@ als einfache Maus benutzt. Gelingt das nicht, läuft sie nicht exklusiv weiter u
 
 Displays nach Microsofts „Precision Touch“-Vorgabe haben einen Feature-Report „Device Mode“
 (0 = Maus, 1 = Single-Input, 2 = Multi-Input). Manche starten im Maus-Modus, bis der Rechner
-umschaltet. TouchBridge setzt beim Verbinden Modus 2.
+umschaltet. Gestenwerk setzt beim Verbinden Modus 2.
 
 ## Reports
 

@@ -1,7 +1,7 @@
 import Foundation
 import IOKit
 import IOKit.hid
-import TouchBridgeCore
+import GestenwerkCore
 
 /// Findet das Touch-Display über IOHIDManager, übernimmt es exklusiv und liefert dekodierte Daten.
 final class HIDTouchService {

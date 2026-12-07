@@ -1,5 +1,5 @@
 import SwiftUI
-import TouchBridgeCore
+import GestenwerkCore
 
 /// Einmalige Einführung beim ersten Start – auf dem Touch-Display, mit großen Flächen zum Antippen.
 struct OnboardingView: View {
@@ -83,7 +83,7 @@ struct OnboardingView: View {
         case .welcome:
             VStack(alignment: .leading, spacing: 34) {
                 header("Willkommen", "Die Tafel wird zum Mac.",
-                       "TouchBridge macht dein Touch-Display zu einem großen Trackpad mit Stift.")
+                       "Gestenwerk macht dein Touch-Display zu einem großen Trackpad mit Stift.")
                 HStack(spacing: 16) {
                     FeatureTile(shape: .circle, color: Bauhaus.blue, title: "Finger", text: "tippen, scrollen, zoomen, drehen")
                     FeatureTile(shape: .triangle, color: Bauhaus.ink, title: "Stift", text: "feines Ende schreibt, breites radiert")
@@ -95,7 +95,7 @@ struct OnboardingView: View {
                 header("Zwei Erlaubnisse", "Kurz freigeben.",
                        "macOS fragt einmal nach, bevor eine App Berührungen lesen und in Klicks verwandeln darf.")
                 PermissionRow(color: Bauhaus.red, title: "Eingabeüberwachung",
-                              text: "damit TouchBridge die Tafel lesen darf",
+                              text: "damit Gestenwerk die Tafel lesen darf",
                               granted: controller.hasInputMonitoring) { controller.requestInputMonitoring() }
                 PermissionRow(color: Bauhaus.blue, title: "Bedienungshilfen",
                               text: "damit aus Berührungen Klicks, Striche und Gesten werden",
@@ -105,7 +105,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 26) {
                 header("Verbindung", controller.isConnected ? "Tafel gefunden." : "Tafel suchen …",
                        controller.isConnected
-                           ? "Das Display ist verbunden und TouchBridge hat es übernommen."
+                           ? "Das Display ist verbunden und Gestenwerk hat es übernommen."
                            : "Ist das USB-Kabel des Displays am Mac? Läuft noch der Samsung-Treiber (UPDD), muss er erst aus: Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen.")
                 HStack(spacing: 12) {
                     Rectangle().fill(controller.isConnected ? Bauhaus.blue : Bauhaus.red).frame(width: 14, height: 14)

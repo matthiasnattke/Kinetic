@@ -1,11 +1,11 @@
 import Foundation
 import os
-import TouchBridgeCore
+import GestenwerkCore
 
 /// Protokoll für Gerätetests. Mitlesen:
-/// log stream --predicate 'subsystem == "de.nattke.TouchBridge"' --level debug
+/// log stream --predicate 'subsystem == "de.nattke.Gestenwerk"' --level debug
 enum Diag {
-    static let log = Logger(subsystem: "de.nattke.TouchBridge", category: "device")
+    static let log = Logger(subsystem: "de.nattke.Gestenwerk", category: "device")
 
     /// Pro Berührung (Aufsetzen bis Loslassen): Dauer, Pakete/s, Druck, Kontaktgröße, Zittern im Stillstand.
     final class TouchSession {
