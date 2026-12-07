@@ -38,6 +38,9 @@ public enum GestureOutput: Equatable, Sendable {
     case magnify(Double, phase: ScrollPhase)
     /// Drehen in Grad seit dem letzten Ereignis, positiv = gegen den Uhrzeigersinn (wie NSEvent.rotation).
     case rotate(degrees: Double, phase: ScrollPhase)
+    /// Radierer-Spitze kommt in die Nähe bzw. geht weg (Grafiktablett-Proximity). Dazwischen sind
+    /// down/drag/up Radier-Striche.
+    case eraser(entering: Bool, at: Point)
     case momentum(dx: Double, dy: Double, phase: MomentumPhase)
 }
 
@@ -56,6 +59,10 @@ public struct GestureConfig: Sendable {
     public var palmSize = 0.06
     /// Kontakte bis zu dieser Breite gelten als Stift. Samsung-Display: Stift 2 bzw. 4, Finger 8 von 255.
     public var penMaxWidth = 0.024
+    /// Kontakte ab dieser Breite sind eine flache Hand zum Wegwischen. Samsung-Display: Handfläche 82 von 255.
+    public var eraserMinWidth = 0.15
+    /// So weit muss die Hand wischen, bevor radiert wird – eine nur aufgelegte Hand löscht nichts.
+    public var eraseStartDistance = 0.01
     /// So lange darf beim Scrollen ein Finger kurz verschwinden, ohne dass das Scrollen endet.
     public var scrollDropoutGrace = 0.08
     /// Zeitfenster nach dem Aufsetzen, in dem ein zweiter Finger noch zum Scrollen dazukommen kann.
@@ -84,6 +91,8 @@ public struct GestureEngine: Sendable {
         case holdFired(id: Int)
         case twoFinger(TwoFinger)
         case drawing(id: Int, last: Point)
+        case palmPending(id: Int, start: Point)
+        case erasing(id: Int, last: Point)
         case waitAllUp
     }
 
@@ -128,6 +137,10 @@ public struct GestureEngine: Sendable {
             pendingReset = false
         }
         var active = contacts.filter(\.tip).sorted { $0.id < $1.id }
+        if mode != .standard, let e = wipe(active) {
+            lastOutputIsPen = false
+            return out + e
+        }
         if mode == .draw {
             active = active.filter { !isPalm($0) }
         }
@@ -148,6 +161,52 @@ public struct GestureEngine: Sendable {
     private var isDrawing: Bool {
         if case .drawing = state { return true }
         return false
+    }
+
+    public func isEraser(_ c: TouchContact) -> Bool {
+        guard let w = c.width else { return false }
+        return w >= config.eraserMinWidth
+    }
+
+    // MARK: - Wischen mit der Handfläche
+
+    /// Radieren mit der flachen Hand (Modi Automatisch und Zeichnen). Nil, wenn keine Hand im Spiel ist.
+    private mutating func wipe(_ active: [TouchContact]) -> [GestureOutput]? {
+        switch state {
+        case .idle:
+            guard let c = active.first(where: isEraser) else { return nil }
+            state = .palmPending(id: c.id, start: Point(c.x, c.y))
+            return []
+
+        case let .palmPending(id, start):
+            // Stift (bzw. im Zeichenmodus ein Finger) hat Vorrang vor der aufliegenden Hand
+            if active.contains(where: { !isEraser($0) && (mode == .draw || isPen($0)) }) {
+                state = .idle
+                return nil
+            }
+            guard let c = active.first(where: { $0.id == id }) else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                return []
+            }
+            let p = Point(c.x, c.y)
+            guard p.distance(to: start) > config.eraseStartDistance else { return [] }
+            state = .erasing(id: id, last: p)
+            momentum = nil
+            return [.move(start), .eraser(entering: true, at: start),
+                    .down(start, clickCount: 1, pressure: 1), .drag(p, pressure: 1)]
+
+        case let .erasing(id, last):
+            guard let c = active.first(where: { $0.id == id }) else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                return [.up(last, clickCount: 1), .eraser(entering: false, at: last)]
+            }
+            let p = Point(c.x, c.y)
+            state = .erasing(id: id, last: p)
+            return p == last ? [] : [.drag(p, pressure: 1)]
+
+        default:
+            return nil
+        }
     }
 
     public func isPen(_ c: TouchContact) -> Bool {
@@ -178,7 +237,7 @@ public struct GestureEngine: Sendable {
                 break // laufendes Ziehen/Scrollen mit Fingern nicht unterbrechen
             }
         }
-        return standard(active.filter { !isPen($0) }, time)
+        return standard(active.filter { !isPen($0) && !isEraser($0) }, time)
     }
 
     private mutating func startStroke(_ c: TouchContact) -> [GestureOutput] {
@@ -300,7 +359,7 @@ public struct GestureEngine: Sendable {
             }
             return endTwoFinger(g, fingersRemain: !active.isEmpty, time)
 
-        case .drawing:
+        case .drawing, .palmPending, .erasing:
             // Moduswechsel mitten im Strich wird über releaseCurrent abgefangen
             state = .waitAllUp
             return []
@@ -434,19 +493,19 @@ public struct GestureEngine: Sendable {
 
     /// Beendet eine laufende Aktion sauber (z. B. beim Umschalten des Modus).
     private mutating func releaseCurrent() -> [GestureOutput] {
-        defer { state = .waitAllUp }
-        switch state {
+        let previous = state
+        state = previous == .idle ? .idle : .waitAllUp
+        switch previous {
         case let .dragging(_, last), let .drawing(_, last):
             return [.up(last, clickCount: 1)]
+        case let .erasing(_, last):
+            return [.up(last, clickCount: 1), .eraser(entering: false, at: last)]
         case let .twoFinger(g) where g.kind == .scroll:
             return [.scroll(dx: 0, dy: 0, phase: .ended)]
         case let .twoFinger(g) where g.kind == .zoom:
             return [.magnify(0, phase: .ended)]
         case let .twoFinger(g) where g.kind == .rotate:
             return [.rotate(degrees: 0, phase: .ended)]
-        case .idle:
-            defer { state = .idle }
-            return []
         default:
             return []
         }

@@ -394,3 +394,64 @@ struct AutoGestureTests {
         #expect(!engine.isPen(TouchContact(id: 1, tip: true, x: 0, y: 0)))
     }
 }
+
+private func palm(_ id: Int, _ x: Double, _ y: Double) -> TouchContact {
+    TouchContact(id: id, tip: true, x: x, y: y, width: 82.0 / 255, height: 82.0 / 255, pressure: 0.5)
+}
+
+@Suite("Radieren mit der Handfläche")
+struct EraserTests {
+    var engine = GestureEngine(mode: .auto)
+
+    @Test mutating func wipingPalmErases() {
+        #expect(engine.process([palm(1, 0.5, 0.5)], at: 0) == [])
+        #expect(engine.process([palm(1, 0.505, 0.5)], at: 0.01) == []) // noch nur aufgelegt
+        #expect(engine.process([palm(1, 0.53, 0.5)], at: 0.02) == [
+            .move(Point(0.5, 0.5)), .eraser(entering: true, at: Point(0.5, 0.5)),
+            .down(Point(0.5, 0.5), clickCount: 1, pressure: 1), .drag(Point(0.53, 0.5), pressure: 1),
+        ])
+        #expect(engine.process([palm(1, 0.56, 0.52)], at: 0.03) == [.drag(Point(0.56, 0.52), pressure: 1)])
+        #expect(engine.process([], at: 0.04) == [
+            .up(Point(0.56, 0.52), clickCount: 1), .eraser(entering: false, at: Point(0.56, 0.52)),
+        ])
+    }
+
+    @Test mutating func restingPalmDoesNothing() {
+        _ = engine.process([palm(1, 0.5, 0.5)], at: 0)
+        #expect(engine.tick(at: 1) == [])
+        #expect(engine.process([palm(1, 0.502, 0.5)], at: 1.1) == [])
+        #expect(engine.process([], at: 1.2) == [])
+    }
+
+    @Test mutating func penWinsOverRestingPalm() {
+        _ = engine.process([palm(1, 0.7, 0.7)], at: 0)
+        let out = engine.process([palm(1, 0.7, 0.7), pen(2, 0.3, 0.3)], at: 0.1)
+        #expect(out == [.move(Point(0.3, 0.3)), .down(Point(0.3, 0.3), clickCount: 1, pressure: 1)])
+    }
+
+    @Test mutating func palmDoesNotScrollWithFinger() {
+        _ = engine.process([finger(1, 0.3, 0.5)], at: 0)
+        let out = engine.process([finger(1, 0.3, 0.5), palm(2, 0.7, 0.5)], at: 0.02)
+        #expect(!out.contains { if case .scroll = $0 { return true } else { return false } })
+    }
+
+    @Test mutating func palmWipeInDrawMode() {
+        engine.mode = .draw
+        _ = engine.process([palm(1, 0.5, 0.5)], at: 0)
+        let out = engine.process([palm(1, 0.6, 0.5)], at: 0.02)
+        #expect(out.contains(.eraser(entering: true, at: Point(0.5, 0.5))))
+    }
+
+    @Test mutating func modeSwitchWhileIdleKeepsNextTouch() {
+        engine.mode = .standard
+        #expect(engine.process([touch(1, 0.5, 0.5)], at: 0) == [.move(Point(0.5, 0.5))])
+    }
+
+    @Test mutating func modeSwitchWhileErasingReleases() {
+        _ = engine.process([palm(1, 0.5, 0.5)], at: 0)
+        _ = engine.process([palm(1, 0.6, 0.5)], at: 0.02)
+        engine.mode = .standard
+        let out = engine.process([palm(1, 0.62, 0.5)], at: 0.03)
+        #expect(out == [.up(Point(0.6, 0.5), clickCount: 1), .eraser(entering: false, at: Point(0.6, 0.5))])
+    }
+}

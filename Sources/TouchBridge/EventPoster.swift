@@ -6,6 +6,9 @@ final class EventPoster {
     private let source = CGEventSource(stateID: .hidSystemState)
     private var scroll = ScrollAccumulator()
     private var buttonDown = false
+    /// Radierer-Spitze ist „in der Nähe“: Maus-Ereignisse gehen als Tablett-Ereignisse dieser Spitze raus.
+    private var eraserActive = false
+    private static let tabletDeviceID: Int64 = 0x5442 // „TB“
 
     /// `asTablet`: Ereignisse als Grafiktablett-Stift kennzeichnen (Browser melden dann pointerType „pen“ mit Druck).
     func post(_ outputs: [GestureOutput], mapping: ScreenMapping, asTablet: Bool) {
@@ -13,6 +16,7 @@ final class EventPoster {
     }
 
     private func post(_ o: GestureOutput, mapping: ScreenMapping, asTablet: Bool) {
+        let asTablet = asTablet || eraserActive
         switch o {
         case let .move(p):
             mouse(buttonDown ? .leftMouseDragged : .mouseMoved, at: mapping.point(p))
@@ -41,6 +45,9 @@ final class EventPoster {
             gesture(hidType: 8, phase: phase) { $0.setDoubleValueField(Self.field(113), value: m) }
         case let .rotate(degrees, phase):
             gesture(hidType: 5, phase: phase) { $0.setDoubleValueField(Self.field(114), value: degrees) }
+        case let .eraser(entering, p):
+            proximity(entering: entering, eraser: true, at: mapping.point(p))
+            eraserActive = entering
         case let .momentum(dx, dy, phase):
             let d = mapping.scrollDelta(dx: dx, dy: dy)
             let raw: Int64 = switch phase {
@@ -63,7 +70,23 @@ final class EventPoster {
         if tablet {
             ev.setIntegerValueField(.mouseEventSubtype, value: Int64(CGEventMouseSubtype.tabletPoint.rawValue))
             ev.setDoubleValueField(.tabletEventPointPressure, value: pressure ?? 1)
+            ev.setIntegerValueField(.tabletEventDeviceID, value: Self.tabletDeviceID)
         }
+        ev.post(tap: .cghidEventTap)
+    }
+
+    /// Tablett-Proximity: meldet, welche Spitze (Stift oder Radierer) gerade benutzt wird.
+    /// Programme mit Tablett-Unterstützung (und Browser: PointerEvent mit Radierer-Taste) schalten damit um.
+    private func proximity(entering: Bool, eraser: Bool, at p: (x: Double, y: Double)) {
+        guard let ev = CGEvent(source: source) else { return }
+        ev.type = .tabletProximity
+        ev.location = CGPoint(x: p.x, y: p.y)
+        ev.setIntegerValueField(.tabletProximityEventDeviceID, value: Self.tabletDeviceID)
+        ev.setIntegerValueField(.tabletProximityEventSystemTabletID, value: 1)
+        ev.setIntegerValueField(.tabletProximityEventPointerID, value: eraser ? 2 : 1)
+        ev.setIntegerValueField(.tabletProximityEventPointerType, value: eraser ? 3 : 1) // 1 Stift, 3 Radierer
+        ev.setIntegerValueField(.tabletProximityEventCapabilityMask, value: 0x0447) // ID, x, y, Tasten, Druck
+        ev.setIntegerValueField(.tabletProximityEventEnterProximity, value: entering ? 1 : 0)
         ev.post(tap: .cghidEventTap)
     }
 
