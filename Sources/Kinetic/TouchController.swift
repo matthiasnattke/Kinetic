@@ -301,21 +301,41 @@ final class TouchController: ObservableObject {
         }
     }
 
-    /// Modellprofil dieser Tafel als Datei – zum Teilen. Enthält keine persönlichen Daten.
-    func exportProfile() {
+    /// Adresse, an die geteilte Modellprofile gehen; von dort kommen sie ins Kinetic-Repo (Profiles/).
+    static let profileMail = "mail@couch-blog.de"
+
+    /// Modellprofil dieser Tafel per Mail teilen: Kinetic legt einen fertigen Entwurf in der Mail-App an
+    /// (Empfänger, Betreff, Text, Profil als Anhang), gesendet wird erst, wenn man selbst auf Senden klickt.
+    /// Kinetic selbst baut dafür keine Verbindung ins Internet auf. Das Profil enthält keine persönlichen Daten.
+    func shareProfileByMail() {
         guard let device else { return }
         let own = board.flatMap { b in book.entries.first { $0.board == b }?.calibration }
         var p = DeviceProfile.from(config: engine.config, vendorID: device.vendorID, productID: device.productID,
                                    name: profile?.name ?? statusName, calibration: own)
         p.notes = profile?.notes
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "\(p.id).json"
-        panel.allowedContentTypes = [.json]
-        panel.message = String(localized: "Modellprofil speichern – zum Teilen per Mail, AirDrop oder als Beitrag im Kinetic-Repo.")
+        guard let data = try? p.encoded() else { return }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let subject = String(localized: "Kinetic-Modellprofil: \(p.name) (\(p.id))")
+        let body = String(localized: "Hallo Matthias,\n\nanbei das Modellprofil meiner Tafel für Kinetic. Es enthält nur Kontaktbreiten, Zeiten und die Kalibrierung – keine persönlichen Daten. Das Profil darf gemeinfrei (CC0) ins Kinetic-Repo.\n\nDisplay: \(p.name)\nKinetic: \(version)\n")
+
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Kinetic-Profil", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("\(p.id).json")
         NSApp.activate(ignoringOtherApps: true)
-        guard panel.runModal() == .OK, let url = panel.url, let data = try? p.encoded() else { return }
-        try? data.write(to: url)
-        NSWorkspace.shared.activateFileViewerSelecting([url])
+        if (try? data.write(to: file)) != nil, let mail = NSSharingService(named: .composeEmail),
+           mail.canPerform(withItems: [body, file]) {
+            mail.recipients = [Self.profileMail]
+            mail.subject = subject
+            mail.perform(withItems: [body, file])
+            return
+        }
+        // Ohne eingerichtete Mail-App: mailto mit dem Profil im Text, das kann jedes Mail-Programm.
+        var c = URLComponents()
+        c.scheme = "mailto"
+        c.path = Self.profileMail
+        c.queryItems = [URLQueryItem(name: "subject", value: subject),
+                        URLQueryItem(name: "body", value: body + "\n" + (String(data: data, encoding: .utf8) ?? ""))]
+        if let url = c.url { NSWorkspace.shared.open(url) }
     }
 
     private var statusName = String(localized: "Touch-Display")

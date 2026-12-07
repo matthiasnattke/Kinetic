@@ -13,9 +13,9 @@ log stream --predicate 'subsystem == "de.nattke.Kinetic"' --level debug --style 
 
 ## Modellprofile für weitere Displays
 
-Läuft Kinetic mit deinem Display, teile das Profil: **Einstellungen → Kalibrierung → Profil exportieren …**
-und die Datei als Pull Request nach `Profiles/` legen (Format und Regeln: [Profiles/README.md](Profiles/README.md)).
-Profile sind gemeinfrei (CC0).
+Läuft Kinetic mit deinem Display, teile das Profil: **Einstellungen → Kalibrierung → Profil per Mail teilen …**
+legt einen Mail-Entwurf mit dem Profil als Anhang an; nach einer kurzen Prüfung kommt es nach `Profiles/`
+(Format und Regeln: [Profiles/README.md](Profiles/README.md)). Profile sind gemeinfrei (CC0).
 
 ## Übersetzungen
 

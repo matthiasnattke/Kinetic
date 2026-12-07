@@ -12,9 +12,11 @@ Kinetic bringt diese Profile mit und wählt beim Anschließen das passende.
 
 ## Ein Profil beisteuern
 
-In Kinetic unter *Kalibrierung → Profil exportieren* entsteht eine Datei mit den Werten deiner Tafel –
-ohne persönliche Daten. Lege sie hier als Pull Request ab. Gibt es das Modell schon, wird die
-Grundkalibrierung mit deiner gemittelt.
+In Kinetic unter *Kalibrierung → Profil per Mail teilen …* entsteht ein fertiger Mail-Entwurf an
+mail@couch-blog.de mit dem Profil deiner Tafel als Anhang – ohne persönliche Daten. Gesendet wird erst, wenn
+du auf Senden klickst. Nach einer kurzen Prüfung kommt das Profil hierher und mit der nächsten Version in die
+App. Gibt es das Modell schon, wird die Grundkalibrierung mit deiner gemittelt. Ein Pull Request mit der
+Datei geht natürlich auch.
 
 ## Lizenz
 

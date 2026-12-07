@@ -265,12 +265,12 @@ struct ProfileCard: View {
                     .font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
                 Text(controller.profile != nil
                      ? "Kontaktbreiten und Eigenheiten kommen aus dem Profil. Teile deine Kalibrierung, damit der Modellwert genauer wird."
-                     : "Für dieses Modell gibt es noch kein Profil. Exportiere es, um es zu teilen – andere mit derselben Tafel profitieren davon.")
+                     : "Für dieses Modell gibt es noch kein Profil. Schick es per Mail – andere mit derselben Tafel profitieren davon.")
                     .font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Button("Profil exportieren …") { controller.exportProfile() }
+            Button("Profil per Mail teilen …") { controller.shareProfileByMail() }
                 .bauhausSecondaryButton()
                 .disabled(!controller.isConnected)
         }
