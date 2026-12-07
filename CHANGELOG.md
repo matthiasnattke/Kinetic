@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.0.1 – in Vorbereitung
+
+- **Einführung:** Die Rubriken „Gesten“ und „Kalibrierung“ erscheinen jetzt in allen Sprachen übersetzt.
+- **Mac App Store:** Galerie aus sechs Bildern und ein Vorschauvideo für jede Sprache, hell und dunkel
+  gemischt (`Scripts/appstore-capture.sh`, `docs/AppStore.md`). Preis 4,99 €, einmaliger Kauf.
+
 ## 1.0 – Mac App Store und Download
 
 - **SpaceMouse:** Kappe scrollt, zoomt und dreht; Tasten schalten den Modus oder Touch an/aus. Über den

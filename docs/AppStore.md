@@ -11,7 +11,8 @@
 2. **App Store Connect → Apps → +** – neue macOS-App
    - Name: siehe `AppStore/metadata/de-DE.json` („Kinetic – Touch für Tafeln“; ist ein Name vergeben, einen
      anderen Zusatz wählen), Primärsprache Deutsch, Bundle-ID `de.nattke.Kinetic`, SKU z. B. `kinetic-mac`.
-   - Preis: kostenlos. Kategorie: Produktivität (zweite: Bildung).
+   - Preis: 4,99 € (Basisland Deutschland), einmaliger Kauf, Familienfreigabe. Kategorie: Produktivität
+     (zweite: Bildung). Der Download auf GitHub bleibt kostenlos.
    - App-Datenschutz: „Es werden keine Daten erfasst“.
    - Datenschutz-URL, Support-URL, Marketing-URL: aus den Metadaten.
 
@@ -37,7 +38,23 @@ Scripts/build-appstore.sh --local && open build/appstore/Kinetic.app
 
 - `AppStore/metadata/<Sprache>.json` – Name, Untertitel, Werbetext, Beschreibung, Stichwörter je Sprache
   (die Codes entsprechen denen in App Store Connect).
-- `AppStore/screenshots/` – Bildschirmfotos 2880 × 1800.
+- `AppStore/screenshots/<Sprache>/` – Galerie aus sechs Bildern (2880 × 1800), als ein Streifen gestaltet:
+  Formen liegen auf den Schnittkanten, hell und dunkel wechseln sich ab. Überschriften in
+  `AppStore/headlines.json` (wo möglich Text der App).
+- `AppStore/previews/<Sprache>.mp4` – App-Vorschau (1920 × 1080, 26,5 s, H.264, stille Tonspur), nur echte
+  Aufnahmen der App mit Überschriften.
+- Alles neu erzeugen (braucht „Bildschirmaufnahme“ fürs Terminal, dauert pro Sprache gut eine Minute):
+  ```bash
+  Scripts/appstore-capture.sh de en ar …          # Fotos und Clips je Sprache
+  python3 Scripts/appstore-check-clips.py         # zeigt Clips, die nicht die richtige Seite zeigen
+  python3 Scripts/appstore-screenshots.py         # Galerien
+  python3 Scripts/appstore-video.py               # Videos
+  ```
+  Die Clips filmt `Scripts/record-window.swift` direkt aus dem Fenster (ScreenCaptureKit): ohne Mauszeiger
+  und unabhängig davon, was gerade davor liegt. Überschriften setzt `Scripts/render-titles.swift` mit Core
+  Text, damit Arabisch, Hebräisch, Thai und CJK richtig erscheinen.
+  Im Repository liegen nur `de` und `en`; die übrigen Sprachen und die Videos sind zu groß und lassen sich
+  jederzeit neu erzeugen.
 - `docs/screenshots/<Sprache>/` – Bilder für README und Projektseite; `Scripts/screenshots.sh de en`
   nimmt alle Seiten der Einführung und alle Einstellungsreiter neu auf (braucht die Erlaubnis
   „Bildschirmaufnahme“ fürs Terminal).

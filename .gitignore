@@ -5,3 +5,9 @@ build/
 *.xcuserstate
 xcuserdata/
 DerivedData/
+
+# App-Store-Bilder: nur de und en im Repository, Rest und Videos per Skript (docs/AppStore.md)
+AppStore/previews/
+AppStore/screenshots/*
+!AppStore/screenshots/de/
+!AppStore/screenshots/en/

@@ -143,7 +143,7 @@ struct OnboardingView: View {
             PenSettingsView(controller: controller, showsPractice: false)
         case .gestures:
             VStack(alignment: .leading, spacing: 22) {
-                header("Gesten", String(localized: "Das kann die Tafel."),
+                header(String(localized: "Gesten"), String(localized: "Das kann die Tafel."),
                        String(localized: "Alle Gesten und das Übungsfeld findest du jederzeit wieder unter „Gesten und Einstellungen …“ im Menü."))
                 GestureGallery(cardHeight: 84, minCardWidth: 140)
             }
@@ -193,7 +193,7 @@ struct OnboardingView: View {
                     header(String(localized: "Kalibrierung"), String(localized: "Dein Modell ist bekannt."),
                            String(localized: "Kinetic bringt für \(controller.profile?.name ?? String(localized: "diese Tafel")) eine Grundkalibrierung mit. Probiere es unten aus: Liegt der Strich genau unter der Spitze und trifft der Finger, kannst du weiter. Sonst kalibriere – fünf Kreuze, fünf Tipps."))
                 } else {
-                    header("Kalibrierung", String(localized: "Fünf Kreuze, fünf Tipps."),
+                    header(String(localized: "Kalibrierung"), String(localized: "Fünf Kreuze, fünf Tipps."),
                            String(localized: "Damit der Strich genau unter der Spitze liegt. Tippe jeweils in die Mitte des Kreuzes und halte kurz. Mit Esc brichst du ab."))
                 }
                 HStack(spacing: 12) {
