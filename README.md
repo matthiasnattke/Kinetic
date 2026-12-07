@@ -2,7 +2,7 @@
 
 **Use touch displays on your Mac the way you know from the trackpad – and write cleanly on them.**
 
-[Deutsch](README.de.md) · [Project page](https://couch-blog.de/en/projekte/kinetic/) · [License: MIT](LICENSE)
+[Deutsch](README.de.md) · [Project page](https://couch-blog.de/en/projekte/kinetic/) · [License: MIT](LICENSE) · [Buy me a coffee](https://buymeacoffee.com/couch)
 
 Kinetic is a small menu bar app for macOS. It reads a USB touch display directly through macOS’s HID interface
 and turns it into Mac-style input: click, drag, right-click, scroll with momentum, zoom and rotate – plus a pen
@@ -79,8 +79,9 @@ Kinetic walks you through setup on the board itself – big tap targets, Bauhaus
 - **Download** – [Kinetic.dmg](https://github.com/matthiasnattke/Kinetic/releases/latest/download/Kinetic.dmg)
   from the [latest release](https://github.com/matthiasnattke/Kinetic/releases/latest): signed with a Developer ID
   and notarized by Apple. Open it and drag Kinetic into Applications. This is the full version (3Dconnexion
-  driver, detection of other touch drivers).
-- **Mac App Store** – once available. This version runs in Apple’s sandbox; the SpaceMouse works there only
+  driver, detection of other touch drivers). The download is free – if Kinetic helps you, you can
+  [buy me a coffee](https://buymeacoffee.com/couch).
+- **Mac App Store** – once available, for €4.99 (one-time purchase, Family Sharing). This version runs in Apple’s sandbox; the SpaceMouse works there only
   without the 3Dconnexion driver.
 - **Build it yourself** – see below. This version can also use the 3Dconnexion driver and detect other touch drivers.
 
