@@ -13,8 +13,15 @@ TIMESTAMP=--timestamp=none
 [[ "${SIGN_TIMESTAMP:-0}" == 1 ]] && TIMESTAMP=--timestamp
 
 # xcodebuild statt "swift build": auf diesem Mac stören System-Header unter /usr/local/include den SwiftPM-Compiler.
-xcodebuild -scheme Kinetic -configuration Release -destination 'platform=macOS' \
-  -derivedDataPath "$DERIVED" build -quiet
+# UNIVERSAL=1: Apple Silicon und Intel (für Releases); sonst nur die Architektur dieses Macs
+if [[ "${UNIVERSAL:-0}" == 1 ]]; then
+  DERIVED=.build/xcode-universal
+  xcodebuild -scheme Kinetic -configuration Release -destination 'generic/platform=macOS' \
+    -derivedDataPath "$DERIVED" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO build -quiet
+else
+  xcodebuild -scheme Kinetic -configuration Release -destination 'platform=macOS' \
+    -derivedDataPath "$DERIVED" build -quiet
+fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

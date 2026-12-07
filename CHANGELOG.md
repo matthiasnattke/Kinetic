@@ -1,6 +1,6 @@
 # Änderungen
 
-## 1.0.1 – in Vorbereitung
+## 1.0.1 – Rechts nach links, Store-Galerie
 
 - **Hebräisch und Arabisch:** Einführung und Einstellungen sind von rechts nach links gespiegelt – Text,
   Reihenfolge, Knöpfe, Fortschritt. Übungsflächen, Animationen und Kalibrierung bleiben, wie sie sind, weil sie

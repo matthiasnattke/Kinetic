@@ -39,7 +39,7 @@ fi
 
 echo "▸ Kinetic $VERSION bauen und mit „$IDENTITY“ signieren"
 rm -rf "$OUT" && mkdir -p "$OUT"
-APP_DIR="$OUT" SIGN_IDENTITY="$IDENTITY" SIGN_TIMESTAMP=1 Scripts/build-app.sh >"$OUT/build.log" 2>&1 || {
+APP_DIR="$OUT" SIGN_IDENTITY="$IDENTITY" SIGN_TIMESTAMP=1 UNIVERSAL=1 Scripts/build-app.sh >"$OUT/build.log" 2>&1 || {
   tail -30 "$OUT/build.log" >&2; exit 1; }
 signature=$(codesign -dvv "$APP" 2>&1)
 [[ $signature == *"Authority=Developer ID Application"* ]] || {
@@ -57,9 +57,14 @@ if (( notarize )); then
   echo "▸ Bei Apple notarisieren (dauert meist ein paar Minuten)"
   xcrun notarytool submit "$DMG" --keychain-profile "$PROFILE" --wait
   xcrun stapler staple "$DMG"
+  # Das Ticket gilt auch für die App im DMG: auch die App selbst stapeln (für das ZIP)
+  xcrun stapler staple "$APP"
   echo "▸ Gatekeeper prüfen"
   spctl --assess --type open --context context:primary-signature -v "$DMG"
+  spctl --assess --type execute -v "$APP"
 fi
+ZIP="$OUT/Kinetic.zip"
+ditto -c -k --keepParent "$APP" "$ZIP"
 
 echo "▸ $DMG"
 shasum -a 256 "$DMG"
@@ -72,7 +77,7 @@ if (( publish )); then
     /^## / { if (found) exit; if (index($0, v) || !first++) { found = 1; next } }
     found' CHANGELOG.md > "$notes"
   echo "▸ GitHub-Release $TAG als Entwurf anlegen"
-  gh release create "$TAG" "$DMG" --draft --title "Kinetic $VERSION" --notes-file "$notes" --target main
+  gh release create "$TAG" "$DMG" "$ZIP" --draft --title "Kinetic $VERSION" --notes-file "$notes" --target main
   rm -f "$notes"
   echo "Entwurf angelegt – auf GitHub prüfen und veröffentlichen."
 fi
