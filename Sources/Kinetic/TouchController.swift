@@ -107,6 +107,7 @@ final class TouchController: ObservableObject {
         }
         service.start()
         startTimer()
+        startPermissionWatch()
     }
 
     /// Einstellungen der Vorgängerversionen (Kinetik, Gestenwerk, TouchBridge) übernehmen (einmalig).
@@ -133,8 +134,13 @@ final class TouchController: ObservableObject {
             service.restart()
         }
         permissionsChecked = true
+        // CGPreflightPostEventAccess bleibt bis zum Neustart beim alten Stand; AXIsProcessTrusted ist aktuell
+        let access = CGPreflightPostEventAccess() || AXIsProcessTrusted()
+        if input != hasInputMonitoring || access != hasAccessibility {
+            Diag.log.notice("Erlaubnisse: Eingabeüberwachung \(input ? "ja" : "nein", privacy: .public) · Bedienungshilfen \(access ? "ja" : "nein", privacy: .public)")
+        }
         hasInputMonitoring = input
-        hasAccessibility = CGPreflightPostEventAccess()
+        hasAccessibility = access
     }
 
     // Erst die Abfrage von macOS zeigen (sie trägt Kinetic in die Liste ein); die Systemeinstellungen
@@ -310,6 +316,18 @@ final class TouchController: ObservableObject {
         calibrationText = "Kalibriert · Restabweichung ca. \(Int(errPt.rounded())) pt"
         isCalibrating = false
         calibrationWindow.close()
+    }
+
+    private var permissionTimer: Timer?
+
+    /// Erlaubnisse alle 2 s prüfen, solange eine fehlt – Menü und Fenster zeigen so den aktuellen Stand.
+    private func startPermissionWatch() {
+        permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, !(self.hasInputMonitoring && self.hasAccessibility) else { return }
+                self.refreshPermissions()
+            }
+        }
     }
 
     private func startTimer() {
