@@ -909,44 +909,6 @@ struct GestureCatcher: NSViewRepresentable {
     }
 }
 
-// MARK: - Ausprobieren im Onboarding
-
-/// Nach der Kalibrierung: Stift-Tafel oder Gesten-Übungsfeld zum Ausprobieren.
-struct PracticeSwitcher: View {
-    @ObservedObject var controller: TouchController
-    var showsHeader = true
-    @State private var kind = Kind.pen
-
-    enum Kind: String, CaseIterable {
-        case pen = "Stift & Hand"
-        case gestures = "Gesten"
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                if showsHeader {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Rubric("Ausprobieren", color: Bauhaus.blue)
-                        Text("Trifft alles?").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
-                    }
-                }
-                Spacer()
-                Picker("Übung", selection: $kind) {
-                    ForEach(Kind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 240)
-            }
-            switch kind {
-            case .pen: PenPracticeBoard(controller: controller, height: 200, showsHeader: false)
-            case .gestures: GesturePractice(listWidth: 170, stageHeight: 250, showsHeader: false, compactList: true)
-            }
-        }
-    }
-}
-
 // MARK: - Farben und Formen des Bauhaus-Bilds
 
 /// Farbe, in der ein Werkzeug auf der Übungstafel malt.

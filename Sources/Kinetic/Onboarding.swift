@@ -11,13 +11,13 @@ struct OnboardingView: View {
     private let refresh = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     enum Page: Int, CaseIterable {
-        case welcome, permissions, connection, calibration, pen, gestures
+        case welcome, permissions, connection, calibration, practice, pen, gestures
 
         var color: Color {
             switch self {
             case .welcome, .calibration: Bauhaus.red
             case .permissions, .pen: Bauhaus.yellow
-            case .connection, .gestures: Bauhaus.blue
+            case .connection, .practice, .gestures: Bauhaus.blue
             }
         }
     }
@@ -131,6 +131,12 @@ struct OnboardingView: View {
             } else {
                 calibrationControls
             }
+        case .practice:
+            VStack(alignment: .leading, spacing: 18) {
+                header("Gesten üben", "Probier jede Geste einmal.",
+                       "Sieben kleine Aufgaben – jede klappt nur mit der richtigen Geste. Du musst nicht alle schaffen.")
+                GesturePractice(listWidth: 210, stageHeight: 310, showsHeader: false)
+            }
         case .pen:
             PenSettingsView(controller: controller, showsPractice: false)
         case .gestures:
@@ -150,8 +156,8 @@ struct OnboardingView: View {
                 .font(Bauhaus.display(38))
                 .foregroundStyle(Bauhaus.ink)
             Text(controller.isCalibrated
-                 ? "Probier Stift und Finger aus. Liegt etwas daneben, kalibriere einfach noch einmal."
-                 : "Kinetic bringt eine Grundkalibrierung mit. Probier Stift und Finger aus – liegt etwas daneben, kalibriere selbst.")
+                 ? "Probier Stift und Hand aus. Liegt etwas daneben, kalibriere einfach noch einmal. Die Gesten kommen im nächsten Schritt."
+                 : "Kinetic bringt eine Grundkalibrierung mit. Probier Stift und Hand aus – liegt etwas daneben, kalibriere selbst.")
                 .font(.system(size: 15))
                 .foregroundStyle(Bauhaus.ink.opacity(0.78))
                 .fixedSize(horizontal: false, vertical: true)
@@ -164,7 +170,7 @@ struct OnboardingView: View {
                 }
                 .bauhausSecondaryButton()
             }
-            PracticeSwitcher(controller: controller, showsHeader: false)
+            PenPracticeBoard(controller: controller, height: 200, showsHeader: false)
         }
     }
 
@@ -318,6 +324,7 @@ private struct OnboardingArt: View {
                 case .permissions: permissions(ctx, s, c, time)
                 case .connection: connection(ctx, s, c, time)
                 case .calibration: calibration(ctx, s, c, time)
+                case .practice: practice(ctx, s, c, time)
                 case .pen: pen(ctx, s, c, time)
                 case .gestures: gestures(ctx, s, c, time)
                 }
@@ -423,6 +430,21 @@ private struct OnboardingArt: View {
         let cap = CGRect(x: L / 2 - s * 0.14, y: -h * 0.7, width: s * 0.14, height: h * 1.4)
         g.fill(Path(cap), with: .color(Bauhaus.yellow))
         g.stroke(Path(cap), with: .color(Bauhaus.ink), lineWidth: 4)
+    }
+
+    /// Zwei Finger ziehen einen blauen Kreis auf und lassen ihn wieder los.
+    private func practice(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
+        let k = 0.5 + 0.5 * sin(time * 1.6)
+        let r = s * (0.16 + 0.16 * k)
+        ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(Bauhaus.blue))
+        let target = s * 0.34
+        ctx.stroke(Path(ellipseIn: CGRect(x: c.x - target, y: c.y - target, width: 2 * target, height: 2 * target)),
+                   with: .color(Bauhaus.ink), style: StrokeStyle(lineWidth: 4, dash: [10, 8]))
+        let d = r * 0.9 + s * 0.06
+        for sign in [-1.0, 1.0] {
+            let p = CGPoint(x: c.x + sign * d * 0.7, y: c.y - sign * d * 0.7)
+            ctx.fill(Path(ellipseIn: CGRect(x: p.x - 15, y: p.y - 15, width: 30, height: 30)), with: .color(Bauhaus.ink))
+        }
     }
 
     private func gestures(_ ctx: GraphicsContext, _ s: CGFloat, _ c: CGPoint, _ time: Double) {
