@@ -115,11 +115,12 @@ struct OnboardingView: View {
                 header("Verbindung", controller.isConnected ? "Tafel gefunden." : "Tafel suchen …",
                        controller.isConnected
                            ? "Das Display ist verbunden und Kinetic hat es übernommen."
-                           : "Ist das USB-Kabel des Displays am Mac? Läuft noch der Samsung-Treiber (UPDD), muss er erst aus: Systemeinstellungen → Allgemein → Anmeldeobjekte & Erweiterungen.")
+                           : "Ist das USB-Kabel des Displays am Mac?")
                 HStack(spacing: 12) {
                     Rectangle().fill(controller.isConnected ? Bauhaus.blue : Bauhaus.red).frame(width: 14, height: 14)
                     Text(controller.statusText).font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
                 }
+                ForeignDriverCard(controller: controller)
                 if !controller.isConnected {
                     Button("Erneut suchen") { controller.updateDisplay() }
                         .bauhausSecondaryButton(large: true)

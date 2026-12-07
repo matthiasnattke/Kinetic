@@ -40,6 +40,8 @@ final class TouchController: ObservableObject {
     enum StrokeTool { case write, erasePen, erasePalm }
     @Published private(set) var statusText = "Startet …"
     @Published private(set) var isConnected = false
+    /// Anderer Touch-Treiber aktiv – nur dann zeigt Kinetic Hilfe zum Ausschalten.
+    @Published private(set) var foreignDriver = ForeignDriverFinding()
     @Published private(set) var hasInputMonitoring = false
     @Published private(set) var hasAccessibility = false
     @Published private(set) var displayName = "–"
@@ -125,6 +127,7 @@ final class TouchController: ObservableObject {
         service.start()
         startTimer()
         startPermissionWatch()
+        startForeignDriverWatch()
     }
 
     /// Einstellungen der Vorgängerversionen (Kinetik, Gestenwerk, TouchBridge) übernehmen (einmalig).
@@ -295,7 +298,7 @@ final class TouchController: ObservableObject {
         switch status {
         case .searching:
             isConnected = false
-            statusText = "Kein Display gefunden – UPDD aktiv?"
+            statusText = "Kein Display gefunden"
         case let .connected(name, exclusive, info):
             isConnected = true
             statusName = name
@@ -307,6 +310,38 @@ final class TouchController: ObservableObject {
             statusText = msg
         }
         refreshPermissions()
+        checkForeignDriver()
+    }
+
+    // MARK: - Andere Treiber
+
+    private var foreignDriverTimer: Timer?
+    private var checkingForeignDriver = false
+
+    func checkForeignDriver() {
+        guard !checkingForeignDriver else { return }
+        checkingForeignDriver = true
+        Task {
+            var found = await ForeignDriverCheck.run()
+            // Zum Ausprobieren der Hilfe: --args -simulateForeignDriver YES
+            if UserDefaults.standard.bool(forKey: "simulateForeignDriver") { found.driverExtensionActive = true }
+            checkingForeignDriver = false
+            if found != foreignDriver {
+                Diag.log.notice("Fremdtreiber: Erweiterung \(found.driverExtensionActive, privacy: .public) · Hilfsprogramme \(found.helpersRunning, privacy: .public)")
+                foreignDriver = found
+            }
+        }
+    }
+
+    /// Alle 10 s nachsehen, solange etwas stört oder die Tafel fehlt – die Hilfe verschwindet so von selbst.
+    private func startForeignDriverWatch() {
+        checkForeignDriver()
+        foreignDriverTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, !self.foreignDriver.isEmpty || !self.isConnected else { return }
+                self.checkForeignDriver()
+            }
+        }
     }
 
     private func now() -> Double { ProcessInfo.processInfo.systemUptime }

@@ -108,6 +108,9 @@ struct SettingsRoot: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Color.clear.frame(height: 96)
+                    ForeignDriverCard(controller: controller)
+                        .padding(.horizontal, 28)
+                        .padding(.bottom, controller.foreignDriver.isEmpty ? 0 : 16)
                     Group {
                         switch model.tab {
                         case .gestures: gestures

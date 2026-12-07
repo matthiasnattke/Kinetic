@@ -1,7 +1,7 @@
 # Zwischen UPDD und Kinetic umschalten
 
 UPDD belegt das Display über seine Driver Extension auf USB-Ebene. Solange sie aktiv ist, sieht macOS
-kein HID-Gerät, und Kinetic meldet „Kein Display gefunden – UPDD aktiv?“.
+kein HID-Gerät, und Kinetic meldet „Kein Display gefunden“ und zeigt eine Anleitung zum Ausschalten.
 
 UPDD wird dabei nicht deinstalliert – nur ausgeschaltet. Zurück geht jederzeit.
 

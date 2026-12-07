@@ -44,6 +44,12 @@ struct MenuContent: View {
 
     var body: some View {
         Text(controller.statusText)
+        if !controller.foreignDriver.isEmpty {
+            Button("Anderer Touch-Treiber aktiv – ausschalten …") {
+                WindowManager.shared.showSettings(controller)
+                ForeignDriverCheck.openSettings()
+            }
+        }
         Text("Bildschirm: \(controller.displayName)")
         Divider()
         Picker("Modus", selection: $controller.mode) {
