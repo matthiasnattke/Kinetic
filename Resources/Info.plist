@@ -6,6 +6,10 @@
     <string>de</string>
     <key>CFBundleExecutable</key>
     <string>TouchBridge</string>
+    <key>CFBundleIconFile</key>
+    <string>TouchBridge</string>
+    <key>CFBundleIconName</key>
+    <string>TouchBridge</string>
     <key>CFBundleIdentifier</key>
     <string>de.nattke.TouchBridge</string>
     <key>CFBundleName</key>
