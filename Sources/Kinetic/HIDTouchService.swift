@@ -37,7 +37,17 @@ final class HIDTouchService {
 
     deinit { stop() }
 
+    private var running = false
+
+    /// Gerät neu öffnen, z. B. nachdem die Eingabeüberwachung erlaubt wurde.
+    func restart() {
+        stop()
+        start()
+    }
+
     func start() {
+        guard !running else { return }
+        running = true
         let dict: [String: Any] = [
             kIOHIDVendorIDKey as String: match.vendorID,
             kIOHIDProductIDKey as String: match.productID,
@@ -63,6 +73,8 @@ final class HIDTouchService {
     }
 
     func stop() {
+        guard running else { return }
+        running = false
         if let device { close(device) }
         IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
         IOHIDManagerClose(manager, IOOptionBits(kIOHIDOptionsTypeNone))

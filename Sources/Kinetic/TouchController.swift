@@ -128,11 +128,11 @@ final class TouchController: ObservableObject {
 
     func refreshPermissions() {
         let input = IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
-        if input, !hasInputMonitoring, !isConnected {
-            // Gerade erlaubt: Gerät neu öffnen, damit es ohne Neustart der App läuft
-            service.stop()
-            service.start()
+        if input, permissionsChecked, !hasInputMonitoring, !isConnected {
+            // Während die App läuft erlaubt: Gerät neu öffnen, damit es ohne Neustart funktioniert
+            service.restart()
         }
+        permissionsChecked = true
         hasInputMonitoring = input
         hasAccessibility = CGPreflightPostEventAccess()
     }
@@ -209,6 +209,7 @@ final class TouchController: ObservableObject {
 
     private let session = Diag.TouchSession()
     private var touching = false
+    private var permissionsChecked = false
 
     private func handle(_ report: TouchReport) {
         session.report(report, at: now())
