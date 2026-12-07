@@ -128,13 +128,20 @@ struct OnboardingView: View {
             }
         case .calibration:
             VStack(alignment: .leading, spacing: 26) {
-                header("Kalibrierung", "Fünf Kreuze, fünf Tipps.",
-                       "Damit der Strich genau unter der Spitze liegt. Tippe jeweils in die Mitte des Kreuzes und halte kurz. Mit Esc brichst du ab.")
+                if controller.usesModelCalibration {
+                    header("Kalibrierung", "Dein Modell ist bekannt.",
+                           "Kinetic bringt für \(controller.profile?.name ?? "diese Tafel") eine Grundkalibrierung mit. Probiere es aus: Zeichne unten einen Strich. Liegt er genau unter der Spitze, kannst du weiter. Sonst kalibriere – fünf Kreuze, fünf Tipps.")
+                    PenPracticeBoard(controller: controller, height: 190)
+                } else {
+                    header("Kalibrierung", "Fünf Kreuze, fünf Tipps.",
+                           "Damit der Strich genau unter der Spitze liegt. Tippe jeweils in die Mitte des Kreuzes und halte kurz. Mit Esc brichst du ab.")
+                }
                 HStack(spacing: 12) {
-                    Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : Bauhaus.red).frame(width: 14, height: 14)
+                    Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : controller.usesModelCalibration ? Bauhaus.yellow : Bauhaus.red)
+                        .frame(width: 14, height: 14)
                     Text(controller.calibrationText).font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
                 }
-                Button(controller.isCalibrated ? "Noch einmal kalibrieren" : "Kalibrierung starten") {
+                Button(controller.isCalibrated ? "Noch einmal kalibrieren" : controller.usesModelCalibration ? "Trotzdem kalibrieren" : "Kalibrierung starten") {
                     controller.startCalibration()
                 }
                 .bauhausButton(Bauhaus.blue, large: true)

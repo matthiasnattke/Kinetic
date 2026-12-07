@@ -7,8 +7,15 @@ import KineticCore
 final class HIDTouchService {
     enum Status: Equatable {
         case searching
-        case connected(name: String, exclusive: Bool)
+        case connected(name: String, exclusive: Bool, device: DeviceInfo)
         case failed(String)
+    }
+
+    /// Kennung des geöffneten Geräts – für Modellprofil und Tafel-Fingerabdruck.
+    struct DeviceInfo: Equatable {
+        var vendorID: Int
+        var productID: Int
+        var locationID: Int
     }
 
     struct Match {
@@ -128,7 +135,10 @@ final class HIDTouchService {
             Unmanaged<HIDTouchService>.fromOpaque(ctx).takeUnretainedValue().handle(reportID: UInt8(truncatingIfNeeded: reportID), bytes: bytes)
         }, ctx)
         Diag.log.notice("Verbunden: \(name, privacy: .public) · exklusiv: \(exclusive, privacy: .public) · Finger-Slots: \(layout.slots.count, privacy: .public) · Report \(layout.reportLength + 1, privacy: .public) Byte · Stift: \(self.penLayout != nil, privacy: .public)")
-        onStatus?(.connected(name: name, exclusive: exclusive))
+        func intProp(_ key: String) -> Int { (IOHIDDeviceGetProperty(dev, key as CFString) as? Int) ?? 0 }
+        let info = DeviceInfo(vendorID: intProp(kIOHIDVendorIDKey), productID: intProp(kIOHIDProductIDKey),
+                              locationID: intProp(kIOHIDLocationIDKey))
+        onStatus?(.connected(name: name, exclusive: exclusive, device: info))
     }
 
     private func detach(_ dev: IOHIDDevice) {

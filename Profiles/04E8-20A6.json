@@ -1,0 +1,30 @@
+{
+  "calibration" : {
+    "ax" : 1.0036,
+    "ay" : 1.0099,
+    "bx" : -0.0011,
+    "by" : -0.0023
+  },
+  "calibrationSamples" : 1,
+  "contacts" : {
+    "eraserMinWidth" : 0.15,
+    "palmMinWidth" : 0.06,
+    "penMaxWidth" : 0.024,
+    "thinPenMaxWidth" : 0.012
+  },
+  "defaults" : {
+    "palmErases" : true,
+    "thickPen" : "erase",
+    "thinPen" : "write"
+  },
+  "id" : "04E8-20A6",
+  "name" : "Samsung Touch Signage (HID Multi-Touch, SyncMaster 4K)",
+  "notes" : "Kontaktbreite: dünne Spitze 2/255, breites Ende 4/255, Finger 8/255, Hand ~82/255. Druck konstant 0,5. Verliert bei zwei Fingern einzelne Pakete; Finger setzen bis ~100 ms versetzt auf.",
+  "productID" : 8358,
+  "schema" : 1,
+  "timing" : {
+    "dropoutGrace" : 0.08,
+    "twoFingerJoinWindow" : 0.1
+  },
+  "vendorID" : 1256
+}

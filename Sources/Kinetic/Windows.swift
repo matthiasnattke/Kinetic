@@ -176,7 +176,9 @@ struct CalibrationSection: View {
                 Text("Kalibrierung")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
-                Text("Fünf Kreuze erscheinen nacheinander auf der Tafel. Tippe jeweils genau in die Mitte und halte kurz – fertig.")
+                Text(controller.profile == nil
+                     ? "Fünf Kreuze erscheinen nacheinander auf der Tafel. Tippe jeweils genau in die Mitte und halte kurz – fertig."
+                     : "Für dieses Modell bringt Kinetic eine Grundkalibrierung mit. Liegt der Strich nicht genau unter der Spitze, kalibriere diese Tafel selbst: fünf Kreuze, fünf Tipps.")
                     .font(.system(size: 14))
                     .foregroundStyle(Bauhaus.ink.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
@@ -188,11 +190,14 @@ struct CalibrationSection: View {
                 .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
 
             HStack(spacing: 12) {
-                Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : Bauhaus.red).frame(width: 14, height: 14)
+                Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : controller.usesModelCalibration ? Bauhaus.yellow : Bauhaus.red)
+                    .frame(width: 14, height: 14)
                 Text(controller.calibrationText)
                     .font(Bauhaus.heading(15))
                     .foregroundStyle(Bauhaus.ink)
             }
+
+            ProfileCard(controller: controller)
 
             HStack(spacing: 14) {
                 Button(controller.isCalibrated ? "Neu kalibrieren" : "Kalibrierung starten") {
@@ -200,8 +205,10 @@ struct CalibrationSection: View {
                 }
                 .bauhausButton(Bauhaus.blue)
                 if controller.isCalibrated {
-                    Button("Zurücksetzen") { controller.resetCalibration() }
-                        .bauhausSecondaryButton()
+                    Button(controller.profile?.calibration != nil ? "Modellwert verwenden" : "Zurücksetzen") {
+                        controller.resetCalibration()
+                    }
+                    .bauhausSecondaryButton()
                 }
                 Spacer()
                 if showsIntroButton {
@@ -214,6 +221,32 @@ struct CalibrationSection: View {
 }
 
 /// Fünf Zielkreuze; ein Finger tippt sie der Reihe nach an.
+/// Erkanntes Tafelmodell und Teilen des Profils.
+struct ProfileCard: View {
+    @ObservedObject var controller: TouchController
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Rubric("Modellprofil", color: Bauhaus.blue)
+                Text(controller.profile?.name ?? (controller.isConnected ? "Unbekanntes Modell" : "Keine Tafel verbunden"))
+                    .font(Bauhaus.heading(15)).foregroundStyle(Bauhaus.ink)
+                Text(controller.profile != nil
+                     ? "Kontaktbreiten und Eigenheiten kommen aus dem Profil. Teile deine Kalibrierung, damit der Modellwert genauer wird."
+                     : "Für dieses Modell gibt es noch kein Profil. Exportiere es, um es zu teilen – andere mit derselben Tafel profitieren davon.")
+                    .font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.65))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Button("Profil exportieren …") { controller.exportProfile() }
+                .bauhausSecondaryButton()
+                .disabled(!controller.isConnected)
+        }
+        .padding(16)
+        .bauhausGlass(in: RoundedRectangle(cornerRadius: 18))
+    }
+}
+
 struct CalibrationDemo: View {
     var body: some View {
         TimelineView(.animation) { timeline in

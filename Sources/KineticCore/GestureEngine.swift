@@ -24,7 +24,7 @@ public enum InputMode: String, CaseIterable, Sendable {
 }
 
 /// Was ein Stiftende tut (Modus Automatisch; im Modus Zeichnen schreibt „Bedienen“ ebenfalls).
-public enum PenFunction: String, CaseIterable, Sendable {
+public enum PenFunction: String, CaseIterable, Codable, Sendable {
     case write, erase, operate
 }
 

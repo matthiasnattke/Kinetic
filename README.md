@@ -85,3 +85,7 @@ beider Modi (zeitgesteuert, ohne Gerät) und die Bildschirm-Zuordnung.
 - `dev` – Entwicklung, experimentell
 - `beta` – zum Ausprobieren im Alltag
 - `main` – fertiger Stand
+
+## Lizenz
+
+MIT (siehe `LICENSE`). Die Modellprofile in `Profiles/` sind gemeinfrei (CC0).

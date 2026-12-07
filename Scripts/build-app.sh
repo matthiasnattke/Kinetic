@@ -17,6 +17,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$DERIVED/Build/Products/Release/Kinetic" "$APP/Contents/MacOS/Kinetic"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# Modellprofile der Tafeln
+mkdir -p "$APP/Contents/Resources/Profiles"
+cp Profiles/*.json "$APP/Contents/Resources/Profiles/"
 
 # App-Icon aus dem Icon-Composer-Dokument (Hell/Dunkel/Getönt/Klar + .icns für ältere Systeme)
 ICON_OUT=.build/icon

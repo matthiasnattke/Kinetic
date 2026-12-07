@@ -8,6 +8,7 @@ import KineticCore
 /// Die Tafel reagiert so, wie die Enden eingestellt sind.
 struct PenPracticeBoard: View {
     @ObservedObject var controller: TouchController
+    var height: CGFloat = 280
 
     @State private var strokes = PracticeStroke.samples()
     @State private var current: PracticeStroke?
@@ -58,7 +59,7 @@ struct PenPracticeBoard: View {
                             .onEnded { _ in ended() }
                     )
             }
-            .frame(height: 280)
+            .frame(height: height)
             .background(Bauhaus.paper)
             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
             .overlay(alignment: .top) { zoneLabels.padding(.top, 10) }

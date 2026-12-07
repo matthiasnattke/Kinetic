@@ -45,7 +45,14 @@ final class TouchController: ObservableObject {
     @Published private(set) var displayName = "–"
     @Published private(set) var calibrationText = "Nicht kalibriert"
     @Published private(set) var isCalibrating = false
-    var isCalibrated: Bool { calibration != .identity }
+    /// Modellprofil der angeschlossenen Tafel (nil = unbekanntes Modell)
+    @Published private(set) var profile: DeviceProfile?
+    /// Woher die aktive Kalibrierung stammt
+    @Published private(set) var calibrationSource = CalibrationSource.none
+    /// Eigene Kalibrierung für genau diese Tafel
+    var isCalibrated: Bool { calibrationSource == .board }
+    /// Kalibrierung aus Modellprofil aktiv, eigene fehlt
+    var usesModelCalibration: Bool { if case .model = calibrationSource { true } else { false } }
 
     private let service = HIDTouchService()
     private let poster = EventPoster()
@@ -55,6 +62,13 @@ final class TouchController: ObservableObject {
     private var pen = PenTracker()
     private var mapping = ScreenMapping(rect: ScreenRect(x: 0, y: 0, width: 1920, height: 1080))
     private var calibration: Calibration
+    private var book: CalibrationBook
+    private var board: BoardIdentity?
+    private var device: HIDTouchService.DeviceInfo?
+    private let catalog: ProfileCatalog = {
+        guard let dir = Bundle.main.resourceURL?.appendingPathComponent("Profiles") else { return ProfileCatalog() }
+        return ProfileCatalog.load(directory: dir)
+    }()
     private var pressure = PressureFilter()
     private(set) var displayID: CGDirectDisplayID = CGMainDisplayID()
     // Kalibrierung läuft
@@ -80,13 +94,12 @@ final class TouchController: ObservableObject {
         engine.config.thinPenFunction = thin
         engine.config.thickPenFunction = thick
         engine.config.palmErases = palm
-        if let data = UserDefaults.standard.data(forKey: "calibration"),
-           let cal = try? JSONDecoder().decode(Calibration.self, from: data) {
-            calibration = cal
-        } else {
-            calibration = .identity
-        }
-        calibrationText = calibration == .identity ? "Nicht kalibriert" : "Kalibriert"
+        book = d.data(forKey: "calibrationBook").flatMap { try? JSONDecoder().decode(CalibrationBook.self, from: $0) }
+            ?? CalibrationBook()
+        // Bis die Tafel erkannt ist, gilt die frühere einzelne Kalibrierung
+        calibration = d.data(forKey: "calibration").flatMap { try? JSONDecoder().decode(Calibration.self, from: $0) }
+            ?? .identity
+        calibrationText = "Tafel wird gesucht …"
         calibrationWindow.onCancel = { [weak self] in self?.cancelCalibration() }
 
         refreshPermissions()
@@ -196,7 +209,85 @@ final class TouchController: ObservableObject {
         mapping.rect = ScreenRect(x: b.origin.x, y: b.origin.y, width: b.width, height: b.height)
         if b.height > 0 { engine.config.aspectRatio = b.width / b.height }
         displayName = (samsung != nil ? "Samsung" : "Hauptbildschirm") + " \(Int(b.width)) × \(Int(b.height))"
+        identifyBoard()
     }
+
+    // MARK: - Modell und Tafel
+
+    /// Modellprofil anwenden und die passende Kalibrierung für genau diese Tafel wählen.
+    private func identifyBoard() {
+        guard let device else { return }
+        let modelID = DeviceProfile.modelID(vendorID: device.vendorID, productID: device.productID)
+        let newProfile = catalog.profile(vendorID: device.vendorID, productID: device.productID)
+        if newProfile != profile { profile = newProfile }
+        if let p = newProfile {
+            p.apply(to: &engine.config)
+            // Vorschläge des Modells nur, solange der Nutzer nichts festgelegt hat
+            let d = UserDefaults.standard
+            if d.object(forKey: "thinPenFunction") == nil { thinPenFunction = p.defaults.thinPen }
+            if d.object(forKey: "thickPenFunction") == nil { thickPenFunction = p.defaults.thickPen }
+            if d.object(forKey: "palmErases") == nil { palmErases = p.defaults.palmErases }
+        }
+        let id = BoardIdentity(modelID: modelID, locationID: device.locationID,
+                               displayVendor: CGDisplayVendorNumber(displayID),
+                               displayModel: CGDisplayModelNumber(displayID),
+                               displaySerial: CGDisplaySerialNumber(displayID))
+        board = id
+        migrateSingleCalibration(to: id)
+        let (cal, source) = book.calibration(for: id, model: newProfile)
+        calibration = cal
+        calibrationSource = source
+        Diag.log.notice("Tafel \(id.key, privacy: .public) · Profil: \(newProfile?.name ?? "keins", privacy: .public) · Kalibrierung: \(String(describing: source), privacy: .public)")
+        updateCalibrationText()
+    }
+
+    /// Frühere einzelne Kalibrierung (vor den Tafelprofilen) der ersten erkannten Tafel zuordnen.
+    private func migrateSingleCalibration(to id: BoardIdentity) {
+        let d = UserDefaults.standard
+        guard let data = d.data(forKey: "calibration"),
+              let cal = try? JSONDecoder().decode(Calibration.self, from: data) else { return }
+        d.removeObject(forKey: "calibration")
+        if cal != .identity, book.entries.isEmpty {
+            book.store(cal, for: id)
+            saveBook()
+        }
+    }
+
+    private func saveBook() {
+        if let data = try? JSONEncoder().encode(book) {
+            UserDefaults.standard.set(data, forKey: "calibrationBook")
+        }
+    }
+
+    private func updateCalibrationText(residual: Int? = nil) {
+        switch calibrationSource {
+        case .board:
+            calibrationText = residual.map { "Für diese Tafel kalibriert · Restabweichung ca. \($0) pt" } ?? "Für diese Tafel kalibriert"
+        case let .model(samples):
+            calibrationText = "Grundkalibrierung des Modells" + (samples > 1 ? " (aus \(samples) Tafeln)" : "")
+        case .none:
+            calibrationText = "Nicht kalibriert"
+        }
+    }
+
+    /// Modellprofil dieser Tafel als Datei – zum Teilen. Enthält keine persönlichen Daten.
+    func exportProfile() {
+        guard let device else { return }
+        let own = board.flatMap { b in book.entries.first { $0.board == b }?.calibration }
+        var p = DeviceProfile.from(config: engine.config, vendorID: device.vendorID, productID: device.productID,
+                                   name: profile?.name ?? statusName, calibration: own)
+        p.notes = profile?.notes
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "\(p.id).json"
+        panel.allowedContentTypes = [.json]
+        panel.message = "Modellprofil speichern – zum Teilen per Mail, AirDrop oder als Beitrag im Kinetic-Repo."
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url, let data = try? p.encoded() else { return }
+        try? data.write(to: url)
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    private var statusName = "Touch-Display"
 
     // MARK: - Daten
 
@@ -205,8 +296,11 @@ final class TouchController: ObservableObject {
         case .searching:
             isConnected = false
             statusText = "Kein Display gefunden – UPDD aktiv?"
-        case let .connected(name, exclusive):
+        case let .connected(name, exclusive, info):
             isConnected = true
+            statusName = name
+            device = info
+            identifyBoard()
             statusText = exclusive ? "Verbunden: \(name)" : "Verbunden (nicht exklusiv): \(name)"
         case let .failed(msg):
             isConnected = false
@@ -286,10 +380,13 @@ final class TouchController: ObservableObject {
         calibrationWindow.close()
     }
 
+    /// Eigene Kalibrierung dieser Tafel verwerfen – danach gilt wieder die Grundkalibrierung des Modells.
     func resetCalibration() {
-        calibration = .identity
-        UserDefaults.standard.removeObject(forKey: "calibration")
-        calibrationText = "Nicht kalibriert"
+        if let board { book.remove(board); saveBook() }
+        let (cal, source) = board.map { book.calibration(for: $0, model: profile) } ?? (.identity, .none)
+        calibration = cal
+        calibrationSource = source
+        updateCalibrationText()
     }
 
     /// `down`: Rohposition, solange Finger/Stift aufliegt; nil beim Loslassen.
@@ -320,10 +417,14 @@ final class TouchController: ObservableObject {
         let errPt = cal.maxError(calibrationSamples) * max(mapping.rect.width, mapping.rect.height)
         Diag.log.notice("Kalibrierung: ax \(cal.ax, privacy: .public) bx \(cal.bx, privacy: .public) ay \(cal.ay, privacy: .public) by \(cal.by, privacy: .public) · Restfehler \(Int(errPt), privacy: .public) pt")
         calibration = cal
-        if let data = try? JSONEncoder().encode(cal) {
+        if let board {
+            book.store(cal, for: board)
+            saveBook()
+            calibrationSource = .board
+        } else if let data = try? JSONEncoder().encode(cal) {
             UserDefaults.standard.set(data, forKey: "calibration")
         }
-        calibrationText = "Kalibriert · Restabweichung ca. \(Int(errPt.rounded())) pt"
+        updateCalibrationText(residual: Int(errPt.rounded()))
         isCalibrating = false
         calibrationWindow.close()
     }
