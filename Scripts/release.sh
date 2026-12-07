@@ -72,10 +72,7 @@ shasum -a 256 "$DMG"
 if (( publish )); then
   TAG="v$VERSION"
   notes=$(mktemp)
-  # Änderungen: der Abschnitt zur Version, sonst der oberste Abschnitt der CHANGELOG.md
-  awk -v v="$VERSION" '
-    /^## / { if (found) exit; if (index($0, v) || !first++) { found = 1; next } }
-    found' CHANGELOG.md > "$notes"
+  Scripts/release-notes.sh "$VERSION" > "$notes"
   echo "▸ GitHub-Release $TAG als Entwurf anlegen"
   gh release create "$TAG" "$DMG" "$ZIP" --draft --title "Kinetic $VERSION" --notes-file "$notes" --target main
   rm -f "$notes"

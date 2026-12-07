@@ -21,8 +21,8 @@ Fester Link auf die jeweils neueste Version (auch für die Projektseite):
 
 ## Eine Version veröffentlichen
 
-1. In `Resources/Info.plist` `CFBundleShortVersionString` erhöhen, in `CHANGELOG.md` einen Abschnitt
-   `## <Version> – …` anlegen.
+1. In `Resources/Info.plist` `CFBundleShortVersionString` erhöhen, in `CHANGELOG.md` und
+   `CHANGELOG.en.md` je einen Abschnitt `## <Version> – …` anlegen.
 2. Bauen, signieren, notarisieren und als Entwurf auf GitHub anlegen:
 
    ```bash
@@ -30,7 +30,9 @@ Fester Link auf die jeweils neueste Version (auch für die Projektseite):
    ```
 
    Ergebnis: `build/release/Kinetic.dmg` (gestempelt) und ein Release-Entwurf `v<Version>` mit den
-   Änderungen aus dem CHANGELOG. Auf GitHub prüfen und veröffentlichen.
+   Änderungen aus dem CHANGELOG – Englisch oben, Deutsch zum Aufklappen (`Scripts/release-notes.sh`).
+   Auf GitHub prüfen und veröffentlichen. Notes eines bestehenden Release erneuern:
+   `Scripts/release-notes.sh <Version> | gh release edit v<Version> --notes-file -`
 
 Nur ausprobieren, ohne Notarisierung: `Scripts/release.sh --local`.
 
