@@ -1,0 +1,293 @@
+// Übersetzt Touch-Frames in Mac-typische Eingaben.
+// Rein zeitgesteuert (Zeitstempel in Sekunden), damit alles ohne Gerät testbar ist.
+
+import Foundation
+
+public struct Point: Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+    public init(_ x: Double, _ y: Double) {
+        self.x = x
+        self.y = y
+    }
+
+    func distance(to o: Point) -> Double { ((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y)).squareRoot() }
+}
+
+public enum InputMode: String, CaseIterable, Sendable {
+    /// Wie ein Trackpad: Tippen = Klick, Halten = Rechtsklick, 2 Finger = Scrollen.
+    case standard
+    /// Zum Schreiben/Zeichnen (z. B. Miro): jeder Strich startet sofort, als Stift mit Druck.
+    case draw
+}
+
+public enum ScrollPhase: Equatable, Sendable { case began, changed, ended }
+public enum MomentumPhase: Equatable, Sendable { case began, changed, ended }
+
+public enum GestureOutput: Equatable, Sendable {
+    /// Positionen in 0…1 bezogen auf das Display, Scroll-Weg ebenfalls in Display-Anteilen.
+    case move(Point)
+    case down(Point, clickCount: Int, pressure: Double)
+    case drag(Point, pressure: Double)
+    case up(Point, clickCount: Int)
+    case rightClick(Point)
+    case scroll(dx: Double, dy: Double, phase: ScrollPhase)
+    case momentum(dx: Double, dy: Double, phase: MomentumPhase)
+}
+
+public struct GestureConfig: Sendable {
+    /// Bewegung (Display-Anteil), ab der aus Tippen Ziehen wird. 0,006 ≈ 12 pt auf 1920 pt Breite.
+    public var slop = 0.006
+    public var holdDuration = 0.55
+    public var twoFingerTapMaxDuration = 0.30
+    public var doubleClickInterval = 0.40
+    public var doubleClickDistance = 0.02
+    /// Schwung: Abnahme der Geschwindigkeit pro Sekunde (0,05 = auf 5 % nach 1 s).
+    public var momentumDecayPerSecond = 0.05
+    /// Unterhalb dieser Geschwindigkeit (Display-Anteile/s) endet der Schwung.
+    public var momentumMinSpeed = 0.02
+    /// Kontakte breiter/höher als dies gelten im Zeichenmodus als Handballen.
+    public var palmSize = 0.06
+    public init() {}
+}
+
+public struct GestureEngine: Sendable {
+    public var mode: InputMode {
+        didSet { if mode != oldValue { pendingReset = true } }
+    }
+    public var config: GestureConfig
+
+    private enum State: Equatable {
+        case idle
+        case pending(id: Int, start: Point, startTime: Double, last: Point)
+        case dragging(id: Int, last: Point)
+        case holdFired(id: Int)
+        case twoFinger(start: Point, startTime: Double, last: Point, lastTime: Double, scrolling: Bool)
+        case drawing(id: Int, last: Point)
+        case waitAllUp
+    }
+
+    private var state: State = .idle
+    private var pendingReset = false
+    private var velocity = (x: 0.0, y: 0.0)
+    private var momentum: (vx: Double, vy: Double, lastTime: Double)?
+    private var lastTap: (time: Double, point: Point, count: Int)?
+
+    public init(mode: InputMode = .standard, config: GestureConfig = GestureConfig()) {
+        self.mode = mode
+        self.config = config
+    }
+
+    /// Verarbeitet einen vollständigen Frame (nur aufliegende Kontakte).
+    public mutating func process(_ contacts: [TouchContact], at time: Double) -> [GestureOutput] {
+        var out: [GestureOutput] = []
+        if pendingReset {
+            out += releaseCurrent()
+            pendingReset = false
+        }
+        var active = contacts.filter(\.tip).sorted { $0.id < $1.id }
+        if mode == .draw {
+            active = active.filter { !isPalm($0) }
+        }
+        if !active.isEmpty, momentum != nil {
+            out.append(.momentum(dx: 0, dy: 0, phase: .ended))
+            momentum = nil
+        }
+        switch mode {
+        case .standard: out += standard(active, time)
+        case .draw: out += draw(active, time)
+        }
+        return out
+    }
+
+    /// Regelmäßig aufrufen (z. B. 120 ×/s): Halten → Rechtsklick und Scroll-Schwung.
+    public mutating func tick(at time: Double) -> [GestureOutput] {
+        var out: [GestureOutput] = []
+        if case let .pending(id, start, startTime, _) = state, time - startTime >= config.holdDuration {
+            out.append(.rightClick(start))
+            state = .holdFired(id: id)
+        }
+        if let m = momentum {
+            let dt = max(0, time - m.lastTime)
+            guard dt > 0 else { return out }
+            let factor = pow(config.momentumDecayPerSecond, dt)
+            let vx = m.vx * factor
+            let vy = m.vy * factor
+            if (vx * vx + vy * vy).squareRoot() < config.momentumMinSpeed {
+                out.append(.momentum(dx: 0, dy: 0, phase: .ended))
+                momentum = nil
+            } else {
+                out.append(.momentum(dx: vx * dt, dy: vy * dt, phase: .changed))
+                momentum = (vx, vy, time)
+            }
+        }
+        return out
+    }
+
+    public var isMomentumActive: Bool { momentum != nil }
+
+    // MARK: - Standard (Trackpad-artig)
+
+    private mutating func standard(_ active: [TouchContact], _ time: Double) -> [GestureOutput] {
+        let first = active.first.map { Point($0.x, $0.y) }
+        switch state {
+        case .idle:
+            if active.count >= 2 {
+                return beginTwoFinger(active, time)
+            }
+            if let p = first, let c = active.first {
+                state = .pending(id: c.id, start: p, startTime: time, last: p)
+                return [.move(p)]
+            }
+            return []
+
+        case let .pending(id, start, startTime, _):
+            if active.count >= 2 {
+                return beginTwoFinger(active, startTime)
+            }
+            guard let c = active.first(where: { $0.id == id }) else {
+                // Losgelassen vor Ablauf der Haltezeit → Klick
+                let count = nextClickCount(at: start, time: time)
+                state = active.isEmpty ? .idle : .waitAllUp
+                return [.down(start, clickCount: count, pressure: 1), .up(start, clickCount: count)]
+            }
+            let p = Point(c.x, c.y)
+            if p.distance(to: start) > config.slop {
+                state = .dragging(id: id, last: p)
+                lastTap = nil
+                return [.down(start, clickCount: 1, pressure: 1), .drag(p, pressure: 1)]
+            }
+            state = .pending(id: id, start: start, startTime: startTime, last: p)
+            return []
+
+        case let .dragging(id, last):
+            guard let c = active.first(where: { $0.id == id }) else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                return [.up(last, clickCount: 1)]
+            }
+            let p = Point(c.x, c.y)
+            state = .dragging(id: id, last: p)
+            return p == last ? [] : [.drag(p, pressure: 1)]
+
+        case .holdFired:
+            if active.isEmpty { state = .idle }
+            return []
+
+        case let .twoFinger(start, startTime, last, lastTime, scrolling):
+            guard active.count >= 2 else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                if scrolling {
+                    var out: [GestureOutput] = [.scroll(dx: 0, dy: 0, phase: .ended)]
+                    let speed = (velocity.x * velocity.x + velocity.y * velocity.y).squareRoot()
+                    if speed >= config.momentumMinSpeed {
+                        momentum = (velocity.x, velocity.y, time)
+                        out.append(.momentum(dx: 0, dy: 0, phase: .began))
+                    }
+                    return out
+                }
+                if time - startTime <= config.twoFingerTapMaxDuration {
+                    return [.rightClick(start)]
+                }
+                return []
+            }
+            let c = centroid(active)
+            if !scrolling {
+                guard c.distance(to: start) > config.slop else { return [] }
+                velocity = (0, 0)
+                state = .twoFinger(start: start, startTime: startTime, last: c, lastTime: time, scrolling: true)
+                return [.scroll(dx: c.x - start.x, dy: c.y - start.y, phase: .began)]
+            }
+            let dx = c.x - last.x
+            let dy = c.y - last.y
+            let dt = time - lastTime
+            if dt > 0 {
+                // Geglättete Geschwindigkeit für den Schwung nach dem Loslassen
+                let a = 0.4
+                velocity = (velocity.x * (1 - a) + dx / dt * a, velocity.y * (1 - a) + dy / dt * a)
+            }
+            state = .twoFinger(start: start, startTime: startTime, last: c, lastTime: time, scrolling: true)
+            return dx == 0 && dy == 0 ? [] : [.scroll(dx: dx, dy: dy, phase: .changed)]
+
+        case .drawing:
+            // Moduswechsel mitten im Strich wird über releaseCurrent abgefangen
+            state = .waitAllUp
+            return []
+
+        case .waitAllUp:
+            if active.isEmpty { state = .idle }
+            return []
+        }
+    }
+
+    private mutating func beginTwoFinger(_ active: [TouchContact], _ startTime: Double) -> [GestureOutput] {
+        let c = centroid(active)
+        state = .twoFinger(start: c, startTime: startTime, last: c, lastTime: startTime, scrolling: false)
+        // Zeiger unter die Finger, damit das richtige Fenster scrollt
+        return [.move(c)]
+    }
+
+    // MARK: - Zeichnen
+
+    private mutating func draw(_ active: [TouchContact], _ time: Double) -> [GestureOutput] {
+        switch state {
+        case .idle:
+            guard let c = active.first else { return [] }
+            let p = Point(c.x, c.y)
+            state = .drawing(id: c.id, last: p)
+            return [.move(p), .down(p, clickCount: 1, pressure: c.pressure ?? 1)]
+        case let .drawing(id, last):
+            guard let c = active.first(where: { $0.id == id }) else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                return [.up(last, clickCount: 1)]
+            }
+            let p = Point(c.x, c.y)
+            state = .drawing(id: id, last: p)
+            return [.drag(p, pressure: c.pressure ?? 1)]
+        case .waitAllUp, .holdFired:
+            if active.isEmpty { state = .idle }
+            return []
+        default:
+            state = active.isEmpty ? .idle : .waitAllUp
+            return []
+        }
+    }
+
+    // MARK: - Hilfen
+
+    /// Beendet eine laufende Aktion sauber (z. B. beim Umschalten des Modus).
+    private mutating func releaseCurrent() -> [GestureOutput] {
+        defer { state = .waitAllUp }
+        switch state {
+        case let .dragging(_, last), let .drawing(_, last):
+            return [.up(last, clickCount: 1)]
+        case let .twoFinger(_, _, _, _, scrolling) where scrolling:
+            return [.scroll(dx: 0, dy: 0, phase: .ended)]
+        case .idle:
+            defer { state = .idle }
+            return []
+        default:
+            return []
+        }
+    }
+
+    private func isPalm(_ c: TouchContact) -> Bool {
+        (c.width ?? 0) > config.palmSize || (c.height ?? 0) > config.palmSize
+    }
+
+    private func centroid(_ contacts: [TouchContact]) -> Point {
+        let two = contacts.prefix(2)
+        let n = Double(two.count)
+        return Point(two.reduce(0) { $0 + $1.x } / n, two.reduce(0) { $0 + $1.y } / n)
+    }
+
+    private mutating func nextClickCount(at p: Point, time: Double) -> Int {
+        var count = 1
+        if let last = lastTap,
+           time - last.time <= config.doubleClickInterval,
+           p.distance(to: last.point) <= config.doubleClickDistance {
+            count = min(last.count + 1, 3)
+        }
+        lastTap = (time, p, count)
+        return count
+    }
+}
