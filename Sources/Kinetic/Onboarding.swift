@@ -227,6 +227,17 @@ struct OnboardingView: View {
     // MARK: Fußzeile
 
     private var footer: some View {
+        VStack(alignment: .trailing, spacing: 18) {
+            if page == pages.last {
+                Toggle("Mit dem Mac starten", isOn: $controller.launchAtLogin)
+                    .toggleStyle(BauhausCheckbox())
+                    .fixedSize()
+            }
+            footerButtons
+        }
+    }
+
+    private var footerButtons: some View {
         HStack(spacing: 18) {
             HStack(spacing: 8) {
                 ForEach(pages, id: \.self) { p in
@@ -258,6 +269,31 @@ struct OnboardingView: View {
 
     private func go(to p: Page) {
         withAnimation(.spring(duration: 0.5)) { page = p }
+    }
+}
+
+/// Ankreuzfeld im Bauhaus-Stil: Quadrat mit Tuschrand, angekreuzt gelb gefüllt.
+private struct BauhausCheckbox: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: 10) {
+                Rectangle()
+                    .fill(configuration.isOn ? Bauhaus.yellow : Color.clear)
+                    .frame(width: 24, height: 24)
+                    .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
+                    .overlay {
+                        if configuration.isOn {
+                            Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(Bauhaus.black)
+                        }
+                    }
+                configuration.label
+                    .font(Bauhaus.heading(17))
+                    .foregroundStyle(Bauhaus.ink)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(configuration.isOn ? [.isSelected] : [])
     }
 }
 

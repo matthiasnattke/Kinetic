@@ -3,6 +3,7 @@ import ApplicationServices
 import Combine
 import IOKit.hid
 import KineticCore
+import ServiceManagement
 
 /// Verbindet Gerät, Gesten-Engine und Ereignis-Ausgabe; Zustand für die Menüleiste.
 @MainActor
@@ -14,6 +15,14 @@ final class TouchController: ObservableObject {
         }
     }
     @Published var isEnabled = true
+    /// Kinetic beim Anmelden am Mac starten (Anmeldeobjekt, auch in der Sandbox erlaubt)
+    @Published var launchAtLogin = TouchController.loginItemOn {
+        didSet {
+            guard launchAtLogin != oldValue, !syncingLoginItem else { return }
+            setLaunchAtLogin(launchAtLogin)
+        }
+    }
+    private var syncingLoginItem = false
     /// SpaceMouse: was die Kappe und die Tasten tun
     @Published var spaceMouse: SpaceMouseConfig {
         didSet {
@@ -172,6 +181,24 @@ final class TouchController: ObservableObject {
     }
 
     // MARK: - Berechtigungen
+
+    private static var loginItemOn: Bool {
+        let s = SMAppService.mainApp.status
+        return s == .enabled || s == .requiresApproval
+    }
+
+    private func setLaunchAtLogin(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            Diag.log.error("Anmeldeobjekt: \(error.localizedDescription, privacy: .public)")
+        }
+        // Hat der Nutzer Kinetic unter Anmeldeobjekte abgeschaltet, muss er es dort selbst erlauben
+        if on, SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+        syncingLoginItem = true
+        launchAtLogin = Self.loginItemOn
+        syncingLoginItem = false
+    }
 
     func refreshPermissions() {
         let input = IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted

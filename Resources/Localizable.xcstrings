@@ -24456,112 +24456,10 @@
     },
     "Für dieses Modell gibt es noch kein Profil. Schick es per Mail – andere mit derselben Tafel profitieren davon." : {
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There is no profile for this model yet. Send it by mail – others with the same board will benefit."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il n’existe pas encore de profil pour ce modèle. Envoyez-le par e-mail – d’autres personnes avec le même tableau en profiteront."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no hay un perfil para este modelo. Envíalo por correo: otras personas con la misma pizarra se beneficiarán."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non esiste ancora un profilo per questo modello. Invialo via e-mail: chi ha la stessa lavagna ne trarrà vantaggio."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não há um perfil para este modelo. Envie-o por e-mail – outras pessoas com a mesma lousa vão se beneficiar."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não existe um perfil para este modelo. Envie-o por e-mail – outras pessoas com o mesmo quadro vão beneficiar."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er is nog geen profiel voor dit model. Stuur het per mail – anderen met hetzelfde bord hebben er baat bij."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der findes endnu ingen profil til denne model. Send den via mail – andre med samme tavle får glæde af den."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det finns ännu ingen profil för den här modellen. Skicka den via mejl – andra med samma tavla får nytta av den."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det finnes ingen profil for denne modellen ennå. Send den via e-post – andre med samme tavle får nytte av den."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tälle mallille ei ole vielä profiilia. Lähetä se sähköpostilla – muut saman taulun käyttäjät hyötyvät siitä."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dla tego modelu nie ma jeszcze profilu. Wyślij go e-mailem – skorzystają na tym inni z tą samą tablicą."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pro tento model zatím neexistuje profil. Pošli ho e-mailem – ostatní se stejnou tabulí z něj budou mít užitek."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pre tento model zatiaľ neexistuje profil. Pošli ho e-mailom – ostatní s rovnakou tabuľou z neho budú mať úžitok."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Za ta model še ni profila. Pošlji ga po e-pošti – drugi z enako tablo bodo imeli korist."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Za ovaj model još nema profila. Pošalji ga e-poštom – drugi s istom pločom imat će koristi."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ehhez a modellhez még nincs profil. Küldd el e-mailben – mások is hasznát veszik ugyanazzal a táblával."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nu există încă un profil pentru acest model. Trimite-l prin e-mail – alții cu aceeași tablă vor beneficia."
+            "value" : "ما من ملف تعريف لهذا الطراز بعد. أرسله عبر البريد – سيستفيد منه الآخرون الذين لديهم اللوحة نفسها."
           }
         },
         "bg" : {
@@ -24570,16 +24468,22 @@
             "value" : "За този модел все още няма профил. Изпрати го по имейл – другите със същата дъска ще имат полза."
           }
         },
-        "ru" : {
+        "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для этой модели пока нет профиля. Отправьте его по почте – это поможет другим с такой же доской."
+            "value" : "Encara no hi ha cap perfil per a aquest model. Envia’l per correu: altres persones amb la mateixa pissarra en trauran profit."
           }
         },
-        "uk" : {
+        "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для цієї моделі ще немає профілю. Надішліть його поштою – це допоможе іншим із такою самою дошкою."
+            "value" : "Pro tento model zatím neexistuje profil. Pošli ho e-mailem – ostatní se stejnou tabulí z něj budou mít užitek."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der findes endnu ingen profil til denne model. Send den via mail – andre med samme tavle får glæde af den."
           }
         },
         "el" : {
@@ -24588,10 +24492,16 @@
             "value" : "Δεν υπάρχει ακόμη προφίλ για αυτό το μοντέλο. Στείλε το μέσω email – θα ωφεληθούν και άλλοι με τον ίδιο πίνακα."
           }
         },
-        "tr" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu model için henüz bir profil yok. E-postayla gönder – aynı tahtayı kullanan başkaları da yararlanır."
+            "value" : "There is no profile for this model yet. Send it by mail – others with the same board will benefit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay un perfil para este modelo. Envíalo por correo: otras personas con la misma pizarra se beneficiarán."
           }
         },
         "et" : {
@@ -24600,40 +24510,22 @@
             "value" : "Selle mudeli jaoks pole veel profiili. Saada see e-postiga – sama tahvliga teised saavad sellest kasu."
           }
         },
-        "lv" : {
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šim modelim vēl nav profila. Nosūti to pa e-pastu – citi ar tādu pašu tāfeli no tā iegūs."
+            "value" : "Tälle mallille ei ole vielä profiilia. Lähetä se sähköpostilla – muut saman taulun käyttäjät hyötyvät siitä."
           }
         },
-        "lt" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šiam modeliui dar nėra profilio. Išsiųsk jį el. paštu – kiti su ta pačia lenta turės naudos."
+            "value" : "Il n’existe pas encore de profil pour ce modèle. Envoyez-le par e-mail – d’autres personnes avec le même tableau en profiteront."
           }
         },
         "ga" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Níl próifíl don mhúnla seo fós. Seol trí ríomhphost í – bainfidh daoine eile a bhfuil an clár céanna acu tairbhe aisti."
-          }
-        },
-        "mt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Għad m’hemmx profil għal dan il-mudell. Ibagħtu bil-posta elettronika – oħrajn bl-istess bord jibbenefikaw."
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encara no hi ha cap perfil per a aquest model. Envia’l per correu: altres persones amb la mateixa pissarra en trauran profit."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ما من ملف تعريف لهذا الطراز بعد. أرسله عبر البريد – سيستفيد منه الآخرون الذين لديهم اللوحة نفسها."
           }
         },
         "he" : {
@@ -24648,16 +24540,16 @@
             "value" : "इस मॉडल के लिए अभी कोई प्रोफ़ाइल नहीं है। इसे मेल से भेजें – उसी बोर्ड वाले दूसरों को फ़ायदा होगा।"
           }
         },
-        "th" : {
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ยังไม่มีโปรไฟล์สำหรับรุ่นนี้ ส่งทางอีเมล – คนอื่นที่ใช้กระดานเดียวกันจะได้ประโยชน์"
+            "value" : "Za ovaj model još nema profila. Pošalji ga e-poštom – drugi s istom pločom imat će koristi."
           }
         },
-        "vi" : {
+        "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa có hồ sơ cho mẫu này. Hãy gửi qua email – những người dùng cùng bảng sẽ được hưởng lợi."
+            "value" : "Ehhez a modellhez még nincs profil. Küldd el e-mailben – mások is hasznát veszik ugyanazzal a táblával."
           }
         },
         "id" : {
@@ -24666,10 +24558,10 @@
             "value" : "Belum ada profil untuk model ini. Kirim lewat email – orang lain dengan papan yang sama akan terbantu."
           }
         },
-        "ms" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belum ada profil untuk model ini. Hantarkannya melalui e-mel – orang lain dengan papan yang sama akan mendapat manfaat."
+            "value" : "Non esiste ancora un profilo per questo modello. Invialo via e-mail: chi ha la stessa lavagna ne trarrà vantaggio."
           }
         },
         "ja" : {
@@ -24682,6 +24574,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 모델의 프로파일이 아직 없습니다. 메일로 보내면 같은 보드를 쓰는 다른 사람에게 도움이 됩니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šiam modeliui dar nėra profilio. Išsiųsk jį el. paštu – kiti su ta pačia lenta turės naudos."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šim modelim vēl nav profila. Nosūti to pa e-pastu – citi ar tādu pašu tāfeli no tā iegūs."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada profil untuk model ini. Hantarkannya melalui e-mel – orang lain dengan papan yang sama akan mendapat manfaat."
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Għad m’hemmx profil għal dan il-mudell. Ibagħtu bil-posta elettronika – oħrajn bl-istess bord jibbenefikaw."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finnes ingen profil for denne modellen ennå. Send den via e-post – andre med samme tavle får nytte av den."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is nog geen profiel voor dit model. Stuur het per mail – anderen met hetzelfde bord hebben er baat bij."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla tego modelu nie ma jeszcze profilu. Wyślij go e-mailem – skorzystają na tym inni z tą samą tablicą."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há um perfil para este modelo. Envie-o por e-mail – outras pessoas com a mesma lousa vão se beneficiar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não existe um perfil para este modelo. Envie-o por e-mail – outras pessoas com o mesmo quadro vão beneficiar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu există încă un profil pentru acest model. Trimite-l prin e-mail – alții cu aceeași tablă vor beneficia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этой модели пока нет профиля. Отправьте его по почте – это поможет другим с такой же доской."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre tento model zatiaľ neexistuje profil. Pošli ho e-mailom – ostatní s rovnakou tabuľou z neho budú mať úžitok."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za ta model še ni profila. Pošlji ga po e-pošti – drugi z enako tablo bodo imeli korist."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns ännu ingen profil för den här modellen. Skicka den via mejl – andra med samma tavla får nytta av den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีโปรไฟล์สำหรับรุ่นนี้ ส่งทางอีเมล – คนอื่นที่ใช้กระดานเดียวกันจะได้ประโยชน์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu model için henüz bir profil yok. E-postayla gönder – aynı tahtayı kullanan başkaları da yararlanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для цієї моделі ще немає профілю. Надішліть його поштою – це допоможе іншим із такою самою дошкою."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có hồ sơ cho mẫu này. Hãy gửi qua email – những người dùng cùng bảng sẽ được hưởng lợi."
           }
         },
         "zh-Hans" : {
@@ -27140,118 +27140,10 @@
     },
     "Hallo Matthias,\n\nanbei das Modellprofil meiner Tafel für Kinetic. Es enthält nur Kontaktbreiten, Zeiten und die Kalibrierung – keine persönlichen Daten. Das Profil darf gemeinfrei (CC0) ins Kinetic-Repo.\n\nDisplay: %@\nKinetic: %@\n" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Hallo Matthias,\n\nanbei das Modellprofil meiner Tafel für Kinetic. Es enthält nur Kontaktbreiten, Zeiten und die Kalibrierung – keine persönlichen Daten. Das Profil darf gemeinfrei (CC0) ins Kinetic-Repo.\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hi Matthias,\n\nAttached is the model profile of my board for Kinetic. It only contains contact widths, timings and the calibration – no personal data. The profile may go into the Kinetic repo as public domain (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonjour Matthias,\n\nVoici en pièce jointe le profil de modèle de mon tableau pour Kinetic. Il ne contient que les largeurs de contact, les délais et le calibrage – aucune donnée personnelle. Le profil peut être versé dans le dépôt Kinetic dans le domaine public (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hola Matthias,\n\nAdjunto el perfil de modelo de mi pizarra para Kinetic. Solo contiene anchos de contacto, tiempos y la calibración, ningún dato personal. El perfil puede añadirse al repositorio de Kinetic como dominio público (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciao Matthias,\n\nIn allegato il profilo modello della mia lavagna per Kinetic. Contiene solo larghezze di contatto, tempi e la calibrazione, nessun dato personale. Il profilo può entrare nel repository di Kinetic come pubblico dominio (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olá Matthias,\n\nSegue em anexo o perfil de modelo da minha lousa para o Kinetic. Ele contém apenas larguras de contato, tempos e a calibração – nenhum dado pessoal. O perfil pode entrar no repositório do Kinetic como domínio público (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olá Matthias,\n\nSegue em anexo o perfil de modelo do meu quadro para o Kinetic. Contém apenas larguras de contacto, tempos e a calibração – nenhum dado pessoal. O perfil pode entrar no repositório do Kinetic como domínio público (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hallo Matthias,\n\nIn de bijlage het modelprofiel van mijn bord voor Kinetic. Het bevat alleen contactbreedtes, tijden en de kalibratie – geen persoonsgegevens. Het profiel mag als publiek domein (CC0) in de Kinetic-repository.\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hej Matthias,\n\nVedhæftet er modelprofilen for min tavle til Kinetic. Den indeholder kun kontaktbredder, tider og kalibreringen – ingen personoplysninger. Profilen må komme i Kinetic-repoet som public domain (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hej Matthias,\n\nBifogat är modellprofilen för min tavla till Kinetic. Den innehåller bara kontaktbredder, tider och kalibreringen – inga personuppgifter. Profilen får läggas i Kinetic-repot som allmän egendom (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hei Matthias,\n\nVedlagt er modellprofilen for tavlen min til Kinetic. Den inneholder bare kontaktbredder, tider og kalibreringen – ingen personopplysninger. Profilen kan legges i Kinetic-repoet som allemannseie (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hei Matthias,\n\nLiitteenä on taulun malliprofiili Kineticiä varten. Se sisältää vain kosketusleveydet, ajat ja kalibroinnin – ei henkilötietoja. Profiilin saa lisätä Kinetic-repoon vapaasti käytettäväksi (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cześć Matthias,\n\nW załączniku profil modelu mojej tablicy dla Kinetic. Zawiera tylko szerokości dotyku, czasy i kalibrację – żadnych danych osobowych. Profil może trafić do repozytorium Kinetic jako domena publiczna (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahoj Matthias,\n\nV příloze posílám profil modelu své tabule pro Kinetic. Obsahuje jen šířky dotyku, časy a kalibraci – žádné osobní údaje. Profil smí být v repozitáři Kinetic jako volné dílo (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahoj Matthias,\n\nV prílohe posielam profil modelu svojej tabule pre Kinetic. Obsahuje len šírky dotyku, časy a kalibráciu – žiadne osobné údaje. Profil môže byť v repozitári Kinetic ako voľné dielo (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Živjo Matthias,\n\nV prilogi je profil modela moje table za Kinetic. Vsebuje samo širine dotika, čase in kalibracijo – nobenih osebnih podatkov. Profil lahko gre v repozitorij Kinetic kot javna last (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bok Matthias,\n\nU privitku je profil modela moje ploče za Kinetic. Sadrži samo širine dodira, vremena i kalibraciju – nikakve osobne podatke. Profil smije ući u Kinetic repozitorij kao javno dobro (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szia Matthias,\n\nMellékelve küldöm a táblám Kinetic-modellprofilját. Csak érintési szélességeket, időzítéseket és a kalibrációt tartalmazza – személyes adatot nem. A profil közkincsként (CC0) bekerülhet a Kinetic-tárolóba.\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salut Matthias,\n\nAtașat găsești profilul de model al tablei mele pentru Kinetic. Conține doar lățimi de contact, timpi și calibrarea – nicio dată personală. Profilul poate intra în depozitul Kinetic ca domeniu public (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "مرحبًا Matthias,\n\nمرفق ملف تعريف طراز لوحتي لتطبيق Kinetic. لا يحتوي إلا على عروض اللمس والتوقيتات والمعايرة – ولا أي بيانات شخصية. يمكن إضافة الملف إلى مستودع Kinetic كملكية عامة (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "bg" : {
@@ -27260,16 +27152,28 @@
             "value" : "Здравей Matthias,\n\nПрилагам профила на модела на моята дъска за Kinetic. Съдържа само ширини на докосване, времена и калибрирането – никакви лични данни. Профилът може да влезе в хранилището на Kinetic като обществено достояние (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "ru" : {
+        "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Здравствуйте Matthias,\n\nВо вложении профиль модели моей доски для Kinetic. Он содержит только ширину касаний, тайминги и калибровку – никаких личных данных. Профиль можно добавить в репозиторий Kinetic как общественное достояние (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Hola Matthias,\n\nAdjunto el perfil de model de la meva pissarra per al Kinetic. Només conté amplades de contacte, temps i el calibratge, cap dada personal. El perfil pot entrar al repositori del Kinetic com a domini públic (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "uk" : {
+        "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вітаю Matthias,\n\nУ вкладенні профіль моделі моєї дошки для Kinetic. Він містить лише ширину дотиків, часові параметри й калібрування – жодних особистих даних. Профіль можна додати до репозиторію Kinetic як суспільне надбання (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Ahoj Matthias,\n\nV příloze posílám profil modelu své tabule pro Kinetic. Obsahuje jen šířky dotyku, časy a kalibraci – žádné osobní údaje. Profil smí být v repozitáři Kinetic jako volné dílo (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hej Matthias,\n\nVedhæftet er modelprofilen for min tavle til Kinetic. Den indeholder kun kontaktbredder, tider og kalibreringen – ingen personoplysninger. Profilen må komme i Kinetic-repoet som public domain (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hallo Matthias,\n\nanbei das Modellprofil meiner Tafel für Kinetic. Es enthält nur Kontaktbreiten, Zeiten und die Kalibrierung – keine persönlichen Daten. Das Profil darf gemeinfrei (CC0) ins Kinetic-Repo.\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "el" : {
@@ -27278,10 +27182,16 @@
             "value" : "Γεια σου Matthias,\n\nΕπισυνάπτω το προφίλ μοντέλου του πίνακά μου για το Kinetic. Περιέχει μόνο πλάτη επαφής, χρόνους και τη βαθμονόμηση – κανένα προσωπικό δεδομένο. Το προφίλ μπορεί να μπει στο αποθετήριο του Kinetic ως κοινό κτήμα (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "tr" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merhaba Matthias,\n\nEkte, tahtamın Kinetic için model profili var. Yalnızca temas genişliklerini, süreleri ve kalibrasyonu içerir – kişisel veri yok. Profil kamu malı (CC0) olarak Kinetic deposuna eklenebilir.\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Hi Matthias,\n\nAttached is the model profile of my board for Kinetic. It only contains contact widths, timings and the calibration – no personal data. The profile may go into the Kinetic repo as public domain (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola Matthias,\n\nAdjunto el perfil de modelo de mi pizarra para Kinetic. Solo contiene anchos de contacto, tiempos y la calibración, ningún dato personal. El perfil puede añadirse al repositorio de Kinetic como dominio público (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "et" : {
@@ -27290,40 +27200,22 @@
             "value" : "Tere Matthias,\n\nManuses on minu tahvli mudeliprofiil Kineticu jaoks. See sisaldab ainult puutelaiusi, aegu ja kalibreerimist – isikuandmeid mitte. Profiili võib lisada Kineticu hoidlasse avaliku omandina (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "lv" : {
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sveiki Matthias,\n\nPielikumā ir manas tāfeles modeļa profils Kinetic. Tas satur tikai pieskāriena platumus, laikus un kalibrēšanu – nekādus personas datus. Profils drīkst nonākt Kinetic repozitorijā kā publiskais īpašums (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Hei Matthias,\n\nLiitteenä on taulun malliprofiili Kineticiä varten. Se sisältää vain kosketusleveydet, ajat ja kalibroinnin – ei henkilötietoja. Profiilin saa lisätä Kinetic-repoon vapaasti käytettäväksi (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "lt" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Labas Matthias,\n\nPrisegu savo lentos modelio profilį Kinetic programai. Jame yra tik prisilietimo pločiai, laikai ir kalibravimas – jokių asmens duomenų. Profilis gali patekti į Kinetic saugyklą kaip vieša nuosavybė (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Bonjour Matthias,\n\nVoici en pièce jointe le profil de modèle de mon tableau pour Kinetic. Il ne contient que les largeurs de contact, les délais et le calibrage – aucune donnée personnelle. Le profil peut être versé dans le dépôt Kinetic dans le domaine public (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "ga" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dia duit Matthias,\n\nTá próifíl mhúnla mo chláir do Kinetic ceangailte. Níl ann ach leithid teagmhála, amanna agus an calabrú – gan aon sonraí pearsanta. Is féidir an phróifíl a chur i stór Kinetic san fhearann poiblí (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "mt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonġu Matthias,\n\nMehmuż hemm il-profil tal-mudell tal-bord tiegħi għal Kinetic. Fih biss il-wisgħat tal-mess, il-ħinijiet u l-kalibrazzjoni – l-ebda data personali. Il-profil jista’ jidħol fir-repożitorju ta’ Kinetic bħala dominju pubbliku (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hola Matthias,\n\nAdjunto el perfil de model de la meva pissarra per al Kinetic. Només conté amplades de contacte, temps i el calibratge, cap dada personal. El perfil pot entrar al repositori del Kinetic com a domini públic (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مرحبًا Matthias,\n\nمرفق ملف تعريف طراز لوحتي لتطبيق Kinetic. لا يحتوي إلا على عروض اللمس والتوقيتات والمعايرة – ولا أي بيانات شخصية. يمكن إضافة الملف إلى مستودع Kinetic كملكية عامة (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "he" : {
@@ -27338,16 +27230,16 @@
             "value" : "नमस्ते Matthias,\n\nKinetic के लिए मेरे बोर्ड की मॉडल प्रोफ़ाइल संलग्न है। इसमें केवल स्पर्श की चौड़ाई, समय और कैलिब्रेशन है – कोई निजी डेटा नहीं। यह प्रोफ़ाइल सार्वजनिक डोमेन (CC0) के रूप में Kinetic रिपॉज़िटरी में जा सकती है।\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "th" : {
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สวัสดี Matthias,\n\nแนบโปรไฟล์รุ่นของกระดานของฉันสำหรับ Kinetic มาด้วย มีเพียงความกว้างของการสัมผัส เวลา และการปรับเทียบ – ไม่มีข้อมูลส่วนตัว นำโปรไฟล์นี้ไปไว้ในคลัง Kinetic เป็นสาธารณสมบัติ (CC0) ได้\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Bok Matthias,\n\nU privitku je profil modela moje ploče za Kinetic. Sadrži samo širine dodira, vremena i kalibraciju – nikakve osobne podatke. Profil smije ući u Kinetic repozitorij kao javno dobro (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "vi" : {
+        "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xin chào Matthias,\n\nĐính kèm là hồ sơ mẫu của bảng của tôi cho Kinetic. Nó chỉ chứa độ rộng chạm, thời gian và hiệu chỉnh – không có dữ liệu cá nhân. Hồ sơ có thể được đưa vào kho Kinetic dưới dạng phạm vi công cộng (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Szia Matthias,\n\nMellékelve küldöm a táblám Kinetic-modellprofilját. Csak érintési szélességeket, időzítéseket és a kalibrációt tartalmazza – személyes adatot nem. A profil közkincsként (CC0) bekerülhet a Kinetic-tárolóba.\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "id" : {
@@ -27356,10 +27248,10 @@
             "value" : "Halo Matthias,\n\nTerlampir profil model papan saya untuk Kinetic. Isinya hanya lebar sentuhan, waktu, dan kalibrasi – tanpa data pribadi. Profil ini boleh masuk ke repositori Kinetic sebagai domain publik (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
-        "ms" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai Matthias,\n\nDilampirkan profil model papan saya untuk Kinetic. Ia hanya mengandungi lebar sentuhan, masa dan penentukuran – tiada data peribadi. Profil ini boleh dimasukkan ke dalam repositori Kinetic sebagai domain awam (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+            "value" : "Ciao Matthias,\n\nIn allegato il profilo modello della mia lavagna per Kinetic. Contiene solo larghezze di contatto, tempi e la calibrazione, nessun dato personale. Il profilo può entrare nel repository di Kinetic come pubblico dominio (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "ja" : {
@@ -27372,6 +27264,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "안녕하세요 Matthias,\n\nKinetic용 제 보드의 모델 프로파일을 첨부합니다. 터치 폭, 타이밍, 보정만 들어 있으며 개인 데이터는 없습니다. 이 프로파일은 퍼블릭 도메인(CC0)으로 Kinetic 저장소에 넣어도 됩니다.\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labas Matthias,\n\nPrisegu savo lentos modelio profilį Kinetic programai. Jame yra tik prisilietimo pločiai, laikai ir kalibravimas – jokių asmens duomenų. Profilis gali patekti į Kinetic saugyklą kaip vieša nuosavybė (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveiki Matthias,\n\nPielikumā ir manas tāfeles modeļa profils Kinetic. Tas satur tikai pieskāriena platumus, laikus un kalibrēšanu – nekādus personas datus. Profils drīkst nonākt Kinetic repozitorijā kā publiskais īpašums (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai Matthias,\n\nDilampirkan profil model papan saya untuk Kinetic. Ia hanya mengandungi lebar sentuhan, masa dan penentukuran – tiada data peribadi. Profil ini boleh dimasukkan ke dalam repositori Kinetic sebagai domain awam (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonġu Matthias,\n\nMehmuż hemm il-profil tal-mudell tal-bord tiegħi għal Kinetic. Fih biss il-wisgħat tal-mess, il-ħinijiet u l-kalibrazzjoni – l-ebda data personali. Il-profil jista’ jidħol fir-repożitorju ta’ Kinetic bħala dominju pubbliku (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hei Matthias,\n\nVedlagt er modellprofilen for tavlen min til Kinetic. Den inneholder bare kontaktbredder, tider og kalibreringen – ingen personopplysninger. Profilen kan legges i Kinetic-repoet som allemannseie (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo Matthias,\n\nIn de bijlage het modelprofiel van mijn bord voor Kinetic. Het bevat alleen contactbreedtes, tijden en de kalibratie – geen persoonsgegevens. Het profiel mag als publiek domein (CC0) in de Kinetic-repository.\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cześć Matthias,\n\nW załączniku profil modelu mojej tablicy dla Kinetic. Zawiera tylko szerokości dotyku, czasy i kalibrację – żadnych danych osobowych. Profil może trafić do repozytorium Kinetic jako domena publiczna (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olá Matthias,\n\nSegue em anexo o perfil de modelo da minha lousa para o Kinetic. Ele contém apenas larguras de contato, tempos e a calibração – nenhum dado pessoal. O perfil pode entrar no repositório do Kinetic como domínio público (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olá Matthias,\n\nSegue em anexo o perfil de modelo do meu quadro para o Kinetic. Contém apenas larguras de contacto, tempos e a calibração – nenhum dado pessoal. O perfil pode entrar no repositório do Kinetic como domínio público (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salut Matthias,\n\nAtașat găsești profilul de model al tablei mele pentru Kinetic. Conține doar lățimi de contact, timpi și calibrarea – nicio dată personală. Profilul poate intra în depozitul Kinetic ca domeniu public (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здравствуйте Matthias,\n\nВо вложении профиль модели моей доски для Kinetic. Он содержит только ширину касаний, тайминги и калибровку – никаких личных данных. Профиль можно добавить в репозиторий Kinetic как общественное достояние (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahoj Matthias,\n\nV prílohe posielam profil modelu svojej tabule pre Kinetic. Obsahuje len šírky dotyku, časy a kalibráciu – žiadne osobné údaje. Profil môže byť v repozitári Kinetic ako voľné dielo (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živjo Matthias,\n\nV prilogi je profil modela moje table za Kinetic. Vsebuje samo širine dotika, čase in kalibracijo – nobenih osebnih podatkov. Profil lahko gre v repozitorij Kinetic kot javna last (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hej Matthias,\n\nBifogat är modellprofilen för min tavla till Kinetic. Den innehåller bara kontaktbredder, tider och kalibreringen – inga personuppgifter. Profilen får läggas i Kinetic-repot som allmän egendom (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สวัสดี Matthias,\n\nแนบโปรไฟล์รุ่นของกระดานของฉันสำหรับ Kinetic มาด้วย มีเพียงความกว้างของการสัมผัส เวลา และการปรับเทียบ – ไม่มีข้อมูลส่วนตัว นำโปรไฟล์นี้ไปไว้ในคลัง Kinetic เป็นสาธารณสมบัติ (CC0) ได้\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merhaba Matthias,\n\nEkte, tahtamın Kinetic için model profili var. Yalnızca temas genişliklerini, süreleri ve kalibrasyonu içerir – kişisel veri yok. Profil kamu malı (CC0) olarak Kinetic deposuna eklenebilir.\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вітаю Matthias,\n\nУ вкладенні профіль моделі моєї дошки для Kinetic. Він містить лише ширину дотиків, часові параметри й калібрування – жодних особистих даних. Профіль можна додати до репозиторію Kinetic як суспільне надбання (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xin chào Matthias,\n\nĐính kèm là hồ sơ mẫu của bảng của tôi cho Kinetic. Nó chỉ chứa độ rộng chạm, thời gian và hiệu chỉnh – không có dữ liệu cá nhân. Hồ sơ có thể được đưa vào kho Kinetic dưới dạng phạm vi công cộng (CC0).\n\nDisplay: %1$@\nKinetic: %2$@\n"
           }
         },
         "zh-Hans" : {
@@ -36668,118 +36668,10 @@
     },
     "Kinetic-Modellprofil: %@ (%@)" : {
       "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Kinetic-Modellprofil: %1$@ (%2$@)"
-          }
-        },
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kinetic model profile: %1$@ (%2$@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil de modèle Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perfil de modelo de Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profilo modello Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perfil de modelo do Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perfil de modelo do Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kinetic-modelprofiel: %1$@ (%2$@)"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kinetic-modelprofil: %1$@ (%2$@)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kinetic-modellprofil: %1$@ (%2$@)"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kinetic-modellprofil: %1$@ (%2$@)"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kinetic-malliprofiili: %1$@ (%2$@)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil modelu Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil modelu Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil modelu Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil modela Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kinetic profil modela: %1$@ (%2$@)"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kinetic modellprofil: %1$@ (%2$@)"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil de model Kinetic: %1$@ (%2$@)"
+            "value" : "ملف تعريف طراز Kinetic: %1$@ (%2$@)"
           }
         },
         "bg" : {
@@ -36788,16 +36680,28 @@
             "value" : "Профил на модел за Kinetic: %1$@ (%2$@)"
           }
         },
-        "ru" : {
+        "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Профиль модели Kinetic: %1$@ (%2$@)"
+            "value" : "Perfil de model del Kinetic: %1$@ (%2$@)"
           }
         },
-        "uk" : {
+        "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Профіль моделі Kinetic: %1$@ (%2$@)"
+            "value" : "Profil modelu Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetic-modelprofil: %1$@ (%2$@)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kinetic-Modellprofil: %1$@ (%2$@)"
           }
         },
         "el" : {
@@ -36806,10 +36710,16 @@
             "value" : "Προφίλ μοντέλου Kinetic: %1$@ (%2$@)"
           }
         },
-        "tr" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kinetic model profili: %1$@ (%2$@)"
+            "value" : "Kinetic model profile: %1$@ (%2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de modelo de Kinetic: %1$@ (%2$@)"
           }
         },
         "et" : {
@@ -36818,40 +36728,22 @@
             "value" : "Kineticu mudeliprofiil: %1$@ (%2$@)"
           }
         },
-        "lv" : {
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kinetic modeļa profils: %1$@ (%2$@)"
+            "value" : "Kinetic-malliprofiili: %1$@ (%2$@)"
           }
         },
-        "lt" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kinetic modelio profilis: %1$@ (%2$@)"
+            "value" : "Profil de modèle Kinetic: %1$@ (%2$@)"
           }
         },
         "ga" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próifíl mhúnla Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "mt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil tal-mudell ta’ Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perfil de model del Kinetic: %1$@ (%2$@)"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ملف تعريف طراز Kinetic: %1$@ (%2$@)"
           }
         },
         "he" : {
@@ -36866,16 +36758,16 @@
             "value" : "Kinetic मॉडल प्रोफ़ाइल: %1$@ (%2$@)"
           }
         },
-        "th" : {
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โปรไฟล์รุ่นของ Kinetic: %1$@ (%2$@)"
+            "value" : "Kinetic profil modela: %1$@ (%2$@)"
           }
         },
-        "vi" : {
+        "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hồ sơ mẫu Kinetic: %1$@ (%2$@)"
+            "value" : "Kinetic modellprofil: %1$@ (%2$@)"
           }
         },
         "id" : {
@@ -36884,10 +36776,10 @@
             "value" : "Profil model Kinetic: %1$@ (%2$@)"
           }
         },
-        "ms" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profil model Kinetic: %1$@ (%2$@)"
+            "value" : "Profilo modello Kinetic: %1$@ (%2$@)"
           }
         },
         "ja" : {
@@ -36900,6 +36792,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kinetic 모델 프로파일: %1$@ (%2$@)"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetic modelio profilis: %1$@ (%2$@)"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetic modeļa profils: %1$@ (%2$@)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil model Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil tal-mudell ta’ Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetic-modellprofil: %1$@ (%2$@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetic-modelprofiel: %1$@ (%2$@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil modelu Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de modelo do Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de modelo do Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil de model Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль модели Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil modelu Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil modela Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetic-modellprofil: %1$@ (%2$@)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โปรไฟล์รุ่นของ Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinetic model profili: %1$@ (%2$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профіль моделі Kinetic: %1$@ (%2$@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hồ sơ mẫu Kinetic: %1$@ (%2$@)"
           }
         },
         "zh-Hans" : {
@@ -40840,6 +40840,250 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選單打開了！不用滑鼠的輔助點按。"
+          }
+        }
+      }
+    },
+    "Mit dem Mac starten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at login"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفتح عند تسجيل الدخول"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отваряне при влизане"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrir en iniciar la sessió"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít po přihlášení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn ved login"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα κατά τη σύνδεση"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir al iniciar sesión"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ava sisselogimisel"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa sisäänkirjautuessa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir à l’ouverture de session"
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscail ag am logála isteach"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחה בעת ההתחברות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉग इन पर खोलें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvori pri prijavi"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megnyitás bejelentkezéskor"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka saat masuk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri al login"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログイン時に開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 시 열기"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atidaryti prisijungus"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atvērt, piesakoties"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka semasa log masuk"
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iftaħ mal-login"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne ved pålogging"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open bij inloggen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieraj po zalogowaniu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sessão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sessão"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide la autentificare"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывать при входе"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoriť po prihlásení"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpri ob prijavi"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna vid inloggning"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดเมื่อเข้าสู่ระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girişte aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривати під час входу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khi đăng nhập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入時打開"
           }
         }
       }
@@ -45726,112 +45970,10 @@
     },
     "Profil per Mail teilen …" : {
       "localizations" : {
-        "en" : {
+        "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share profile by mail …"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager le profil par e-mail …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartir perfil por correo …"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Condividi profilo via e-mail …"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartilhar perfil por e-mail …"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partilhar perfil por e-mail …"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profiel delen per mail …"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Del profil via mail …"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dela profil via mejl …"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Del profil via e-post …"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jaa profiili sähköpostilla …"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Udostępnij profil e-mailem …"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sdílet profil e-mailem …"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zdieľať profil e-mailom …"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deli profil po e-pošti …"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podijeli profil e-poštom …"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil megosztása e-mailben …"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partajează profilul prin e-mail …"
+            "value" : "مشاركة ملف التعريف عبر البريد …"
           }
         },
         "bg" : {
@@ -45840,16 +45982,22 @@
             "value" : "Сподели профила по имейл …"
           }
         },
-        "ru" : {
+        "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поделиться профилем по почте …"
+            "value" : "Comparteix el perfil per correu …"
           }
         },
-        "uk" : {
+        "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поділитися профілем поштою …"
+            "value" : "Sdílet profil e-mailem …"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del profil via mail …"
           }
         },
         "el" : {
@@ -45858,10 +46006,16 @@
             "value" : "Κοινοποίηση προφίλ μέσω email …"
           }
         },
-        "tr" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Profili e-postayla paylaş …"
+            "value" : "Share profile by mail …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir perfil por correo …"
           }
         },
         "et" : {
@@ -45870,40 +46024,22 @@
             "value" : "Jaga profiili e-postiga …"
           }
         },
-        "lv" : {
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kopīgot profilu pa e-pastu …"
+            "value" : "Jaa profiili sähköpostilla …"
           }
         },
-        "lt" : {
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bendrinti profilį el. paštu …"
+            "value" : "Partager le profil par e-mail …"
           }
         },
         "ga" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comhroinn an phróifíl trí ríomhphost …"
-          }
-        },
-        "mt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aqsam il-profil bil-posta elettronika …"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparteix el perfil per correu …"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مشاركة ملف التعريف عبر البريد …"
           }
         },
         "he" : {
@@ -45918,16 +46054,16 @@
             "value" : "प्रोफ़ाइल मेल से साझा करें …"
           }
         },
-        "th" : {
+        "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แชร์โปรไฟล์ทางอีเมล …"
+            "value" : "Podijeli profil e-poštom …"
           }
         },
-        "vi" : {
+        "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chia sẻ hồ sơ qua email …"
+            "value" : "Profil megosztása e-mailben …"
           }
         },
         "id" : {
@@ -45936,10 +46072,10 @@
             "value" : "Bagikan profil lewat email …"
           }
         },
-        "ms" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kongsi profil melalui e-mel …"
+            "value" : "Condividi profilo via e-mail …"
           }
         },
         "ja" : {
@@ -45952,6 +46088,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메일로 프로파일 공유 …"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bendrinti profilį el. paštu …"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopīgot profilu pa e-pastu …"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kongsi profil melalui e-mel …"
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aqsam il-profil bil-posta elettronika …"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del profil via e-post …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profiel delen per mail …"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij profil e-mailem …"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar perfil por e-mail …"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar perfil por e-mail …"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partajează profilul prin e-mail …"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться профилем по почте …"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdieľať profil e-mailom …"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deli profil po e-pošti …"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela profil via mejl …"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แชร์โปรไฟล์ทางอีเมล …"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profili e-postayla paylaş …"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поділитися профілем поштою …"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia sẻ hồ sơ qua email …"
           }
         },
         "zh-Hans" : {

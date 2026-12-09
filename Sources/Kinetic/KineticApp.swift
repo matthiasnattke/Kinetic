@@ -66,6 +66,7 @@ struct MenuContent: View {
         }
         .pickerStyle(.inline)
         Toggle("Touch aktiv", isOn: $controller.isEnabled)
+        Toggle("Mit dem Mac starten", isOn: $controller.launchAtLogin)
         Button("Gesten und Einstellungen …") { WindowManager.shared.showSettings(controller) }
             .keyboardShortcut(",")
         Button("Einführung zeigen …") { WindowManager.shared.showOnboarding(controller) }
