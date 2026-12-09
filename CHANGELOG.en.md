@@ -13,6 +13,8 @@ English version of [CHANGELOG.md](CHANGELOG.md). `Scripts/release.sh` puts both 
 - **Share a model profile:** “Share profile by mail …” creates an email draft to mail@couch-blog.de with the
   profile attached – nothing is sent until you click Send. After a short check, it reaches everyone with the
   same board in the next version. “Save as file” is gone.
+- **Open at login:** if you like, Kinetic starts when you log in – a checkbox on the last page of the
+  introduction and a switch in the menu.
 
 ## 1.0 – Mac App Store and download
 

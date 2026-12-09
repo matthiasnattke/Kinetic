@@ -11,6 +11,8 @@
 - **Modellprofil teilen:** „Profil per Mail teilen …“ legt einen Mail-Entwurf an mail@couch-blog.de mit dem
   Profil als Anhang an – gesendet wird erst, wenn du auf Senden klickst. Nach einer kurzen Prüfung kommt es mit
   der nächsten Version zu allen mit derselben Tafel. „Als Datei sichern“ entfällt.
+- **Mit dem Mac starten:** auf Wunsch startet Kinetic beim Anmelden – Ankreuzfeld auf der letzten Seite der
+  Einführung, Schalter im Menü.
 
 ## 1.0 – Mac App Store und Download
 
