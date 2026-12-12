@@ -42,7 +42,7 @@ else
 fi
 
 echo "▸ $target auf $source vorspulen und hochladen"
-git push -q origin "$sha:refs/heads/$target"
+git push -q origin "${sha}:refs/heads/${target}"
 git fetch -q origin
 if [[ $(git branch --show-current) == "$target" ]]; then
   git merge -q --ff-only "origin/$target"
