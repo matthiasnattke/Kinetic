@@ -20,3 +20,8 @@ notes() {  # notes <Changelog> <Kopfzeile>
 notes "$repo/CHANGELOG.md" "Neu in diesem Build ($CI_BRANCH):" > "$out/WhatToTest.de-DE.txt"
 notes "$repo/CHANGELOG.en.md" "New in this build ($CI_BRANCH):" > "$out/WhatToTest.en-US.txt"
 cat "$out/WhatToTest.de-DE.txt"
+
+# Workflow „GitHub“: beglaubigen und als Download an den GitHub-Release hängen
+if [ "$CI_WORKFLOW" = "GitHub" ] && [ "${CI_XCODEBUILD_EXIT_CODE:-0}" = 0 ]; then
+  "$(dirname "$0")/github-release.sh"
+fi

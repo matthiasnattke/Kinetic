@@ -21,12 +21,14 @@ Fester Link auf die jeweils neueste Version (auch für die Projektseite):
 
 ## Eine Version veröffentlichen
 
-Der Weg dev → beta → main und die App-Store-Builds laufen über Xcode Cloud ([XcodeCloud.md](XcodeCloud.md)).
-Der Download für GitHub wird lokal von `main` gebaut:
+Der Weg dev → beta → main, die App-Store-Builds und der Download für GitHub laufen über Xcode Cloud
+([XcodeCloud.md](XcodeCloud.md)): Nach `Scripts/promote.sh main` hängt der Workflow GitHub das beglaubigte
+DMG und ZIP an den Release `v<Version>` (neu als Entwurf).
 
 1. In `Resources/Info.plist` `CFBundleShortVersionString` erhöhen, in `CHANGELOG.md` und
    `CHANGELOG.en.md` je einen Abschnitt `## <Version> – …` anlegen.
-2. Bauen, signieren, notarisieren und als Entwurf auf GitHub anlegen:
+2. Nur wenn Xcode Cloud nicht zur Verfügung steht – lokal bauen, signieren, notarisieren und als Entwurf
+   auf GitHub anlegen:
 
    ```bash
    Scripts/release.sh --publish

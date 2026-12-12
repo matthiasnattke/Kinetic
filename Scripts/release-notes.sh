@@ -18,14 +18,14 @@ de=$(section CHANGELOG.md)
 [[ -n $de ]] || { echo "Kein Abschnitt $VERSION in CHANGELOG.md" >&2; exit 1; }
 
 cat <<EOF
-**Download:** open \`Kinetic.dmg\` and drag Kinetic into Applications. App and DMG are signed with Developer ID and notarized by Apple (macOS 14 or later, Apple Silicon and Intel). Alternatively \`Kinetic.zip\`.
+**Download:** open \`Kinetic.dmg\` and drag Kinetic into Applications. The app is signed with Developer ID, app and DMG are notarized by Apple (macOS 14 or later, Apple Silicon and Intel). Alternatively \`Kinetic.zip\`.
 
 ${en:-$de}
 
 <details>
 <summary>Deutsch</summary>
 
-**Download:** \`Kinetic.dmg\` öffnen und Kinetic in „Programme“ ziehen. App und DMG sind mit Developer ID signiert und von Apple notarisiert (macOS 14 oder neuer, Apple Silicon und Intel). Alternativ \`Kinetic.zip\`.
+**Download:** \`Kinetic.dmg\` öffnen und Kinetic in „Programme“ ziehen. Die App ist mit Developer ID signiert, App und DMG sind von Apple notarisiert (macOS 14 oder neuer, Apple Silicon und Intel). Alternativ \`Kinetic.zip\`.
 
 $de
 
