@@ -50,7 +50,7 @@ xcodebuild -project Xcode/Kinetic.xcodeproj -scheme "Kinetic App" test
 | Startbedingung | Branch-Änderungen: `dev` | Branch-Änderungen: `beta` | Branch-Änderungen: `main` | Branch-Änderungen: `main` |
 | Aktionen | Test (macOS) | Test, Archiv (macOS) | Test, Archiv (macOS) | Archiv (macOS) |
 | Archiv: Verteilung | – | TestFlight (nur interne Tests) | App Store Connect | Ohne |
-| Nachaktion | – | – (TestFlight-Gruppe intern, sobald es eine gibt) | TestFlight (externe Tests), Public Beta | – |
+| Nachaktion | – | TestFlight (interne Tests), Gruppe „Intern“ | TestFlight (externe Tests), Public Beta | – |
 | Umgebung | – | – | – | geheim: `GITHUB_TOKEN`, `NOTARY_APPLE_ID`, `NOTARY_PASSWORD` |
 
 Für den Workflow **GitHub** (Werte nur in App Store Connect eintragen, nie ins Repo):
