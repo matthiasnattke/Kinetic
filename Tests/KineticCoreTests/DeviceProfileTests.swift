@@ -2,9 +2,16 @@ import Foundation
 import Testing
 @testable import KineticCore
 
+/// Die Modellprofile aus dem Repo: als Swift-Paket direkt aus Profiles/, im Xcode-Projekt (Xcode Cloud testet
+/// auf einer Maschine ohne Quellcode) als Kopie im Test-Bundle.
+#if SWIFT_PACKAGE
 private let profilesDir = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     .appendingPathComponent("Profiles")
+#else
+private final class ProfilesMarker {}
+private let profilesDir = Bundle(for: ProfilesMarker.self).resourceURL!.appendingPathComponent("Profiles")
+#endif
 
 private func board(location: Int = 0x0210_0000, serial: UInt32 = 0) -> BoardIdentity {
     BoardIdentity(modelID: "04E8-20A6", locationID: location, displayVendor: 0x4C2D, displayModel: 0x7288, displaySerial: serial)

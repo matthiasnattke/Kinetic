@@ -12,6 +12,7 @@
 		4FAA1954A3A1F771ACDEF911 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B02D28A0072154D33E4337EF /* PrivacyInfo.xcprivacy */; };
 		D7F1F388BE6D45C9BE93241E /* Kinetic.icon in Resources */ = {isa = PBXBuildFile; fileRef = 60BDDD7E519A4124263D64FB /* Kinetic.icon */; };
 		1ADC5BC072B03BC969A29876 /* Profiles in Resources */ = {isa = PBXBuildFile; fileRef = D1FB4B40D0356BDAE3AC44A7 /* Profiles */; };
+		5E1A7C3B9D2F4A6B8C0D1E2F /* Profiles in Resources */ = {isa = PBXBuildFile; fileRef = D1FB4B40D0356BDAE3AC44A7 /* Profiles */; };
 		877415A294952763559DA2A7 /* KineticCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1399BFA91F08BBCA571141AD /* KineticCore */; };
 /* End PBXBuildFile section */
 
@@ -187,6 +188,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5E1A7C3B9D2F4A6B8C0D1E2F /* Profiles in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
