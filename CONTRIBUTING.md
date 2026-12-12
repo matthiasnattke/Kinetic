@@ -26,5 +26,6 @@ Die meisten Sprachen sind maschinell übersetzt. Korrekturen von Muttersprachler
 
 - Logik gehört nach `Sources/KineticCore` und bekommt Tests (Swift Testing); die App (`Sources/Kinetic`) bleibt dünn.
 - Vor dem Pull Request: Tests laufen lassen und `Scripts/build-app.sh` bauen.
-- Pull Requests gegen `dev`.
+- Pull Requests gegen `dev`. Von dort geht es über `beta` (TestFlight) nach `main` (Release); Xcode Cloud
+  prüft jede Stufe – siehe [docs/XcodeCloud.md](docs/XcodeCloud.md).
 - Mit deinem Beitrag stimmst du zu, dass er unter der MIT-Lizenz steht.

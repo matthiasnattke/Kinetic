@@ -1,0 +1,368 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		E0156DBAEA63175C74473985 /* KineticCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2BAFBE90D711F96380E9193E /* KineticCore */; };
+		3EDABEDCCF236230D6CC7062 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 38C24438624BBDDF1B2F83F3 /* Localizable.xcstrings */; };
+		4FAA1954A3A1F771ACDEF911 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B02D28A0072154D33E4337EF /* PrivacyInfo.xcprivacy */; };
+		D7F1F388BE6D45C9BE93241E /* Kinetic.icon in Resources */ = {isa = PBXBuildFile; fileRef = 60BDDD7E519A4124263D64FB /* Kinetic.icon */; };
+		1ADC5BC072B03BC969A29876 /* Profiles in Resources */ = {isa = PBXBuildFile; fileRef = D1FB4B40D0356BDAE3AC44A7 /* Profiles */; };
+		877415A294952763559DA2A7 /* KineticCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1399BFA91F08BBCA571141AD /* KineticCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A3CA1634887C34A6E890F6A9 /* Kinetic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kinetic.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0361B5D917EA31386AA0CD1F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = ../Resources/Info.plist; sourceTree = "<group>"; };
+		43B25A6253D14B5BE4BB010F /* Kinetic-AppStore.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "Kinetic-AppStore.entitlements"; path = "../Resources/Kinetic-AppStore.entitlements"; sourceTree = "<group>"; };
+		38C24438624BBDDF1B2F83F3 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = ../Resources/Localizable.xcstrings; sourceTree = "<group>"; };
+		B02D28A0072154D33E4337EF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = ../Resources/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		60BDDD7E519A4124263D64FB /* Kinetic.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = Kinetic.icon; path = ../Resources/Kinetic.icon; sourceTree = "<group>"; };
+		D1FB4B40D0356BDAE3AC44A7 /* Profiles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Profiles; path = ../Profiles; sourceTree = "<group>"; };
+		598D18EFF8176131079FBACE /* KineticCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KineticCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		D72B2DCE5DD04B806C44E58F /* Kinetic */ = {isa = PBXFileSystemSynchronizedRootGroup; name = Kinetic; path = ../Sources/Kinetic; sourceTree = "<group>"; };
+		60EF6B70FD0F892C9CE476F3 /* KineticCoreTests */ = {isa = PBXFileSystemSynchronizedRootGroup; name = KineticCoreTests; path = ../Tests/KineticCoreTests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4F6F5CC3FCCF73F75AE9CCF4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0156DBAEA63175C74473985 /* KineticCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3BE7D1B2096D2CA466F57938 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				877415A294952763559DA2A7 /* KineticCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {
+			isa = PBXGroup;
+			children = (
+				D72B2DCE5DD04B806C44E58F /* Kinetic */,
+				60EF6B70FD0F892C9CE476F3 /* KineticCoreTests */,
+				307A90002D1285ED8C05A9E0 /* Resources */,
+				86024CAD1E83101D97359D73 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A3CA1634887C34A6E890F6A9 /* Kinetic.app */,
+				598D18EFF8176131079FBACE /* KineticCoreTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		307A90002D1285ED8C05A9E0 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				0361B5D917EA31386AA0CD1F /* Info.plist */,
+				43B25A6253D14B5BE4BB010F /* Kinetic-AppStore.entitlements */,
+				38C24438624BBDDF1B2F83F3 /* Localizable.xcstrings */,
+				B02D28A0072154D33E4337EF /* PrivacyInfo.xcprivacy */,
+				60BDDD7E519A4124263D64FB /* Kinetic.icon */,
+				D1FB4B40D0356BDAE3AC44A7 /* Profiles */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* Kinetic */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DD5B959833E219C36151D647 /* Build configuration list for PBXNativeTarget "Kinetic" */;
+			buildPhases = (
+				F2AB5FB218DA8B84623F4557 /* Sources */,
+				4F6F5CC3FCCF73F75AE9CCF4 /* Frameworks */,
+				55B558C7EF820E6E00E5993B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D72B2DCE5DD04B806C44E58F /* Kinetic */,
+			);
+			name = Kinetic;
+			packageProductDependencies = (
+				2BAFBE90D711F96380E9193E /* KineticCore */,
+			);
+			productName = Kinetic;
+			productReference = A3CA1634887C34A6E890F6A9 /* Kinetic.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B1A5D251FA4FE598CB947FFC /* KineticCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A36892E66C8A266AF4EB202E /* Build configuration list for PBXNativeTarget "KineticCoreTests" */;
+			buildPhases = (
+				75581170FFC0CC5AE2D7C282 /* Sources */,
+				3BE7D1B2096D2CA466F57938 /* Frameworks */,
+				B90223D5A6D6691429FF1FB1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				60EF6B70FD0F892C9CE476F3 /* KineticCoreTests */,
+			);
+			name = KineticCoreTests;
+			packageProductDependencies = (
+				1399BFA91F08BBCA571141AD /* KineticCore */,
+			);
+			productName = KineticCoreTests;
+			productReference = 598D18EFF8176131079FBACE /* KineticCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = 2CA666E9AB7FD185F98B8152 /* Build configuration list for PBXProject "Kinetic" */;
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				de,
+				en,
+				Base,
+			);
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				00399ED3B3FA2FCA129B1CCE /* XCLocalSwiftPackageReference ".." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* Kinetic */,
+				B1A5D251FA4FE598CB947FFC /* KineticCoreTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		55B558C7EF820E6E00E5993B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3EDABEDCCF236230D6CC7062 /* Localizable.xcstrings in Resources */,
+				4FAA1954A3A1F771ACDEF911 /* PrivacyInfo.xcprivacy in Resources */,
+				D7F1F388BE6D45C9BE93241E /* Kinetic.icon in Resources */,
+				1ADC5BC072B03BC969A29876 /* Profiles in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B90223D5A6D6691429FF1FB1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F2AB5FB218DA8B84623F4557 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		75581170FFC0CC5AE2D7C282 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		638A1DC68E43C0A57EEF0228 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEVELOPMENT_TEAM = VKR96LH2EF;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		2B645610CD3D8D67581A2E9D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEVELOPMENT_TEAM = VKR96LH2EF;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		ADF8D10C1FBA999C12F23879 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Kinetic;
+				CODE_SIGN_ENTITLEMENTS = ../Resources/Kinetic-AppStore.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 5;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = de.nattke.Kinetic;
+				PRODUCT_NAME = Kinetic;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6791BF1F1E8A3A0981023556 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Kinetic;
+				CODE_SIGN_ENTITLEMENTS = ../Resources/Kinetic-AppStore.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 5;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = de.nattke.Kinetic;
+				PRODUCT_NAME = Kinetic;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		308DE5D27B5CFCB3C748D2BF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.nattke.KineticCoreTests;
+				PRODUCT_NAME = KineticCoreTests;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		B624BEAB3E0FE169F58845A8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.nattke.KineticCoreTests;
+				PRODUCT_NAME = KineticCoreTests;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2CA666E9AB7FD185F98B8152 /* Build configuration list for PBXProject "Kinetic" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				638A1DC68E43C0A57EEF0228 /* Debug */,
+				2B645610CD3D8D67581A2E9D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DD5B959833E219C36151D647 /* Build configuration list for PBXNativeTarget "Kinetic" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ADF8D10C1FBA999C12F23879 /* Debug */,
+				6791BF1F1E8A3A0981023556 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A36892E66C8A266AF4EB202E /* Build configuration list for PBXNativeTarget "KineticCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				308DE5D27B5CFCB3C748D2BF /* Debug */,
+				B624BEAB3E0FE169F58845A8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		00399ED3B3FA2FCA129B1CCE /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2BAFBE90D711F96380E9193E /* KineticCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KineticCore;
+		};
+		1399BFA91F08BBCA571141AD /* KineticCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KineticCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

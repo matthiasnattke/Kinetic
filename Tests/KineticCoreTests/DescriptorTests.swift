@@ -2,9 +2,22 @@ import Foundation
 import Testing
 @testable import KineticCore
 
+/// Testdaten: als Swift-Paket im Ordner Fixtures, im Xcode-Projekt (Xcode Cloud) direkt im Test-Bundle.
+#if SWIFT_PACKAGE
+private func fixture(_ name: String, _ ext: String) -> URL? {
+    Bundle.module.url(forResource: name, withExtension: ext, subdirectory: "Fixtures")
+}
+#else
+private final class FixtureMarker {}
+private func fixture(_ name: String, _ ext: String) -> URL? {
+    let b = Bundle(for: FixtureMarker.self)
+    return b.url(forResource: name, withExtension: ext, subdirectory: "Fixtures") ?? b.url(forResource: name, withExtension: ext)
+}
+#endif
+
 /// Echter Descriptor des Samsung-Displays (USB 04E8:20A6), ausgelesen am 07.12.2026.
 func samsungDescriptor() throws -> HIDDescriptor {
-    let url = try #require(Bundle.module.url(forResource: "Fixtures/samsung-04e8-20a6.hidrd", withExtension: "txt"))
+    let url = try #require(fixture("samsung-04e8-20a6.hidrd", "txt"))
     let text = try String(contentsOf: url, encoding: .utf8)
     let bytes = HIDDescriptor.trimmingPadding(HIDDescriptor.bytes(fromHexDump: text))
     return try HIDDescriptor(bytes: bytes)
