@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import KineticCore
 
 /// Einmalige Einführung beim ersten Start – auf dem Touch-Display, mit großen Flächen zum Antippen.
