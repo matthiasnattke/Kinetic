@@ -47,6 +47,13 @@ installing means copying the app, removing means deleting it.
 - Practice areas for pen, hand and every gesture – including a little Bauhaus puzzle
 - Animated guides for all gestures
 
+**Accessibility**
+- *Simple mode*: large buttons, little text; one finger taps and scrolls, nothing else
+- Every window works with VoiceOver and the keyboard; *Explore by touch* only moves the pointer, tapping twice
+  clicks
+- *Steady hand*, adjustable hold time, three text sizes; follows the macOS settings for contrast, transparency
+  and motion
+
 **SpaceMouse**
 - The cap scrolls, zooms and rotates; the buttons control Kinetic (mode, touch on/off, calibrate …)
 - With the 3Dconnexion driver installed, Kinetic registers with it and releases the SpaceMouse in 3D apps;

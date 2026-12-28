@@ -32,27 +32,46 @@ enum Bauhaus {
     static let surface = adaptive(light: (1, 1, 1), dark: (0.176, 0.180, 0.192))
     /// Festes Schwarz – für Schrift auf Gelb, das in beiden Erscheinungsbildern hell bleibt
     static let black = Color(red: 0.10, green: 0.10, blue: 0.10)
-    static let red = adaptive(light: (0.851, 0.227, 0.169), dark: (0.918, 0.318, 0.259))
+    static let red = adaptive(light: (0.851, 0.227, 0.169), dark: (0.918, 0.318, 0.259),
+                              lightHC: (0.70, 0.10, 0.06), darkHC: (1, 0.50, 0.44))
+    /// Rot für Schrift: im hellen Erscheinungsbild dunkler, damit auch kleine Schrift 4,5:1 erreicht
+    static let redText = adaptive(light: (0.760, 0.170, 0.120), dark: (0.918, 0.318, 0.259),
+                                  lightHC: (0.60, 0.06, 0.03), darkHC: (1, 0.58, 0.52))
     static let yellow = Color(red: 0.949, green: 0.718, blue: 0.020)
-    static let blue = adaptive(light: (0.122, 0.373, 0.749), dark: (0.302, 0.529, 0.902))
+    static let blue = adaptive(light: (0.122, 0.373, 0.749), dark: (0.302, 0.529, 0.902),
+                               lightHC: (0.04, 0.22, 0.55), darkHC: (0.53, 0.72, 1))
+    /// Schrift für Erläuterungen: etwas leichter als Tinte, mindestens 4,5:1; mit „Kontrast erhöhen“ volle Tinte
+    static let soft = adaptive(light: (0.10, 0.10, 0.10), dark: (0.925, 0.906, 0.867),
+                               lightHC: (0, 0, 0), darkHC: (1, 1, 1), alpha: 0.72)
     static let rule = ink.opacity(0.14)
 
     /// Schriftfarbe auf einer Grundfarbe: Schwarz auf Gelb, Papier auf Tinte, sonst Weiß
     static func onColor(_ fill: Color) -> Color {
         if fill == yellow { return black }
         if fill == ink { return paper }
-        return .white
+        return onAccent
     }
+    /// Weiß; bei dunklem Erscheinungsbild mit erhöhtem Kontrast Schwarz, weil Rot und Blau dort heller sind
+    private static let onAccent = adaptive(light: (1, 1, 1), dark: (1, 1, 1), darkHC: (0, 0, 0))
 
-    private static func adaptive(light: (Double, Double, Double), dark: (Double, Double, Double)) -> Color {
+    typealias RGB = (Double, Double, Double)
+
+    /// `lightHC`/`darkHC`: Farbe bei „Kontrast erhöhen“; `alpha` gilt nur ohne erhöhten Kontrast.
+    private static func adaptive(light: RGB, dark: RGB, lightHC: RGB? = nil, darkHC: RGB? = nil, alpha: Double = 1) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
-            let c = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-            return NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1)
+            let match = appearance.bestMatch(from: [.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua])
+            let isHC = match == .accessibilityHighContrastAqua || match == .accessibilityHighContrastDarkAqua
+            let isDark = match == .darkAqua || match == .accessibilityHighContrastDarkAqua
+            let c = isDark ? (isHC ? darkHC ?? dark : dark) : (isHC ? lightHC ?? light : light)
+            return NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: isHC ? 1 : alpha)
         })
     }
 
-    static func display(_ size: CGFloat) -> Font { .custom("Futura-Bold", size: size) }
-    static func heading(_ size: CGFloat) -> Font { .custom("Futura-Medium", size: size) }
+    // Alle Schriften folgen der Schriftgröße aus „Barrierefreiheit“
+    private static var scale: CGFloat { TextScale.current.factor }
+    static func text(_ size: CGFloat) -> Font { .system(size: size * scale) }
+    static func display(_ size: CGFloat) -> Font { .custom("Futura-Bold", fixedSize: size * scale) }
+    static func heading(_ size: CGFloat) -> Font { .custom("Futura-Medium", fixedSize: size * scale) }
     static func condensed(_ size: CGFloat) -> Font { .custom("Futura-CondensedExtraBold", size: size) }
 }
 
@@ -70,7 +89,8 @@ struct Rubric: View {
         Text(text.uppercased())
             .font(Bauhaus.heading(12))
             .tracking(2.4)
-            .foregroundStyle(color)
+            .foregroundStyle(color == Bauhaus.red ? Bauhaus.redText : color)
+            .accessibilityLabel(text)
     }
 }
 
@@ -147,35 +167,56 @@ struct BauhausComposition: View {
 // MARK: - Liquid Glass
 
 extension View {
-    /// Glasfläche über dem Bauhaus-Grund (macOS 26+), sonst matte Fläche.
-    @ViewBuilder
+    /// Glasfläche über dem Bauhaus-Grund (macOS 26+), sonst matte Fläche. Mit „Transparenz reduzieren“
+    /// oder „Kontrast erhöhen“ eine deckende Fläche mit klarem Rand.
     func bauhausGlass<S: Shape>(in shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
-        if #available(macOS 26.0, *) {
-            let base: Glass = tint.map { Glass.regular.tint($0.opacity(0.55)) } ?? .regular
-            self.glassEffect(interactive ? base.interactive() : base, in: shape)
-        } else {
-            self.background(shape.fill(.ultraThinMaterial))
-                .overlay(shape.stroke(Bauhaus.ink.opacity(0.12), lineWidth: 1))
-        }
+        modifier(BauhausGlass(shape: shape, tint: tint, interactive: interactive))
     }
 
     /// Hauptschaltfläche: getöntes Liquid Glass in einer Grundfarbe.
-    @ViewBuilder
     func bauhausButton(_ color: Color = Bauhaus.red, large: Bool = false) -> some View {
-        if #available(macOS 26.0, *) {
-            self.buttonStyle(GlassTintButtonStyle(color: color, large: large))
-        } else {
-            self.buttonStyle(BauhausButtonStyle(fill: color, foreground: Bauhaus.onColor(color), large: large))
-        }
+        modifier(BauhausButton(color: color, large: large))
     }
 
     /// Nebenschaltfläche: klares Glas.
-    @ViewBuilder
     func bauhausSecondaryButton(large: Bool = false) -> some View {
-        if #available(macOS 26.0, *) {
-            self.buttonStyle(GlassTintButtonStyle(color: nil, large: large))
+        modifier(BauhausButton(color: nil, large: large))
+    }
+}
+
+private struct BauhausGlass<S: Shape>: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+    let shape: S
+    let tint: Color?
+    let interactive: Bool
+
+    func body(content: Content) -> some View {
+        if reduceTransparency || contrast == .increased {
+            content.background(shape.fill(Bauhaus.surface))
+                .overlay(shape.stroke(tint ?? Bauhaus.ink, lineWidth: tint == nil ? 1.5 : 4).allowsHitTesting(false))
+        } else if #available(macOS 26.0, *) {
+            let base: Glass = tint.map { Glass.regular.tint($0.opacity(0.55)) } ?? .regular
+            content.glassEffect(interactive ? base.interactive() : base, in: shape)
         } else {
-            self.buttonStyle(BauhausButtonStyle(fill: Bauhaus.paper, foreground: Bauhaus.ink, large: large))
+            content.background(shape.fill(.ultraThinMaterial))
+                .overlay(shape.stroke(Bauhaus.ink.opacity(0.12), lineWidth: 1).allowsHitTesting(false))
+        }
+    }
+}
+
+private struct BauhausButton: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+    let color: Color?
+    let large: Bool
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *), !reduceTransparency, contrast != .increased {
+            content.buttonStyle(GlassTintButtonStyle(color: color, large: large))
+        } else {
+            let fill = color ?? Bauhaus.paper
+            content.buttonStyle(BauhausButtonStyle(fill: fill, foreground: color.map(Bauhaus.onColor) ?? Bauhaus.ink, large: large))
         }
     }
 }
@@ -235,6 +276,7 @@ struct BauhausBackdrop: View {
             }
         }
         .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }
 

@@ -32,6 +32,7 @@ final class CalibrationWindow {
         model.total = total
         model.target = target
         model.hint = hint
+        Access.announce([hint, String(localized: "Punkt \(step + 1) von \(total) · Esc bricht ab")].compactMap { $0 }.joined(separator: " "))
     }
 
     func close() {
@@ -67,9 +68,9 @@ struct CalibrationView: View {
                     Text("Touch kalibrieren")
                         .font(.system(size: 34, weight: .semibold))
                     Text("Tippe mit Finger oder Stift genau auf die Mitte des Kreuzes und halte kurz.")
-                        .font(.system(size: 20))
+                        .font(Bauhaus.text(20))
                     Text("Punkt \(model.step + 1) von \(model.total) · Esc bricht ab")
-                        .font(.system(size: 16))
+                        .font(Bauhaus.text(16))
                         .foregroundStyle(.secondary)
                     if let hint = model.hint {
                         Text(hint)

@@ -13,9 +13,10 @@ struct SpaceMouseSettingsView: View {
                 Text("SpaceMouse")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Die Kappe scrollt, zoomt und dreht – wie zwei Finger auf der Tafel. Die Tasten schalten Kinetic.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Bauhaus.ink.opacity(0.75))
+                    .font(Bauhaus.text(14))
+                    .foregroundStyle(Bauhaus.soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -34,6 +35,8 @@ struct SpaceMouseSettingsView: View {
             Rectangle().fill(Bauhaus.ink).frame(height: 2)
 
             Text("KAPPE").font(Bauhaus.display(16)).tracking(1.2).foregroundStyle(Bauhaus.ink)
+                .accessibilityLabel(String(localized: "KAPPE").localizedCapitalized)
+                .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 10) {
                 gestureRow(String(localized: "Scrollen"), String(localized: "Kappe seitlich schieben"), color: Bauhaus.blue,
                            on: $controller.spaceMouse.scroll, invert: $controller.spaceMouse.invertScroll)
@@ -43,35 +46,41 @@ struct SpaceMouseSettingsView: View {
                            on: $controller.spaceMouse.rotate, invert: $controller.spaceMouse.invertRotate)
             }
             HStack(spacing: 12) {
-                Text("Tempo").font(Bauhaus.heading(14)).foregroundStyle(Bauhaus.ink)
-                Slider(value: $controller.spaceMouse.speed, in: 0.25...3)
+                Text("Tempo").accessibilityHidden(true).font(Bauhaus.heading(14)).foregroundStyle(Bauhaus.ink)
+                Slider(value: $controller.spaceMouse.speed, in: 0.25...3) { Text("Tempo") }
+                    .labelsHidden()
+                    .accessibilityValue(String(format: "%.1f×", controller.spaceMouse.speed))
                     .tint(Bauhaus.blue)
                     .frame(maxWidth: 320)
                 Text(String(format: "%.1f×", controller.spaceMouse.speed))
-                    .font(.system(size: 13).monospacedDigit()).foregroundStyle(Bauhaus.ink.opacity(0.7))
+                    .font(.system(size: 13).monospacedDigit()).foregroundStyle(Bauhaus.soft)
             }
             Text("Es gilt immer nur eine Geste, bis die Kappe wieder losgelassen ist – so zoomt ein leichtes Drücken beim Scrollen nicht mit.")
-                .font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                .font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
                 .fixedSize(horizontal: false, vertical: true)
 
             Rectangle().fill(Bauhaus.ink).frame(height: 2)
 
             Text("TASTEN").font(Bauhaus.display(16)).tracking(1.2).foregroundStyle(Bauhaus.ink)
+                .accessibilityLabel(String(localized: "TASTEN").localizedCapitalized)
+                .accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: 18) {
                 ForEach(0..<buttonCount, id: \.self) { i in
                     buttonSetting(i)
                 }
             }
             Text("Drück eine Taste – sie leuchtet hier auf.")
-                .font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                .font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
 
             Rectangle().fill(Bauhaus.ink).frame(height: 2)
 
             Text("3D-PROGRAMME").font(Bauhaus.display(16)).tracking(1.2).foregroundStyle(Bauhaus.ink)
+                .accessibilityLabel(String(localized: "3D-PROGRAMME").localizedCapitalized)
+                .accessibilityAddTraits(.isHeader)
             Text(controller.spaceMouseSource == .driver
                  ? "In diesen Programmen hält Kinetic sich heraus – dort arbeitet die SpaceMouse wie gewohnt mit dem 3Dconnexion-Treiber."
                  : "In diesen Programmen hält Kinetic sich heraus.")
-                .font(.system(size: 13)).foregroundStyle(Bauhaus.ink.opacity(0.75))
+                .font(Bauhaus.text(13)).foregroundStyle(Bauhaus.soft)
                 .fixedSize(horizontal: false, vertical: true)
             FlowList(items: controller.spaceMouse.apps) { id in
                 controller.spaceMouse.apps.removeAll { $0 == id }
@@ -110,13 +119,14 @@ struct SpaceMouseSettingsView: View {
             Toggle(isOn: on) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(Bauhaus.heading(14)).foregroundStyle(Bauhaus.ink)
-                    Text(detail).font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                    Text(detail).font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
                 }
             }
             .toggleStyle(.switch).tint(Bauhaus.blue)
             .frame(width: 320, alignment: .leading)
             Toggle("Richtung umkehren", isOn: invert)
                 .toggleStyle(.checkbox)
+                .accessibilityLabel(Text(verbatim: "\(title): \(String(localized: "Richtung umkehren"))"))
                 .disabled(!on.wrappedValue)
         }
     }
@@ -133,6 +143,7 @@ struct SpaceMouseSettingsView: View {
         let lit = controller.spaceMouseLastButton == i
         return VStack(alignment: .leading, spacing: 10) {
             Text("TASTE \(i + 1)").font(Bauhaus.display(14)).tracking(1).foregroundStyle(Bauhaus.ink)
+                .accessibilityHidden(true)  // das Menü daneben heißt genauso
             Picker("Taste \(i + 1)", selection: binding) {
                 ForEach(SpaceMouseAction.allCases, id: \.self) { Text(Self.label($0)).tag($0) }
             }
@@ -177,11 +188,12 @@ private struct FlowList: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 8)], alignment: .leading, spacing: 8) {
             ForEach(items, id: \.self) { id in
                 HStack(spacing: 6) {
-                    Text(Self.display(id)).font(.system(size: 12)).foregroundStyle(Bauhaus.ink)
+                    Text(Self.display(id)).font(Bauhaus.text(12)).foregroundStyle(Bauhaus.ink)
                         .lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 4)
                     Button { remove(id) } label: { Image(systemName: "minus.circle") }
-                        .buttonStyle(.plain).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                        .buttonStyle(.plain).foregroundStyle(Bauhaus.soft)
+                        .accessibilityLabel("\(Self.display(id)) entfernen")
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(Capsule().fill(Bauhaus.surface.opacity(0.6)))

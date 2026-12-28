@@ -1,3 +1,4 @@
+import Accessibility
 import AppKit
 import ApplicationServices
 import Combine
@@ -10,11 +11,28 @@ import ServiceManagement
 final class TouchController: ObservableObject {
     @Published var mode: InputMode {
         didSet {
-            engine.mode = mode
+            engine.mode = effectiveMode
             UserDefaults.standard.set(mode.rawValue, forKey: "inputMode")
+            if mode != oldValue { announceMode() }
         }
     }
-    @Published var isEnabled = true
+    @Published var isEnabled = true {
+        didSet {
+            if isEnabled != oldValue {
+                Access.announce(isEnabled ? String(localized: "Touch ist eingeschaltet.") : String(localized: "Touch ist ausgeschaltet."))
+            }
+        }
+    }
+
+    // Barrierefreiheit
+    /// Großes Fenster mit wenigen Knöpfen, dazu nur Tippen und Blättern mit einem Finger
+    @Published var easyMode: Bool { didSet { accessChanged(easyMode, "easyMode") } }
+    /// Finger bewegt nur den Zeiger, Doppeltippen klickt – zusammen mit VoiceOver
+    @Published var exploreByTouch: Bool { didSet { accessChanged(exploreByTouch, "exploreByTouch") } }
+    @Published var steadyHand: Bool { didSet { accessChanged(steadyHand, "steadyHand") } }
+    @Published var holdTime: HoldTime { didSet { accessChanged(holdTime.rawValue, "holdTime") } }
+    @Published var textScale = TextScale.current { didSet { UserDefaults.standard.set(textScale.rawValue, forKey: "textScale") } }
+
     /// Kinetic beim Anmelden am Mac starten (Anmeldeobjekt, auch in der Sandbox erlaubt)
     @Published var launchAtLogin = TouchController.loginItemOn {
         didSet {
@@ -119,6 +137,13 @@ final class TouchController: ObservableObject {
         mode = saved
         engine = GestureEngine(mode: saved)
         let d = UserDefaults.standard
+        // Unterstützter Zugriff des Systems schaltet den einfachen Modus ein, solange man nichts anderes gewählt hat
+        var assistive = false
+        if #available(macOS 15.0, *) { assistive = AccessibilitySettings.isAssistiveAccessEnabled }
+        easyMode = d.object(forKey: "easyMode") == nil ? assistive : d.bool(forKey: "easyMode")
+        exploreByTouch = d.bool(forKey: "exploreByTouch")
+        steadyHand = d.bool(forKey: "steadyHand")
+        holdTime = d.string(forKey: "holdTime").flatMap(HoldTime.init(rawValue:)) ?? .short
         let thin = d.string(forKey: "thinPenFunction").flatMap(PenFunction.init(rawValue:)) ?? .write
         let thick = d.string(forKey: "thickPenFunction").flatMap(PenFunction.init(rawValue:)) ?? .erase
         let palm = d.object(forKey: "palmErases") as? Bool ?? true
@@ -138,6 +163,7 @@ final class TouchController: ObservableObject {
             ?? SpaceMouseConfig()
         calibrationWindow.onCancel = { [weak self] in self?.cancelCalibration() }
 
+        applyAccess()
         refreshPermissions()
         updateDisplay()
         screenObserver = NotificationCenter.default.addObserver(
@@ -178,6 +204,45 @@ final class TouchController: ObservableObject {
                 if let value = old.object(forKey: key) { d.set(value, forKey: key) }
             }
         }
+    }
+
+    // MARK: - Barrierefreiheit
+
+    private func accessChanged(_ value: Any, _ key: String) {
+        UserDefaults.standard.set(value, forKey: key)
+        applyAccess()
+    }
+
+    /// Im einfachen Modus und beim Erkunden zeichnen Finger nie; der Stift schreibt weiterhin.
+    private var effectiveMode: InputMode { (easyMode || exploreByTouch) && mode == .draw ? .auto : mode }
+
+    /// Werte des Modells und die Stiftbelegung, ohne Bedienungshilfen
+    private var baseConfig: GestureConfig {
+        var c = GestureConfig()
+        c.aspectRatio = engine.config.aspectRatio
+        profile?.apply(to: &c)
+        c.thinPenFunction = thinPenFunction
+        c.thickPenFunction = thickPenFunction
+        c.palmErases = palmErases
+        return c
+    }
+
+    private func applyAccess() {
+        var c = baseConfig
+        if steadyHand || easyMode { c.applySteadyHand() }
+        c.holdDuration = holdTime.seconds
+        c.touchStyle = exploreByTouch ? .explore : easyMode ? .simple : .trackpad
+        engine.config = c
+        engine.mode = effectiveMode
+    }
+
+    private func announceMode() {
+        let text = switch mode {
+        case .auto: String(localized: "Automatisch – Stift zeichnet, Finger bedienen")
+        case .standard: String(localized: "Nur bedienen – alles wie ein Trackpad")
+        case .draw: String(localized: "Nur zeichnen – auch Finger zeichnen")
+        }
+        Access.announce(text)
     }
 
     // MARK: - Berechtigungen
@@ -277,7 +342,7 @@ final class TouchController: ObservableObject {
         let newProfile = catalog.profile(vendorID: device.vendorID, productID: device.productID)
         if newProfile != profile { profile = newProfile }
         if let p = newProfile {
-            p.apply(to: &engine.config)
+            applyAccess()
             // Vorschläge des Modells nur, solange der Nutzer nichts festgelegt hat
             let d = UserDefaults.standard
             if d.object(forKey: "thinPenFunction") == nil { thinPenFunction = p.defaults.thinPen }
@@ -337,7 +402,7 @@ final class TouchController: ObservableObject {
     func shareProfileByMail() {
         guard let device else { return }
         let own = board.flatMap { b in book.entries.first { $0.board == b }?.calibration }
-        var p = DeviceProfile.from(config: engine.config, vendorID: device.vendorID, productID: device.productID,
+        var p = DeviceProfile.from(config: baseConfig, vendorID: device.vendorID, productID: device.productID,
                                    name: profile?.name ?? statusName, calibration: own)
         p.notes = profile?.notes
         guard let data = try? p.encoded() else { return }
@@ -370,6 +435,8 @@ final class TouchController: ObservableObject {
     // MARK: - Daten
 
     private func apply(_ status: HIDTouchService.Status) {
+        let before = statusText
+        defer { if statusText != before { Access.announce(statusText) } }
         switch status {
         case .searching:
             isConnected = false

@@ -16,11 +16,20 @@ final class WindowManager {
         settingsModel.tab = tab
         if settings == nil {
             let root = SettingsRoot(controller: controller, model: settingsModel)
-            let w = makeWindow(title: "Kinetic", size: NSSize(width: 860, height: 760), content: root)
+            let w = makeWindow(title: "Kinetic", size: NSSize(width: 980, height: 760), content: root)
             w.center()
             settings = w
         }
         present(settings)
+    }
+
+    /// Einführung überspringen und gleich in den einfachen Modus: der führt selbst durch Erlaubnisse und Verbindung.
+    func startEasyMode(_ controller: TouchController) {
+        controller.easyMode = true
+        UserDefaults.standard.set(true, forKey: "onboardingDone")
+        onboarding?.close()
+        onboarding = nil
+        showSettings(controller)
     }
 
     func showOnboarding(_ controller: TouchController) {
@@ -62,7 +71,7 @@ final class WindowManager {
         w.isMovableByWindowBackground = true
         w.isReleasedWhenClosed = false
         // Arabisch und Hebräisch: ganzes Fenster gespiegelt (Übungsflächen und Zeichnungen ausgenommen)
-        let host = NSHostingView(rootView: content.environment(\.layoutDirection, AppLayout.direction))
+        let host = NSHostingView(rootView: AccessRoot { content })
         // Nur die Mindestgröße vorgeben – sonst vergrößert die Wunschgröße des Inhalts das Fenster über den Bildschirm hinaus
         host.sizingOptions = [.minSize]
         w.contentView = host
@@ -81,6 +90,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case pen = "Stift & Hand"
     case calibration = "Kalibrierung"
     case spaceMouse = "SpaceMouse"
+    case access = "Barrierefreiheit"
     case about = "Über"
 
     var id: String { rawValue }
@@ -91,6 +101,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .pen: String(localized: "Stift & Hand")
         case .calibration: String(localized: "Kalibrierung")
         case .spaceMouse: "SpaceMouse"
+        case .access: String(localized: "Barrierefreiheit")
         case .about: String(localized: "Über")
         }
     }
@@ -100,6 +111,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .pen: Bauhaus.yellow
         case .calibration: Bauhaus.blue
         case .spaceMouse: Bauhaus.ink
+        case .access: Bauhaus.blue
         case .about: Bauhaus.paper
         }
     }
@@ -115,6 +127,15 @@ struct SettingsRoot: View {
     @ObservedObject var model: SettingsModel
 
     var body: some View {
+        Group {
+            if controller.easyMode { SimpleView(controller: controller) } else { full }
+        }
+        .font(Bauhaus.text(13))  // für alles ohne eigene Schrift, etwa Schalter
+        .id(controller.textScale)  // Schriften neu aufbauen
+        .frame(minWidth: 760, minHeight: 640)
+    }
+
+    private var full: some View {
         ZStack(alignment: .top) {
             BauhausBackdrop(variant: SettingsTab.allCases.firstIndex(of: model.tab) ?? 0)
                 .animation(.easeInOut(duration: 0.5), value: model.tab)
@@ -131,6 +152,7 @@ struct SettingsRoot: View {
                         case .pen: PenSettingsView(controller: controller)
                         case .calibration: CalibrationSection(controller: controller)
                         case .spaceMouse: SpaceMouseSettingsView(controller: controller)
+                        case .access: AccessSettingsView(controller: controller)
                         case .about: AboutView()
                         }
                     }
@@ -144,7 +166,6 @@ struct SettingsRoot: View {
 
             tabBar.padding(.top, 34)
         }
-        .frame(minWidth: 760, minHeight: 640)
     }
 
     private var gestures: some View {
@@ -154,9 +175,10 @@ struct SettingsRoot: View {
                 Text("Gesten")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Finger bedienen wie ein Trackpad, der Stift schreibt, die Hand wischt.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Bauhaus.ink.opacity(0.75))
+                    .font(Bauhaus.text(14))
+                    .foregroundStyle(Bauhaus.soft)
             }
             GesturePractice()
             Rectangle().fill(Bauhaus.ink).frame(height: 2)
@@ -164,34 +186,56 @@ struct SettingsRoot: View {
         }
     }
 
+    /// Alle Reiter nebeneinander, solange sie passen – sonst enger, zuletzt (große Schrift) als Menü.
     private var tabBar: some View {
-        HStack(spacing: 6) {
-            ForEach(SettingsTab.allCases) { tab in
+        ViewThatFits(in: .horizontal) {
+            tabs(padding: 18, size: 13)
+            tabs(padding: 9, size: 11)
+            Picker(selection: $model.tab) {
+                ForEach(SettingsTab.allCases) { Text($0.title).tag($0) }
+            } label: { Text(verbatim: "Kinetic") }
+            .labelsHidden()
+            .controlSize(.extraLarge)
+            .frame(maxWidth: 320)
+            .padding(10)
+        }
+        .padding(6)
+        .bauhausGlass(in: Capsule(), interactive: true)
+        .padding(.horizontal, 16)
+    }
+
+    private func tabs(padding: CGFloat, size: CGFloat) -> some View {
+        HStack(spacing: padding / 3) {
+            ForEach(Array(SettingsTab.allCases.enumerated()), id: \.element) { i, tab in
                 Button {
                     withAnimation(.spring(duration: 0.35)) { model.tab = tab }
                 } label: {
                     HStack(spacing: 8) {
                         Rectangle().fill(tab.color).frame(width: 10, height: 10)
                             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 1.5))
-                        Text(tab.title.uppercased())
-                            .font(Bauhaus.display(13))
-                            .tracking(1.2)
+                        Caps(tab.title)
+                            .font(Bauhaus.display(size))
+                            .tracking(size > 12 ? 1.2 : 0.6)
                             .foregroundStyle(Bauhaus.ink)
+                            .lineLimit(1)
+                            .fixedSize()
                     }
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, padding)
                     .padding(.vertical, 10)
                     .background {
                         if model.tab == tab {
                             Capsule().fill(Bauhaus.surface.opacity(0.75))
+                                .overlay(Capsule().strokeBorder(Bauhaus.ink, lineWidth: 1.5))
                         }
                     }
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
+                .accessibilityLabel(tab.title)
+                .accessibilityAddTraits(model.tab == tab ? .isSelected : [])
             }
         }
-        .padding(6)
-        .bauhausGlass(in: Capsule(), interactive: true)
     }
 }
 
@@ -208,11 +252,12 @@ struct CalibrationSection: View {
                 Text("Kalibrierung")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Text(controller.profile == nil
                      ? "Fünf Kreuze erscheinen nacheinander auf der Tafel. Tippe jeweils genau in die Mitte und halte kurz – fertig."
                      : "Für dieses Modell bringt Kinetic eine Grundkalibrierung mit. Liegt der Strich nicht genau unter der Spitze, kalibriere diese Tafel selbst: fünf Kreuze, fünf Tipps.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Bauhaus.ink.opacity(0.75))
+                    .font(Bauhaus.text(14))
+                    .foregroundStyle(Bauhaus.soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -266,7 +311,7 @@ struct ProfileCard: View {
                 Text(controller.profile != nil
                      ? "Kontaktbreiten und Eigenheiten kommen aus dem Profil. Teile deine Kalibrierung, damit der Modellwert genauer wird."
                      : "Für dieses Modell gibt es noch kein Profil. Schick es per Mail – andere mit derselben Tafel profitieren davon.")
-                    .font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.65))
+                    .font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
@@ -281,10 +326,10 @@ struct ProfileCard: View {
 
 struct CalibrationDemo: View {
     var body: some View {
-        TimelineView(.animation) { timeline in
+        MotionTimeline(still: 1.8) { time in
             FixedCanvas { ctx, size in
                 let period = 6.0
-                let t = (timeline.date.timeIntervalSinceReferenceDate / period).truncatingRemainder(dividingBy: 1)
+                let t = (time / period).truncatingRemainder(dividingBy: 1)
                 let targets = Calibration.targets
                 let step = min(targets.count - 1, Int(t * Double(targets.count)))
                 let local = t * Double(targets.count) - Double(step)

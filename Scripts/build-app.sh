@@ -35,9 +35,9 @@ cp Resources/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources"
 
 # App-Icon aus dem Icon-Composer-Dokument (Hell/Dunkel/Getönt/Klar + .icns für ältere Systeme)
-ICON_OUT=.build/icon
+ICON_OUT="$PWD/.build/icon"  # absolut: der actool-Dienst läuft womöglich in einem anderen Ordner
 rm -rf "$ICON_OUT" && mkdir -p "$ICON_OUT"
-xcrun actool Resources/Kinetic.icon --compile "$ICON_OUT" --platform macosx \
+xcrun actool "$PWD/Resources/Kinetic.icon" --compile "$ICON_OUT" --platform macosx \
   --minimum-deployment-target 14.0 --app-icon Kinetic \
   --output-partial-info-plist "$ICON_OUT/partial.plist" >/dev/null
 cp "$ICON_OUT/Assets.car" "$ICON_OUT/Kinetic.icns" "$APP/Contents/Resources/"

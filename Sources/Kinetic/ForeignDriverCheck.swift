@@ -62,7 +62,7 @@ struct ForeignDriverCard: View {
                 Text(f.driverExtensionActive
                      ? "Solange er aktiv ist, kommt Kinetic nicht an das Display. Er wird nur ausgeschaltet, nicht gelöscht – zurück geht jederzeit."
                      : "Seine Hilfsprogramme können zusätzliche Klicks oder Gesten auslösen. Schalte sie aus, damit nur Kinetic die Tafel bedient.")
-                    .font(.system(size: 13)).foregroundStyle(Bauhaus.ink.opacity(0.75))
+                    .font(Bauhaus.text(13)).foregroundStyle(Bauhaus.soft)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 6) {
                     if f.driverExtensionActive {
@@ -89,8 +89,8 @@ struct ForeignDriverCard: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("\(n)").font(Bauhaus.heading(13)).foregroundStyle(Bauhaus.red)
-            Text(text).font(.system(size: 13)).foregroundStyle(Bauhaus.ink)
+            Text("\(n)").font(Bauhaus.heading(13)).foregroundStyle(Bauhaus.redText)
+            Text(text).font(Bauhaus.text(13)).foregroundStyle(Bauhaus.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

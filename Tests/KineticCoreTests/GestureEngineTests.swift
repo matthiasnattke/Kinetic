@@ -517,3 +517,120 @@ struct EraserTests {
         #expect(out == [.up(Point(0.6, 0.5), clickCount: 1), .eraser(entering: false, at: Point(0.6, 0.5))])
     }
 }
+
+@Suite("Einfacher Modus")
+struct SimpleTouchTests {
+    var engine: GestureEngine = {
+        var c = GestureConfig()
+        c.touchStyle = .simple
+        return GestureEngine(mode: .auto, config: c)
+    }()
+
+    @Test mutating func slowTapStillClicks() {
+        #expect(engine.process([touch(1, 0.5, 0.5)], at: 0) == [.move(Point(0.5, 0.5))])
+        #expect(engine.tick(at: 2) == []) // kein Rechtsklick durch Halten
+        #expect(engine.process([], at: 3) == [
+            .down(Point(0.5, 0.5), clickCount: 1, pressure: 1), .up(Point(0.5, 0.5), clickCount: 1),
+        ])
+    }
+
+    @Test mutating func oneFingerScrollsWithoutMomentum() {
+        _ = engine.process([touch(1, 0.5, 0.5)], at: 0)
+        let began = engine.process([touch(1, 0.5, 0.4)], at: 0.05)
+        guard case let .scroll(_, dy, .began) = began.first else { Issue.record("kein Scrollen"); return }
+        #expect(abs(dy + 0.1) < 1e-9)
+        #expect(engine.process([], at: 0.1) == [.scroll(dx: 0, dy: 0, phase: .ended)])
+        #expect(!engine.isMomentumActive)
+    }
+
+    @Test mutating func extraFingersAreIgnored() {
+        _ = engine.process([touch(1, 0.5, 0.5)], at: 0)
+        #expect(engine.process([touch(1, 0.5, 0.5), touch(2, 0.7, 0.5)], at: 0.05) == [])
+        #expect(engine.process([touch(1, 0.5, 0.5), touch(2, 0.9, 0.5)], at: 0.1) == [])
+        let out = engine.process([touch(2, 0.9, 0.5)], at: 0.2)
+        #expect(out.last == .up(Point(0.5, 0.5), clickCount: 1))
+        #expect(engine.process([], at: 0.3) == []) // kein zweiter Klick
+    }
+
+    @Test mutating func penStillWrites() {
+        let out = engine.process([touch(1, 0.5, 0.5, width: 0.008)], at: 0)
+        #expect(out.contains(.down(Point(0.5, 0.5), clickCount: 1, pressure: 1)))
+    }
+
+    @Test mutating func switchingStyleEndsScroll() {
+        _ = engine.process([touch(1, 0.5, 0.5)], at: 0)
+        _ = engine.process([touch(1, 0.5, 0.4)], at: 0.05)
+        engine.config.touchStyle = .trackpad
+        #expect(engine.process([touch(1, 0.5, 0.3)], at: 0.1) == [.scroll(dx: 0, dy: 0, phase: .ended)])
+    }
+}
+
+@Suite("Erkunden mit dem Finger")
+struct ExploreTouchTests {
+    var engine: GestureEngine = {
+        var c = GestureConfig()
+        c.touchStyle = .explore
+        return GestureEngine(mode: .auto, config: c)
+    }()
+
+    private func clicks(_ out: [GestureOutput]) -> Bool {
+        out.contains { if case .down = $0 { true } else { false } }
+    }
+
+    @Test mutating func fingerOnlyMovesPointer() {
+        #expect(engine.process([touch(1, 0.3, 0.3)], at: 0) == [])
+        #expect(engine.tick(at: 0.25) == [.move(Point(0.3, 0.3))])
+        #expect(engine.process([touch(1, 0.4, 0.3)], at: 0.3) == [.move(Point(0.4, 0.3))])
+        #expect(engine.tick(at: 2) == []) // Halten löst nichts aus
+        #expect(engine.process([], at: 2.1) == [])
+    }
+
+    @Test mutating func doubleTapAnywhereClicksExploredPoint() {
+        _ = engine.process([touch(1, 0.3, 0.3)], at: 0)
+        _ = engine.tick(at: 0.25)
+        _ = engine.process([], at: 0.5)
+        _ = engine.process([touch(1, 0.8, 0.8)], at: 1)
+        #expect(!clicks(engine.process([], at: 1.05)))
+        _ = engine.process([touch(1, 0.8, 0.8)], at: 1.2)
+        let p = Point(0.3, 0.3)
+        #expect(engine.process([], at: 1.25) == [.move(p), .down(p, clickCount: 1, pressure: 1), .up(p, clickCount: 1)])
+        // Dritter Tipp: Doppelklick
+        _ = engine.process([touch(1, 0.8, 0.8)], at: 1.35)
+        #expect(engine.process([], at: 1.4).last == .up(p, clickCount: 2))
+    }
+
+    @Test mutating func singleTapMovesPointerThere() {
+        _ = engine.process([touch(1, 0.6, 0.6)], at: 0)
+        #expect(engine.process([], at: 0.05) == [])
+        #expect(engine.tick(at: 0.3) == [])
+        #expect(engine.tick(at: 0.6) == [.move(Point(0.6, 0.6))])
+        #expect(engine.tick(at: 0.7) == [])
+    }
+
+    @Test mutating func twoFingersStillScroll() {
+        _ = engine.process([touch(1, 0.4, 0.5)], at: 0)
+        _ = engine.process([touch(1, 0.4, 0.5), touch(2, 0.5, 0.5)], at: 0.03)
+        let out = engine.process([touch(1, 0.4, 0.4), touch(2, 0.5, 0.4)], at: 0.1)
+        #expect(out.contains { if case .scroll(_, _, .began) = $0 { true } else { false } })
+    }
+}
+
+@Suite("Ruhige Hand und Haltezeit")
+struct SteadyHandTests {
+    @Test func shakyTapStaysAClick() {
+        var c = GestureConfig()
+        c.applySteadyHand()
+        var engine = GestureEngine(mode: .standard, config: c)
+        _ = engine.process([touch(1, 0.5, 0.5)], at: 0)
+        #expect(engine.process([touch(1, 0.512, 0.5)], at: 0.3) == [])
+        #expect(engine.process([], at: 0.4).last == .up(Point(0.5, 0.5), clickCount: 1))
+    }
+
+    @Test func holdCanBeSwitchedOff() {
+        var c = GestureConfig()
+        c.holdDuration = .infinity
+        var engine = GestureEngine(mode: .standard, config: c)
+        _ = engine.process([touch(1, 0.5, 0.5)], at: 0)
+        #expect(engine.tick(at: 60) == [])
+    }
+}

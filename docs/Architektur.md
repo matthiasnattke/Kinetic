@@ -120,3 +120,15 @@ Mach-Dienste sind gesperrt) und die Erkennung fremder Treiber.
 - Display-Zuordnung bei mehreren Touch-Bildschirmen wählbar
 - Profile pro App (z. B. Zeichnen automatisch in Miro)
 - Weitere Modellprofile
+
+## Barrierefreiheit
+
+- Apples Szene `AssistiveAccess` wirkt nur auf iOS und iPadOS, deshalb hat Kinetic einen eigenen einfachen Modus
+  (`SimpleView` in `Accessibility.swift`). „Touch aus“ gibt es dort nur im Menü: An der Tafel käme man sonst nicht
+  mehr zurück.
+- `GestureConfig.touchStyle` wählt, was Finger tun: `trackpad`, `simple` (tippen, blättern) oder `explore` (Zeiger
+  bewegen, Doppeltippen klickt). Der Stift ist davon nicht betroffen.
+- `TouchController.applyAccess()` baut die Werte immer neu auf: Modellprofil, Stiftbelegung, dann Bedienungshilfen.
+  Ein geteiltes Profil enthält deshalb nie die Bedienungshilfen.
+- Schriften nur über `Bauhaus.text/heading/display` (Schriftgröße), Erläuterungen in `Bauhaus.soft`, rote Schrift
+  in `Bauhaus.redText`, Großbuchstaben über `Caps` (sonst buchstabiert VoiceOver), Animationen über `MotionTimeline`.

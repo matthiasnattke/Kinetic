@@ -51,6 +51,13 @@ Treibererweiterung: Installieren heißt App kopieren, Entfernen heißt App lösc
 - Übungsfelder für Stift, Hand und jede Geste – mit einem kleinen Bauhaus-Rätsel
 - Animierte Kurzanleitungen für alle Gesten
 
+**Barrierefreiheit**
+- *Einfacher Modus*: große Knöpfe, wenig Text; ein Finger tippt und blättert, mehr nicht
+- Alle Fenster mit VoiceOver und Tastatur bedienbar; *Mit dem Finger erkunden* bewegt nur den Zeiger,
+  zweimal tippen klickt
+- *Ruhige Hand*, einstellbare Haltezeit, drei Schriftgrößen; folgt den macOS-Einstellungen für Kontrast,
+  Transparenz und Bewegung
+
 **SpaceMouse**
 - Die Kappe scrollt, zoomt und dreht, die Tasten schalten Kinetic (Modus, Touch an/aus, Kalibrieren …)
 - Mit installiertem 3Dconnexion-Treiber meldet Kinetic sich dort an und gibt die SpaceMouse in

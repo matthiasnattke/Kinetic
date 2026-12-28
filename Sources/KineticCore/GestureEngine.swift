@@ -23,6 +23,17 @@ public enum InputMode: String, CaseIterable, Sendable {
     case draw
 }
 
+/// Wie Finger bedienen (Modi Automatisch und Bedienen). Der Stift bleibt davon unberührt.
+public enum TouchStyle: String, CaseIterable, Sendable {
+    /// Wie ein Trackpad, mit allen Gesten.
+    case trackpad
+    /// Einfacher Modus: ein Finger tippt oder scrollt, weitere Finger und langes Halten bewirken nichts.
+    case simple
+    /// Erkunden: der Finger bewegt nur den Zeiger (VoiceOver liest vor), Doppeltippen klickt an der
+    /// zuletzt erkundeten Stelle – egal, wo man tippt. Dreimal tippen ist ein Doppelklick.
+    case explore
+}
+
 /// Was ein Stiftende tut (Modus Automatisch; im Modus Zeichnen schreibt „Bedienen“ ebenfalls).
 public enum PenFunction: String, CaseIterable, Codable, Sendable {
     case write, erase, operate
@@ -55,6 +66,9 @@ public enum GestureOutput: Equatable, Sendable {
 }
 
 public struct GestureConfig: Sendable {
+    public var touchStyle = TouchStyle.trackpad
+    /// Erkunden: so lange muss der Finger liegen, bis der Zeiger ihm folgt (kürzer = Tippen).
+    public var exploreDelay = 0.2
     /// Bewegung (Display-Anteil), ab der aus Tippen Ziehen wird. 0,006 ≈ 12 pt auf 1920 pt Breite.
     public var slop = 0.006
     public var holdDuration = 0.55
@@ -92,13 +106,27 @@ public struct GestureConfig: Sendable {
     public var rotateThreshold = 0.015
     public var rotateMinAngle = 0.15
     public init() {}
+
+    /// Für unruhige Hände: mehr Spielraum beim Tippen, langsamere Doppeltipps, mehr Zeit für den zweiten Finger.
+    public mutating func applySteadyHand() {
+        slop = 0.018
+        doubleClickInterval = 0.9
+        doubleClickDistance = 0.05
+        twoFingerTapMaxDuration = 0.7
+        twoFingerJoinWindow = max(twoFingerJoinWindow, 0.25)
+        zoomThreshold = 0.03
+        rotateThreshold = 0.03
+        rotateMinAngle = 0.25
+    }
 }
 
 public struct GestureEngine: Sendable {
     public var mode: InputMode {
         didSet { if mode != oldValue { pendingReset = true } }
     }
-    public var config: GestureConfig
+    public var config: GestureConfig {
+        didSet { if config.touchStyle != oldValue.touchStyle { pendingReset = true } }
+    }
 
     private enum State: Equatable {
         case idle
@@ -109,6 +137,8 @@ public struct GestureEngine: Sendable {
         case drawing(id: Int, last: Point)
         case palmPending(id: Int, start: Point)
         case erasing(id: Int, last: Point)
+        case simple(id: Int, start: Point, last: Point, scrolling: Bool)
+        case exploring(id: Int, start: Point, startTime: Double, last: Point, following: Bool)
         case waitAllUp
     }
 
@@ -135,6 +165,9 @@ public struct GestureEngine: Sendable {
     private var velocity = (x: 0.0, y: 0.0)
     private var momentum: (vx: Double, vy: Double, lastTime: Double)?
     private var lastTap: (time: Double, point: Point, count: Int)?
+    /// Erkunden: Stelle, an der ein Doppeltipp klickt
+    private var explorePoint: Point?
+    private var exploreTaps: (time: Double, point: Point, count: Int)?
 
     /// True, wenn die zuletzt gelieferten Ausgaben zu einem Stift-Strich gehören
     /// (die App sendet sie dann als Grafiktablett-Ereignisse).
@@ -151,6 +184,8 @@ public struct GestureEngine: Sendable {
         if pendingReset {
             out += releaseCurrent()
             pendingReset = false
+            explorePoint = nil
+            exploreTaps = nil
         }
         var active = contacts.filter(\.tip).sorted { $0.id < $1.id }
         if mode != .standard, let e = wipe(active) {
@@ -300,6 +335,7 @@ public struct GestureEngine: Sendable {
             out.append(.rightClick(start))
             state = .holdFired(id: id)
         }
+        out += exploreTick(time)
         if case let .twoFinger(g) = state, let since = g.lostSince, time - since >= config.scrollDropoutGrace {
             // Finger kam nicht zurück: Scrollen beenden (der verbliebene Finger liegt noch auf)
             out += endTwoFinger(g, fingersRemain: true, time)
@@ -326,6 +362,11 @@ public struct GestureEngine: Sendable {
     // MARK: - Standard (Trackpad-artig)
 
     private mutating func standard(_ active: [TouchContact], _ time: Double) -> [GestureOutput] {
+        switch config.touchStyle {
+        case .trackpad: break
+        case .simple: return simple(active)
+        case .explore: if let out = explore(active, time) { return out }
+        }
         let first = active.first.map { Point($0.x, $0.y) }
         switch state {
         case .idle:
@@ -405,7 +446,7 @@ public struct GestureEngine: Sendable {
             }
             return endTwoFinger(g, fingersRemain: !active.isEmpty, time)
 
-        case .drawing, .palmPending, .erasing:
+        case .drawing, .palmPending, .erasing, .simple, .exploring:
             // Moduswechsel mitten im Strich wird über releaseCurrent abgefangen
             state = .waitAllUp
             return []
@@ -414,6 +455,106 @@ public struct GestureEngine: Sendable {
             if active.isEmpty { state = .idle }
             return []
         }
+    }
+
+    // MARK: - Einfacher Modus
+
+    /// Ein Finger: tippen klickt (auch langsam), schieben scrollt ohne Schwung. Alles andere wird ignoriert.
+    private mutating func simple(_ active: [TouchContact]) -> [GestureOutput] {
+        switch state {
+        case .idle:
+            guard let c = active.first else { return [] }
+            let p = Point(c.x, c.y)
+            state = .simple(id: c.id, start: p, last: p, scrolling: false)
+            return [.move(p)]
+
+        case let .simple(id, start, last, scrolling):
+            guard let c = active.first(where: { $0.id == id }) else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                if scrolling { return [.scroll(dx: 0, dy: 0, phase: .ended)] }
+                return [.down(start, clickCount: 1, pressure: 1), .up(start, clickCount: 1)]
+            }
+            let p = Point(c.x, c.y)
+            if scrolling {
+                state = .simple(id: id, start: start, last: p, scrolling: true)
+                return p == last ? [] : [.scroll(dx: p.x - last.x, dy: p.y - last.y, phase: .changed)]
+            }
+            guard p.distance(to: start) > config.slop else { return [] }
+            state = .simple(id: id, start: start, last: p, scrolling: true)
+            return [.scroll(dx: p.x - start.x, dy: p.y - start.y, phase: .began)]
+
+        default:
+            state = active.isEmpty ? .idle : .waitAllUp
+            return []
+        }
+    }
+
+    // MARK: - Erkunden
+
+    /// Nil: zwei Finger – dann gelten die gewohnten Zwei-Finger-Gesten.
+    private mutating func explore(_ active: [TouchContact], _ time: Double) -> [GestureOutput]? {
+        switch state {
+        case .idle:
+            if active.count >= 2 { return nil }
+            guard let c = active.first else { return [] }
+            let p = Point(c.x, c.y)
+            state = .exploring(id: c.id, start: p, startTime: time, last: p, following: false)
+            return []
+
+        case let .exploring(id, start, startTime, last, following):
+            if !following, active.count >= 2 { return beginTwoFinger(active, startTime) }
+            guard let c = active.first(where: { $0.id == id }) else {
+                state = active.isEmpty ? .idle : .waitAllUp
+                return following ? [] : exploreTap(at: start, time)
+            }
+            let p = Point(c.x, c.y)
+            // Wie beim Ziehen kurz warten, ob ein zweiter Finger zum Scrollen dazukommt
+            let moved = p.distance(to: start) > config.slop && time - startTime >= config.twoFingerJoinWindow
+            guard following || moved else {
+                state = .exploring(id: id, start: start, startTime: startTime, last: p, following: false)
+                return []
+            }
+            state = .exploring(id: id, start: start, startTime: startTime, last: p, following: true)
+            explorePoint = p
+            exploreTaps = nil
+            return following && p == last ? [] : [.move(p)]
+
+        case .twoFinger, .waitAllUp:
+            return nil
+
+        default:
+            state = active.isEmpty ? .idle : .waitAllUp
+            return []
+        }
+    }
+
+    /// Zweiter Tipp klickt an der erkundeten Stelle, der dritte macht daraus einen Doppelklick.
+    private mutating func exploreTap(at p: Point, _ time: Double) -> [GestureOutput] {
+        var count = 1
+        if let t = exploreTaps, time - t.time <= config.doubleClickInterval { count = t.count + 1 }
+        exploreTaps = (time, p, count)
+        guard count == 2 || count == 3 else { return [] }
+        let target = explorePoint ?? p
+        explorePoint = target
+        return [.move(target), .down(target, clickCount: count - 1, pressure: 1), .up(target, clickCount: count - 1)]
+    }
+
+    private mutating func exploreTick(_ time: Double) -> [GestureOutput] {
+        guard config.touchStyle == .explore else { return [] }
+        if case let .exploring(id, start, startTime, last, false) = state, time - startTime >= config.exploreDelay {
+            state = .exploring(id: id, start: start, startTime: startTime, last: last, following: true)
+            explorePoint = last
+            exploreTaps = nil
+            return [.move(last)]
+        }
+        // Es blieb bei einem Tipp: Zeiger dorthin, damit das Element vorgelesen wird
+        if state == .idle, let t = exploreTaps, time - t.time > config.doubleClickInterval {
+            exploreTaps = nil
+            guard t.count == 1 else { return [] }
+            explorePoint = t.point
+            return [.move(t.point)]
+        }
+        return []
     }
 
     private mutating func beginTwoFinger(_ active: [TouchContact], _ startTime: Double) -> [GestureOutput] {
@@ -547,6 +688,8 @@ public struct GestureEngine: Sendable {
             return [.up(last, clickCount: 1)]
         case let .erasing(_, last):
             return [.up(last, clickCount: 1), .eraser(entering: false, at: last)]
+        case .simple(_, _, _, scrolling: true):
+            return [.scroll(dx: 0, dy: 0, phase: .ended)]
         case let .twoFinger(g) where g.kind == .scroll:
             return [.scroll(dx: 0, dy: 0, phase: .ended)]
         case let .twoFinger(g) where g.kind == .zoom:

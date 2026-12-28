@@ -1,5 +1,19 @@
 # Änderungen
 
+## Nächste Version – Barrierefreiheit
+
+- **Einfacher Modus:** ein Fenster mit einem Satz zum Stand, dem nächsten Schritt und wenigen großen Knöpfen,
+  dazu ein kurzes Menü. Ein Finger tippt und blättert, mehr nicht. Einschalten auf der ersten Seite der
+  Einführung, im Menü oder im neuen Reiter „Barrierefreiheit“; mit „Unterstützter Zugriff“ des Systems von selbst.
+- **VoiceOver:** Namen, Zustände, Überschriften und Reihenfolge in allen Fenstern; Ansagen für Verbindung,
+  Touch, Modus, Kalibrierschritte und Übungen.
+- **Mit dem Finger erkunden:** Der Finger bewegt nur den Zeiger, zweimal tippen klickt an der zuletzt berührten
+  Stelle – damit VoiceOver vorlesen kann, was unter dem Finger liegt.
+- **Ruhige Hand** gleicht Zittern und Verrutschen aus; die Haltezeit für den Rechtsklick ist einstellbar.
+- **Schriftgröße** in drei Stufen. Kinetic folgt „Kontrast erhöhen“, „Transparenz reduzieren“ und „Bewegung
+  reduzieren“; kleine Schrift ist kontrastreicher.
+- **Tastatur:** ⌘1–6 für die Reiter, ⌘W schließt, Return geht in der Einführung weiter, ⌘← zurück.
+
 ## 1.0.1 – Rechts nach links, Store-Galerie
 
 - **Hebräisch und Arabisch:** Einführung und Einstellungen sind von rechts nach links gespiegelt – Text,

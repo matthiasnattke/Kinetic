@@ -12,12 +12,12 @@ struct AboutView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Rubric(String(localized: "Über Kinetic"), color: Bauhaus.blue)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(verbatim: "Kinetic").font(Bauhaus.display(30)).foregroundStyle(Bauhaus.ink)
-                    Text(version).font(.system(size: 14, design: .monospaced)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                    Text(verbatim: "Kinetic").font(Bauhaus.display(30)).foregroundStyle(Bauhaus.ink).accessibilityAddTraits(.isHeader)
+                    Text(version).font(.system(size: 14, design: .monospaced)).foregroundStyle(Bauhaus.soft)
                 }
                 Text("Macht dein Touch-Display am Mac zu einem großen Trackpad mit Stift – für Tafeln und Flipcharts.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Bauhaus.ink.opacity(0.75))
+                    .font(Bauhaus.text(14))
+                    .foregroundStyle(Bauhaus.soft)
             }
 
             HStack(alignment: .center, spacing: 28) {
@@ -41,8 +41,8 @@ struct AboutView: View {
                      String(localized: "Samsung und 3Dconnexion sind Marken ihrer Inhaber. Kinetic ist ein unabhängiges Projekt und steht in keiner Verbindung zu ihnen."))
             }
             Text(verbatim: "© 2026 Matthias Nattke")
-                .font(.system(size: 12))
-                .foregroundStyle(Bauhaus.ink.opacity(0.55))
+                .font(Bauhaus.text(12))
+                .foregroundStyle(Bauhaus.soft)
         }
     }
 
@@ -58,10 +58,10 @@ struct AboutView: View {
                 Rectangle().fill(color).frame(width: 12, height: 12)
                     .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 1.5))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title.uppercased()).font(Bauhaus.display(11)).tracking(1.2).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                    Caps(title).font(Bauhaus.display(11)).tracking(1.2).foregroundStyle(Bauhaus.soft)
                     Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(Bauhaus.ink)
                 }
-                Image(systemName: "arrow.up.forward").font(.system(size: 11, weight: .bold)).foregroundStyle(Bauhaus.ink.opacity(0.5))
+                Image(systemName: "arrow.up.forward").font(.system(size: 11, weight: .bold)).foregroundStyle(Bauhaus.soft)
             }
             .contentShape(Rectangle())
         }
@@ -72,7 +72,7 @@ struct AboutView: View {
     private func note(_ symbol: String, _ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Bauhaus.ink)
-            Text(text).font(.system(size: 13)).foregroundStyle(Bauhaus.ink.opacity(0.75))
+            Text(text).font(Bauhaus.text(13)).foregroundStyle(Bauhaus.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)

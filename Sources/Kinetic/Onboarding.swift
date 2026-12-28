@@ -8,6 +8,7 @@ struct OnboardingView: View {
     let onFinish: () -> Void
 
     // Startseite per Startoption wählbar (-onboardingPage N), zum Prüfen der Gestaltung
+    @AccessibilityFocusState private var titleFocused: Bool
     @State private var page = Page(rawValue: UserDefaults.standard.integer(forKey: "onboardingPage")) ?? .welcome
     private let refresh = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -25,6 +26,14 @@ struct OnboardingView: View {
     }
 
     var body: some View {
+        pageView
+            .font(Bauhaus.text(13))
+            .id(controller.textScale)  // Schriften neu aufbauen
+            .frame(minWidth: 980, minHeight: 680)
+            .onReceive(refresh) { _ in controller.refreshPermissions() }
+    }
+
+    private var pageView: some View {
         ZStack {
             BauhausBackdrop(variant: page.rawValue)
                 .animation(.easeInOut(duration: 0.6), value: page)
@@ -33,11 +42,14 @@ struct OnboardingView: View {
                 artPanel
                     .frame(width: 380)
                 VStack(alignment: .leading, spacing: 0) {
-                    // Kein Scrollen: passt eine Seite nicht, wird sie als Ganzes verkleinert
-                    ScaleToFit {
-                        content
-                            .padding(.top, 56)
-                            .padding(.horizontal, 44)
+                    // Kein Scrollen: passt eine Seite nicht, wird sie als Ganzes verkleinert.
+                    // Mit großer Schrift wäre das widersinnig – dann scrollt sie.
+                    Group {
+                        if controller.textScale == .normal {
+                            ScaleToFit { paddedContent }
+                        } else {
+                            ScrollView { paddedContent.frame(maxWidth: .infinity, alignment: .leading) }
+                        }
                     }
                     .id(page)
                     .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -50,8 +62,6 @@ struct OnboardingView: View {
                 .padding(24)
             }
         }
-        .frame(minWidth: 980, minHeight: 680)
-        .onReceive(refresh) { _ in controller.refreshPermissions() }
     }
 
     // MARK: Bildspalte
@@ -73,10 +83,17 @@ struct OnboardingView: View {
         }
         .padding(.leading, 48)
         .padding(.trailing, 12)
+        .accessibilityHidden(true)
         .animation(.spring(duration: 0.5), value: page)
     }
 
     // MARK: Inhalt je Seite
+
+    private var paddedContent: some View {
+        content
+            .padding(.top, 56)
+            .padding(.horizontal, 44)
+    }
 
     @ViewBuilder
     private var content: some View {
@@ -89,6 +106,15 @@ struct OnboardingView: View {
                     FeatureTile(shape: .circle, color: Bauhaus.blue, title: String(localized: "Finger"), text: String(localized: "tippen, scrollen, zoomen, drehen"))
                     FeatureTile(shape: .triangle, color: Bauhaus.ink, title: String(localized: "Stift"), text: String(localized: "feines Ende schreibt, breites radiert"))
                     FeatureTile(shape: .halfDisc, color: Bauhaus.yellow, title: String(localized: "Hand"), text: String(localized: "wischt weg wie ein Schwamm"))
+                }
+                HStack(spacing: 14) {
+                    Button("Einfachen Modus verwenden") { WindowManager.shared.startEasyMode(controller) }
+                        .bauhausSecondaryButton(large: true)
+                        .accessibilityHint("Große Knöpfe, wenig Text. Ein Finger tippt und blättert, mehr nicht – nichts löst sich aus Versehen aus.")
+                    Text("Große Knöpfe, wenig Text. Ein Finger tippt und blättert, mehr nicht – nichts löst sich aus Versehen aus.")
+                        .font(Bauhaus.text(14)).foregroundStyle(Bauhaus.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
                 }
             }
         case .permissions:
@@ -104,8 +130,8 @@ struct OnboardingView: View {
                 if !controller.hasInputMonitoring || !controller.hasAccessibility {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Kinetic fehlt in der Liste? Zieh die App aus dem Finder hinein oder füge sie mit + hinzu. Ältere Einträge wie TouchBridge, Gestenwerk oder Kinetik kannst du mit − entfernen.")
-                            .font(.system(size: 14))
-                            .foregroundStyle(Bauhaus.ink.opacity(0.7))
+                            .font(Bauhaus.text(14))
+                            .foregroundStyle(Bauhaus.soft)
                             .fixedSize(horizontal: false, vertical: true)
                         Button("Kinetic im Finder zeigen") { controller.revealAppInFinder() }
                             .bauhausSecondaryButton()
@@ -169,11 +195,12 @@ struct OnboardingView: View {
             Text(controller.isCalibrated ? "Trifft alles?" : "Dein Modell ist bekannt.")
                 .font(Bauhaus.display(38))
                 .foregroundStyle(Bauhaus.ink)
+                .accessibilityAddTraits(.isHeader)
             Text(controller.isCalibrated
                  ? "Probier Stift und Hand aus. Liegt etwas daneben, kalibriere einfach noch einmal. Die Gesten kommen im nächsten Schritt."
                  : "Kinetic bringt eine Grundkalibrierung mit. Probier Stift und Hand aus – liegt etwas daneben, kalibriere selbst.")
-                .font(.system(size: 15))
-                .foregroundStyle(Bauhaus.ink.opacity(0.78))
+                .font(Bauhaus.text(15))
+                .foregroundStyle(Bauhaus.soft)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
                 Rectangle().fill(controller.isCalibrated ? Bauhaus.blue : Bauhaus.yellow).frame(width: 14, height: 14)
@@ -215,10 +242,12 @@ struct OnboardingView: View {
             Text(title)
                 .font(Bauhaus.display(46))
                 .foregroundStyle(Bauhaus.ink)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($titleFocused)
                 .fixedSize(horizontal: false, vertical: true)
             Text(text)
-                .font(.system(size: 18))
-                .foregroundStyle(Bauhaus.ink.opacity(0.78))
+                .font(Bauhaus.text(18))
+                .foregroundStyle(Bauhaus.soft)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 560, alignment: .leading)
@@ -241,12 +270,19 @@ struct OnboardingView: View {
     private var footerButtons: some View {
         HStack(spacing: 18) {
             HStack(spacing: 8) {
-                ForEach(pages, id: \.self) { p in
-                    Rectangle()
-                        .fill(p == page ? p.color : Bauhaus.ink.opacity(0.18))
-                        .frame(width: p == page ? 34 : 14, height: 14)
-                        .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: p == page ? 2 : 0))
-                        .onTapGesture { go(to: p) }
+                ForEach(Array(pages.enumerated()), id: \.element) { i, p in
+                    Button { go(to: p) } label: {
+                        Rectangle()
+                            .fill(p == page ? p.color : Bauhaus.ink.opacity(0.18))
+                            .frame(width: p == page ? 34 : 14, height: 14)
+                            .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: p == page ? 2 : 1))
+                            // größere Trefferfläche als das sichtbare Quadrat
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(stepLabel(i))
+                    .accessibilityAddTraits(p == page ? .isSelected : [])
                 }
             }
             .animation(.spring(duration: 0.35), value: page)
@@ -254,15 +290,18 @@ struct OnboardingView: View {
             let index = pages.firstIndex(of: page) ?? 0
             if index > 0 {
                 Button("Zurück") { go(to: pages[index - 1]) }
+                    .keyboardShortcut(.leftArrow, modifiers: .command)
                     .bauhausSecondaryButton(large: true)
             }
             if index >= pages.count - 1 {
                 Button("Los geht’s") { onFinish() }
+                    .keyboardShortcut(.defaultAction)
                     .bauhausButton(Bauhaus.red, large: true)
             } else {
                 Button(page == .welcome ? "Einrichten" : "Weiter") {
                     go(to: pages[index + 1])
                 }
+                .keyboardShortcut(.defaultAction)
                 .bauhausButton(page == .welcome ? Bauhaus.red : Bauhaus.ink, large: true)
             }
         }
@@ -270,7 +309,11 @@ struct OnboardingView: View {
 
     private func go(to p: Page) {
         withAnimation(.spring(duration: 0.5)) { page = p }
+        titleFocused = true
+        Access.announce(stepLabel(pages.firstIndex(of: p) ?? 0))
     }
+
+    private func stepLabel(_ i: Int) -> String { String(localized: "Schritt \(i + 1) von \(pages.count)") }
 }
 
 /// Ankreuzfeld im Bauhaus-Stil: Quadrat mit Tuschrand, angekreuzt gelb gefüllt.
@@ -294,7 +337,7 @@ private struct BauhausCheckbox: ToggleStyle {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(configuration.isOn ? [.isSelected] : [])
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
     }
 }
 
@@ -315,13 +358,14 @@ private struct FeatureTile: View {
                 }
             }
             .frame(width: 56, height: 50)
-            Text(title.uppercased()).font(Bauhaus.display(18)).tracking(1.2).foregroundStyle(Bauhaus.ink)
-            Text(text).font(.system(size: 14)).foregroundStyle(Bauhaus.ink.opacity(0.72))
+            Caps(title).font(Bauhaus.display(18)).tracking(1.2).foregroundStyle(Bauhaus.ink)
+            Text(text).font(Bauhaus.text(14)).foregroundStyle(Bauhaus.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(20)
         .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
         .bauhausGlass(in: RoundedRectangle(cornerRadius: 24))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -342,15 +386,19 @@ private struct PermissionRow: View {
                     .foregroundStyle(.white)
             }
             .frame(width: 52, height: 52)
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title.uppercased()).font(Bauhaus.display(16)).tracking(1).foregroundStyle(Bauhaus.ink)
-                Text(text).font(.system(size: 14)).foregroundStyle(Bauhaus.ink.opacity(0.7))
+                Caps(title).font(Bauhaus.display(16)).tracking(1).foregroundStyle(Bauhaus.ink)
+                Text(text).font(Bauhaus.text(14)).foregroundStyle(Bauhaus.soft)
             }
+            .accessibilityElement(children: .combine)
             Spacer()
             if granted {
                 Text("ERLAUBT").font(Bauhaus.display(14)).tracking(1.4).foregroundStyle(Bauhaus.blue)
+                    .accessibilityLabel(String(localized: "ERLAUBT").localizedCapitalized)
             } else {
                 Button("Erlauben …", action: action).bauhausButton(color)
+                    .accessibilityLabel(Text(verbatim: "\(title): \(String(localized: "Erlauben …"))"))
             }
         }
         .padding(18)
@@ -365,8 +413,7 @@ private struct OnboardingArt: View {
     let connected: Bool
 
     var body: some View {
-        TimelineView(.animation) { timeline in
-            let time = timeline.date.timeIntervalSinceReferenceDate
+        MotionTimeline(still: 2.6) { time in
             FixedCanvas { ctx, size in
                 let s = min(size.width, size.height)
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)

@@ -40,6 +40,7 @@ struct MenuIcon: View {
         Image(systemName: controller.isConnected
               ? (controller.mode == .draw ? "pencil.tip" : controller.mode == .auto ? "hand.draw.fill" : "hand.point.up.left.fill")
               : "hand.point.up.left")
+            .accessibilityLabel(Text(verbatim: "Kinetic: \(controller.statusText)"))
     }
 }
 
@@ -47,6 +48,23 @@ struct MenuContent: View {
     @ObservedObject var controller: TouchController
 
     var body: some View {
+        if controller.easyMode { easy } else { full }
+    }
+
+    /// Einfacher Modus: nur das Nötigste
+    @ViewBuilder private var easy: some View {
+        Text(controller.statusText)
+        Divider()
+        Button("Kinetic öffnen …") { WindowManager.shared.showSettings(controller) }
+            .keyboardShortcut(",")
+        Toggle("Touch aktiv", isOn: $controller.isEnabled)
+        Divider()
+        Toggle("Einfacher Modus", isOn: $controller.easyMode)
+        Button("Kinetic beenden") { NSApplication.shared.terminate(nil) }
+            .keyboardShortcut("q")
+    }
+
+    @ViewBuilder private var full: some View {
         Text(controller.statusText)
         if !controller.foreignDriver.isEmpty {
             Button("Anderer Touch-Treiber aktiv – ausschalten …") {
@@ -67,9 +85,11 @@ struct MenuContent: View {
         .pickerStyle(.inline)
         Toggle("Touch aktiv", isOn: $controller.isEnabled)
         Toggle("Mit dem Mac starten", isOn: $controller.launchAtLogin)
+        Toggle("Einfacher Modus", isOn: $controller.easyMode)
         Button("Gesten und Einstellungen …") { WindowManager.shared.showSettings(controller) }
             .keyboardShortcut(",")
         Button("Einführung zeigen …") { WindowManager.shared.showOnboarding(controller) }
+        Button("Barrierefreiheit …") { WindowManager.shared.showSettings(controller, tab: .access) }
         Button("Über Kinetic …") { WindowManager.shared.showSettings(controller, tab: .about) }
         Divider()
         Text(controller.calibrationText)

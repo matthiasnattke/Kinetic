@@ -16,12 +16,12 @@ struct SpaceMousePractice: View {
                 if showsHeader {
                     VStack(alignment: .leading, spacing: 4) {
                         Rubric(String(localized: "Ausprobieren"), color: Bauhaus.blue)
-                        Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                        Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink).accessibilityAddTraits(.isHeader)
                     }
                 }
                 Spacer()
                 Text("\(model.done.count) von \(SpaceMouseLesson.allCases.count) geschafft")
-                    .font(Bauhaus.heading(13)).foregroundStyle(Bauhaus.ink.opacity(0.7))
+                    .font(Bauhaus.heading(13)).foregroundStyle(Bauhaus.soft)
                 Button("Von vorn") { withAnimation { model.restart() } }
                     .bauhausSecondaryButton()
             }
@@ -30,6 +30,7 @@ struct SpaceMousePractice: View {
                     ForEach(SpaceMouseLesson.allCases) { lessonRow($0) }
                 }
                 .frame(width: listWidth)
+                .accessibilityElement(children: .contain)
                 stage
             }
         }
@@ -57,8 +58,8 @@ struct SpaceMousePractice: View {
                 }
                 .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(lesson.title.uppercased()).font(Bauhaus.display(12)).tracking(1).foregroundStyle(Bauhaus.ink)
-                    Text(lesson.how).font(.system(size: 11)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                    Caps(lesson.title).font(Bauhaus.display(12)).tracking(1).foregroundStyle(Bauhaus.ink)
+                    Text(lesson.how).font(Bauhaus.text(11)).foregroundStyle(Bauhaus.soft)
                 }
                 Spacer(minLength: 0)
             }
@@ -68,6 +69,8 @@ struct SpaceMousePractice: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(done ? String(localized: "Geschafft") : "")
+        .accessibilityAddTraits(model.lesson == lesson ? .isSelected : [])
     }
 
     private var stage: some View {
@@ -75,14 +78,14 @@ struct SpaceMousePractice: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(model.lesson.task).font(Bauhaus.display(16)).foregroundStyle(Bauhaus.ink)
-                    Text(model.lesson.detail).font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.7))
+                    Text(model.lesson.detail).font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                TimelineView(.animation) { tl in
+                MotionTimeline(still: model.lesson.demo.period * 0.45) { time in
                     FixedCanvas { ctx, size in
                         let demo = model.lesson.demo
-                        let t = (tl.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
+                        let t = (time / demo.period).truncatingRemainder(dividingBy: 1)
                         demo.draw(DemoCanvas(ctx: ctx, size: size), t)
                     }
                 }
@@ -99,6 +102,9 @@ struct SpaceMousePractice: View {
 
             GeometryReader { geo in
                 FixedCanvas { ctx, size in model.draw(ctx, size: size) }
+                        .accessibilityElement()
+                        .accessibilityLabel("Übungsfeld")
+                        .accessibilityValue(model.lesson.task)
                     .onAppear { model.size = geo.size }
                     .onChange(of: geo.size) { _, s in model.size = s }
             }
@@ -108,8 +114,9 @@ struct SpaceMousePractice: View {
             Rectangle().fill(Bauhaus.ink).frame(height: 1.5)
 
             Text(model.feedback.isEmpty ? " " : model.feedback)
+                .accessibilityHidden(model.feedback.isEmpty)
                 .font(Bauhaus.heading(14))
-                .foregroundStyle(model.feedbackGood ? Bauhaus.blue : Bauhaus.red)
+                .foregroundStyle(model.feedbackGood ? Bauhaus.blue : Bauhaus.redText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 12)
@@ -118,6 +125,9 @@ struct SpaceMousePractice: View {
                 .animation(.easeInOut(duration: 0.2), value: model.feedback)
         }
         .frame(height: stageHeight)
+        .accessibilityElement(children: .contain)
+        .onChange(of: model.feedback) { _, new in Access.announce(new) }
+        .onChange(of: model.lesson) { _, new in Access.announce(new.task) }
         .background(Bauhaus.paper)
         .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
         .clipped()

@@ -48,7 +48,7 @@ struct PenPracticeBoard: View {
                 if showsHeader {
                     VStack(alignment: .leading, spacing: 4) {
                         Rubric(String(localized: "Ausprobieren"), color: Bauhaus.blue)
-                        Text("Übungstafel").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                        Text("Übungstafel").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink).accessibilityAddTraits(.isHeader)
                     }
                 }
                 Spacer()
@@ -68,6 +68,8 @@ struct PenPracticeBoard: View {
             GeometryReader { geo in
                 let size = geo.size
                 FixedCanvas { ctx, size in draw(ctx, size: size) }
+                    .accessibilityElement()
+                    .accessibilityLabel("Übungstafel")
                     .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -83,7 +85,7 @@ struct PenPracticeBoard: View {
 
             Text(lastUsed ?? String(localized: "Links ein Rätsel: Fahr die gestrichelten Formen nach – jedes Werkzeug malt in seiner eigenen Farbe. Schaffst du Kandinskys Farben?"))
                 .font(Bauhaus.heading(13))
-                .foregroundStyle(lastUsed == nil ? Bauhaus.ink.opacity(0.55) : praised ? Bauhaus.blue : Bauhaus.red)
+                .foregroundStyle(lastUsed == nil ? Bauhaus.soft : praised ? Bauhaus.blue : Bauhaus.redText)
                 .fixedSize(horizontal: false, vertical: true)
                 .animation(.easeInOut(duration: 0.2), value: lastUsed)
         }
@@ -107,8 +109,8 @@ struct PenPracticeBoard: View {
                 .background(Circle().fill(color))
                 .overlay(Circle().stroke(Bauhaus.ink, lineWidth: 1.5))
             VStack(alignment: .leading, spacing: 0) {
-                Text(title.uppercased()).font(Bauhaus.display(11)).tracking(1).foregroundStyle(Bauhaus.ink)
-                Text(task).font(.system(size: 11)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                Caps(title).font(Bauhaus.display(11)).tracking(1).foregroundStyle(Bauhaus.ink)
+                Text(task).font(Bauhaus.text(11)).foregroundStyle(Bauhaus.soft)
             }
         }
         .frame(maxWidth: .infinity)
@@ -420,12 +422,12 @@ struct GesturePractice: View {
                 if showsHeader {
                     VStack(alignment: .leading, spacing: 4) {
                         Rubric(String(localized: "Ausprobieren"), color: Bauhaus.blue)
-                        Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink)
+                        Text("Übungsfeld").font(Bauhaus.display(22)).foregroundStyle(Bauhaus.ink).accessibilityAddTraits(.isHeader)
                     }
                 }
                 Spacer()
                 Text("\(model.done.count) von \(GestureLesson.allCases.count) geschafft")
-                    .font(Bauhaus.heading(13)).foregroundStyle(Bauhaus.ink.opacity(0.7))
+                    .font(Bauhaus.heading(13)).foregroundStyle(Bauhaus.soft)
                 Button("Von vorn") { withAnimation { model.restart() } }
                     .bauhausSecondaryButton()
             }
@@ -437,6 +439,7 @@ struct GesturePractice: View {
                     }
                 }
                 .frame(width: listWidth)
+                .accessibilityElement(children: .contain)
 
                 stage
             }
@@ -461,9 +464,9 @@ struct GesturePractice: View {
                 }
                 .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(lesson.title.uppercased()).font(Bauhaus.display(12)).tracking(1).foregroundStyle(Bauhaus.ink)
+                    Caps(lesson.title).font(Bauhaus.display(12)).tracking(1).foregroundStyle(Bauhaus.ink)
                     if !compactList {
-                        Text(lesson.how).font(.system(size: 11)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                        Text(lesson.how).font(Bauhaus.text(11)).foregroundStyle(Bauhaus.soft)
                     }
                 }
                 Spacer(minLength: 0)
@@ -474,6 +477,8 @@ struct GesturePractice: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(done ? String(localized: "Geschafft") : "")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     /// Oben die Aufgabe (mit kleiner Animation), unten die Rückmeldung – beides in eigenen Leisten,
@@ -483,15 +488,15 @@ struct GesturePractice: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(model.lesson.task).font(Bauhaus.display(16)).foregroundStyle(Bauhaus.ink)
-                    Text(model.lesson.detail).font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.7))
+                    Text(model.lesson.detail).font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 if let demo = model.lesson.demo {
-                    TimelineView(.animation) { tl in
+                    MotionTimeline(still: demo.period * 0.45) { time in
                         FixedCanvas { ctx, size in
-                            let t = (tl.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
+                            let t = (time / demo.period).truncatingRemainder(dividingBy: 1)
                             demo.draw(DemoCanvas(ctx: ctx, size: size), t)
                         }
                     }
@@ -511,6 +516,9 @@ struct GesturePractice: View {
             ZStack {
                 GeometryReader { geo in
                     FixedCanvas { ctx, size in model.draw(ctx, size: size) }
+                        .accessibilityElement()
+                        .accessibilityLabel("Übungsfeld")
+                        .accessibilityValue(model.lesson.task)
                         .onAppear { model.size = geo.size }
                         .onChange(of: geo.size) { _, s in model.size = s }
                 }
@@ -524,8 +532,9 @@ struct GesturePractice: View {
             Rectangle().fill(Bauhaus.ink).frame(height: 1.5)
 
             Text(model.feedback.isEmpty ? " " : model.feedback)
+                .accessibilityHidden(model.feedback.isEmpty)
                 .font(Bauhaus.heading(14))
-                .foregroundStyle(model.feedbackGood ? Bauhaus.blue : Bauhaus.red)
+                .foregroundStyle(model.feedbackGood ? Bauhaus.blue : Bauhaus.redText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 12)
@@ -535,6 +544,9 @@ struct GesturePractice: View {
                 .animation(.easeInOut(duration: 0.2), value: model.feedback)
         }
         .frame(height: stageHeight)
+        .accessibilityElement(children: .contain)
+        .onChange(of: model.feedback) { _, new in Access.announce(new) }
+        .onChange(of: model.lesson) { _, new in Access.announce(new.task) }
         .background(Bauhaus.paper)
         .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
         .clipped()

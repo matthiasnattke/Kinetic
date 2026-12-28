@@ -16,9 +16,10 @@ struct PenSettingsView: View {
                 Text("Der Stift")
                     .font(Bauhaus.display(30))
                     .foregroundStyle(Bauhaus.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Die Tafel erkennt, welches Ende aufliegt. Lege fest, was jedes Ende tut – und setze es zum Ausprobieren einfach auf.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Bauhaus.ink.opacity(0.75))
+                    .font(Bauhaus.text(14))
+                    .foregroundStyle(Bauhaus.soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -36,7 +37,7 @@ struct PenSettingsView: View {
 
             Text(glowText)
                 .font(Bauhaus.heading(14))
-                .foregroundStyle(glow == nil ? Bauhaus.ink.opacity(0.55) : Bauhaus.red)
+                .foregroundStyle(glow == nil ? Bauhaus.soft : Bauhaus.redText)
                 .animation(.easeInOut(duration: 0.2), value: glow)
 
             Rectangle().fill(Bauhaus.ink).frame(height: 2)
@@ -50,11 +51,13 @@ struct PenSettingsView: View {
                     .animation(.spring(duration: 0.3), value: glow)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("FLACHE HAND").font(Bauhaus.display(16)).tracking(1.2).foregroundStyle(Bauhaus.ink)
+                        .accessibilityLabel(String(localized: "FLACHE HAND").localizedCapitalized)
+                        .accessibilityAddTraits(.isHeader)
                     Toggle("Wischen radiert – wie ein Schwamm an der Tafel", isOn: $controller.palmErases)
                         .toggleStyle(.switch)
                         .tint(Bauhaus.blue)
                     Text("Nur aufgelegt löscht die Hand nichts; erst Wischen radiert.")
-                        .font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                        .font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
                 }
             }
 
@@ -73,6 +76,7 @@ struct PenSettingsView: View {
         }
         .onChange(of: controller.lastContactTime) { _, _ in
             glow = controller.lastContact
+            Access.announce(glowText)
             glowTask?.cancel()
             glowTask = Task {
                 try? await Task.sleep(for: .seconds(2.5))
@@ -100,8 +104,8 @@ private struct Legend: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Rectangle().fill(color).frame(width: 10, height: 10)
-            (Text(title).font(Bauhaus.display(13)) + Text(": " + text).font(.system(size: 13)))
-                .foregroundStyle(Bauhaus.ink.opacity(0.8))
+            (Text(title).font(Bauhaus.display(13)) + Text(": " + text).font(Bauhaus.text(13)))
+                .foregroundStyle(Bauhaus.soft)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -119,16 +123,16 @@ private struct EndSetting: View {
             HStack(spacing: 8) {
                 Rectangle().fill(color).frame(width: 14, height: 14)
                     .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
-                Text(title.uppercased()).font(Bauhaus.display(14)).tracking(1).foregroundStyle(Bauhaus.ink)
-                Text(detail).font(.system(size: 12)).foregroundStyle(Bauhaus.ink.opacity(0.6))
+                Caps(title).font(Bauhaus.display(14)).tracking(1).foregroundStyle(Bauhaus.ink)
+                Text(detail).font(Bauhaus.text(12)).foregroundStyle(Bauhaus.soft)
             }
-            Picker(title, selection: $selection) {
-                Text("Schreiben").tag(PenFunction.write)
-                Text("Radieren").tag(PenFunction.erase)
-                Text("Bedienen").tag(PenFunction.operate)
+            ChoiceBar(title: title, values: PenFunction.allCases, selection: $selection) {
+                switch $0 {
+                case .write: String(localized: "Schreiben")
+                case .erase: String(localized: "Radieren")
+                case .operate: String(localized: "Bedienen")
+                }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -184,6 +188,7 @@ struct PenIllustration: View {
             ctx.stroke(Path(cap), with: .color(Bauhaus.ink), lineWidth: 3)
         }
         .animation(.easeInOut(duration: 0.25), value: highlight)
+        .accessibilityElement()
         .accessibilityLabel("Stift mit feinem Ende links und breitem Ende rechts")
     }
 }

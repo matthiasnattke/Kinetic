@@ -2,6 +2,20 @@
 
 English version of [CHANGELOG.md](CHANGELOG.md). `Scripts/release.sh` puts both into the GitHub release notes.
 
+## Next version – accessibility
+
+- **Simple mode:** a window with one sentence on the current state, the next step and a few large buttons, plus a
+  short menu. One finger taps and scrolls, nothing else. Turn it on on the first page of the introduction, in the
+  menu or in the new “Accessibility” tab; it turns on by itself with the system’s Assistive Access.
+- **VoiceOver:** names, states, headings and order in every window; announcements for connection, touch, mode,
+  calibration steps and practice.
+- **Explore by touch:** your finger only moves the pointer, tapping twice clicks at the last spot you touched –
+  so VoiceOver can read what is under your finger.
+- **Steady hand** evens out trembling and slipping; the hold time for right-click is adjustable.
+- **Text size** in three steps. Kinetic follows Increase Contrast, Reduce Transparency and Reduce Motion; small
+  text has more contrast.
+- **Keyboard:** ⌘1–6 for the tabs, ⌘W closes, Return continues in the introduction, ⌘← goes back.
+
 ## 1.0.1 – Right to left, store gallery
 
 - **Hebrew and Arabic:** the introduction and settings are mirrored from right to left – text, order,

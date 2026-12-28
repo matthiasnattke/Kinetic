@@ -377,9 +377,9 @@ struct GestureCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TimelineView(.animation) { timeline in
+            MotionTimeline(still: demo.period * 0.45) { time in
                 FixedCanvas { ctx, size in
-                    let t = (timeline.date.timeIntervalSinceReferenceDate / demo.period).truncatingRemainder(dividingBy: 1)
+                    let t = (time / demo.period).truncatingRemainder(dividingBy: 1)
                     demo.draw(DemoCanvas(ctx: ctx, size: size), t)
                 }
             }
@@ -390,13 +390,13 @@ struct GestureCard: View {
                 Rectangle().fill(demo.group.color).frame(width: 14, height: 14)
                     .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
             }
-            Text(demo.title.uppercased())
+            Caps(demo.title)
                 .font(Bauhaus.display(14))
                 .tracking(1.2)
                 .foregroundStyle(Bauhaus.ink)
             Text(demo.effect)
-                .font(.system(size: 13))
-                .foregroundStyle(Bauhaus.ink.opacity(0.7))
+                .font(Bauhaus.text(13))
+                .foregroundStyle(Bauhaus.soft)
         }
         .accessibilityElement(children: .combine)
     }
@@ -414,10 +414,11 @@ struct GestureGallery: View {
                     HStack(spacing: 10) {
                         Rectangle().fill(group.color).frame(width: 18, height: 18)
                             .overlay(Rectangle().stroke(Bauhaus.ink, lineWidth: 2))
-                        Text(group.title.uppercased())
+                        Caps(group.title)
                             .font(Bauhaus.display(18))
                             .tracking(1.6)
                             .foregroundStyle(Bauhaus.ink)
+                            .accessibilityAddTraits(.isHeader)
                         Rectangle().fill(Bauhaus.ink).frame(height: 2)
                     }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: minCardWidth), spacing: 22, alignment: .top)], alignment: .leading, spacing: 22) {
