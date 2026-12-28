@@ -1,6 +1,6 @@
 # Änderungen
 
-## Nächste Version – Barrierefreiheit
+## 1.1 – Barrierefreiheit
 
 - **Einfacher Modus:** ein Fenster mit einem Satz zum Stand, dem nächsten Schritt und wenigen großen Knöpfen,
   dazu ein kurzes Menü. Ein Finger tippt und blättert, mehr nicht. Einschalten auf der ersten Seite der

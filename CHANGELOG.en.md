@@ -2,7 +2,7 @@
 
 English version of [CHANGELOG.md](CHANGELOG.md). `Scripts/release.sh` puts both into the GitHub release notes.
 
-## Next version – accessibility
+## 1.1 – accessibility
 
 - **Simple mode:** a window with one sentence on the current state, the next step and a few large buttons, plus a
   short menu. One finger taps and scrolls, nothing else. Turn it on on the first page of the introduction, in the
