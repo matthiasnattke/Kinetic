@@ -55,7 +55,16 @@ stage="$work/stage" && mkdir "$stage"
 ditto "$app" "$stage/Kinetic.app"
 ln -s /Applications "$stage/Programme"
 DMG="$work/Kinetic.dmg"
-hdiutil create -volname "Kinetic $VERSION" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$DMG" -quiet
+# hdiutil meldet in Xcode Cloud (macOS 27.3.1) Erfolg, obwohl das Image unvollständig ist, und notarytool lehnt es dann
+# ab. Deshalb jedes Image prüfen; taugt es nicht, packt das neuere „diskutil image“ (Volume dann APFS statt HFS+).
+dmg_ok() { [[ -s $DMG && $(tail -c 512 "$DMG" | head -c 4) == koly ]] && hdiutil verify -quiet "$DMG"; }
+hdiutil create -volname "Kinetic $VERSION" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$DMG" || true
+if ! dmg_ok; then
+  echo "  DMG von hdiutil ist unbrauchbar ($(stat -f %z "$DMG" 2>/dev/null || echo 0) Byte) – neu mit diskutil"
+  rm -f "$DMG"
+  diskutil image create from --format UDZO --volumeName "Kinetic $VERSION" "$stage" "$DMG"
+  dmg_ok || { echo "Auch das DMG von diskutil ist unbrauchbar." >&2; exit 1; }
+fi
 
 echo "▸ Bei Apple beglaubigen"
 result=$(xcrun notarytool submit "$DMG" "${notary[@]}" --wait --output-format json)
