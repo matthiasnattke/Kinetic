@@ -132,3 +132,19 @@ Mach-Dienste sind gesperrt) und die Erkennung fremder Treiber.
   Ein geteiltes Profil enthält deshalb nie die Bedienungshilfen.
 - Schriften nur über `Bauhaus.text/heading/display` (Schriftgröße), Erläuterungen in `Bauhaus.soft`, rote Schrift
   in `Bauhaus.redText`, Großbuchstaben über `Caps` (sonst buchstabiert VoiceOver), Animationen über `MotionTimeline`.
+
+## Kontakt & Feedback
+
+`FeedbackView` zeigt Wort für Wort, was in der Mail steht, und öffnet dann einen `mailto:`-Link. Kinetic verschickt
+nichts selbst. Der Betreff beginnt in jeder Sprache mit `[KI Problem]`, `[KI Idee]` oder `[KI Frage]`, damit sich das
+Postfach sortieren lässt. Aufbau und Regeln sind in allen Apps gleich.
+
+- `SupportEvent` (KineticCore) ist die feste Liste dessen, was ins Protokoll darf. Neue Einträge nur dort; freie Texte
+  gibt es absichtlich nicht. Die Ausgaben von `Diag` gehören nicht hinein, sie enthalten Berührungspunkte.
+- `SupportLog` bereinigt beim Schreiben und hält 24 Stunden bzw. 200 Zeilen in
+  `Caches/de.nattke.Kinetic/support-log.json`; die letzten 40 gehen in die Mail.
+- Angaben und Protokoll sind deutsch, wenn Kinetic auf Deutsch läuft, sonst englisch (`SupportLanguage`). Im Protokoll
+  steht jeder Eintrag in beiden Fassungen, damit ein Sprachwechsel nichts mischt.
+- `SupportReport` sind die Angaben darüber. Einstellungen der Barrierefreiheit fehlen bewusst, weil sie etwas über die
+  Person verraten könnten.
+- Startoption `-openFeedback YES` öffnet die Seite direkt.

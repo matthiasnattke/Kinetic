@@ -10,6 +10,7 @@ final class WindowManager {
     private var settings: NSWindow?
     private var onboarding: NSWindow?
     private var onboardingFrame: NSRect?
+    private var feedback: NSWindow?
     private let settingsModel = SettingsModel()
 
     func showSettings(_ controller: TouchController, tab: SettingsTab = .gestures) {
@@ -21,6 +22,17 @@ final class WindowManager {
             settings = w
         }
         present(settings)
+    }
+
+    func showFeedback(_ controller: TouchController) {
+        // Nach dem Schließen neu aufbauen, damit Auswahl und Hinweise wieder am Anfang stehen
+        if feedback?.isVisible != true, feedback?.isMiniaturized != true {
+            let w = makeWindow(title: String(localized: "Kontakt & Feedback"), size: NSSize(width: 680, height: 760),
+                               content: FeedbackView(controller: controller))
+            w.center()
+            feedback = w
+        }
+        present(feedback)
     }
 
     /// Einführung überspringen und gleich in den einfachen Modus: der führt selbst durch Erlaubnisse und Verbindung.
@@ -153,7 +165,7 @@ struct SettingsRoot: View {
                         case .calibration: CalibrationSection(controller: controller)
                         case .spaceMouse: SpaceMouseSettingsView(controller: controller)
                         case .access: AccessSettingsView(controller: controller)
-                        case .about: AboutView()
+                        case .about: AboutView(controller: controller)
                         }
                     }
                     .padding(28)

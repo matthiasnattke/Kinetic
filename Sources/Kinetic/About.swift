@@ -1,7 +1,10 @@
+import KineticCore
 import SwiftUI
 
 /// „Über Kinetic“: Version, Projektseite, Autor, Lizenz, Datenschutz – und der Stempel aus Brandenburg.
 struct AboutView: View {
+    @ObservedObject var controller: TouchController
+
     static let projectURL = URL(string: "https://couch-blog.de/kinetic")!
     static let authorURL = URL(string: "https://couch-blog.de")!
     static let sourceURL = URL(string: "https://github.com/matthiasnattke/Kinetic")!
@@ -13,7 +16,7 @@ struct AboutView: View {
                 Rubric(String(localized: "Über Kinetic"), color: Bauhaus.blue)
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: "Kinetic").font(Bauhaus.display(30)).foregroundStyle(Bauhaus.ink).accessibilityAddTraits(.isHeader)
-                    Text(version).font(.system(size: 14, design: .monospaced)).foregroundStyle(Bauhaus.soft)
+                    Text(SupportReport.appVersion).font(.system(size: 14, design: .monospaced)).foregroundStyle(Bauhaus.soft)
                 }
                 Text("Macht dein Touch-Display am Mac zu einem großen Trackpad mit Stift – für Tafeln und Flipcharts.")
                     .font(Bauhaus.text(14))
@@ -26,6 +29,9 @@ struct AboutView: View {
                     row(Bauhaus.yellow, String(localized: "Entwickelt von"), "Matthias Nattke · couch-blog.de", Self.authorURL)
                     row(Bauhaus.blue, String(localized: "Quellcode"), "github.com/matthiasnattke/Kinetic", Self.sourceURL)
                     row(Bauhaus.ink, String(localized: "Lizenz"), String(localized: "MIT – frei nutzbar, auch zum Weitergeben und Verändern"), Self.licenseURL)
+                    Button("Kontakt & Feedback …") { WindowManager.shared.showFeedback(controller) }
+                        .bauhausButton(Bauhaus.blue)
+                        .padding(.top, 6)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 MadeInStamp(scale: 0.8)
@@ -44,12 +50,6 @@ struct AboutView: View {
                 .font(Bauhaus.text(12))
                 .foregroundStyle(Bauhaus.soft)
         }
-    }
-
-    private var version: String {
-        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
-        return b.isEmpty ? v : "\(v) (\(b))"
     }
 
     private func row(_ color: Color, _ title: String, _ text: String, _ url: URL) -> some View {

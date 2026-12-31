@@ -11,7 +11,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let look = d.string(forKey: "appearance") {
             NSApp.appearance = NSAppearance(named: look == "dark" ? .darkAqua : .aqua)
         }
-        if let tab = d.string(forKey: "openSettings").flatMap(SettingsTab.init(rawValue:)) {
+        if d.bool(forKey: "openFeedback") {
+            // Startoption -openFeedback YES, zum Prüfen der Gestaltung
+            WindowManager.shared.showFeedback(controller)
+        } else if let tab = d.string(forKey: "openSettings").flatMap(SettingsTab.init(rawValue:)) {
             // Startoption -openSettings <Tab>, zum Prüfen der Gestaltung
             WindowManager.shared.showSettings(controller, tab: tab)
         } else if !d.bool(forKey: "onboardingDone") || d.object(forKey: "onboardingPage") != nil {
@@ -60,6 +63,7 @@ struct MenuContent: View {
         Toggle("Touch aktiv", isOn: $controller.isEnabled)
         Divider()
         Toggle("Einfacher Modus", isOn: $controller.easyMode)
+        Button("Kontakt & Feedback …") { WindowManager.shared.showFeedback(controller) }
         Button("Kinetic beenden") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
@@ -90,6 +94,7 @@ struct MenuContent: View {
             .keyboardShortcut(",")
         Button("Einführung zeigen …") { WindowManager.shared.showOnboarding(controller) }
         Button("Barrierefreiheit …") { WindowManager.shared.showSettings(controller, tab: .access) }
+        Button("Kontakt & Feedback …") { WindowManager.shared.showFeedback(controller) }
         Button("Über Kinetic …") { WindowManager.shared.showSettings(controller, tab: .about) }
         Divider()
         Text(controller.calibrationText)

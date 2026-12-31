@@ -2,7 +2,7 @@
 
 English version of [CHANGELOG.md](CHANGELOG.md). `Scripts/release.sh` puts both into the GitHub release notes.
 
-## 1.1 – accessibility
+## 1.1 – accessibility, contact & feedback
 
 - **Simple mode:** a window with one sentence on the current state, the next step and a few large buttons, plus a
   short menu. One finger taps and scrolls, nothing else. Turn it on on the first page of the introduction, in the
@@ -15,6 +15,11 @@ English version of [CHANGELOG.md](CHANGELOG.md). `Scripts/release.sh` puts both 
 - **Text size** in three steps. Kinetic follows Increase Contrast, Reduce Transparency and Reduce Motion; small
   text has more contrast.
 - **Keyboard:** ⌘1–6 for the tabs, ⌘W closes, Return continues in the introduction, ⌘← goes back.
+- **Contact & Feedback:** new page in the menu and under “About Kinetic”. Choose problem, idea or question, see what
+  goes along, then “Open email” – it is only sent when you click Send yourself. Without an email app you can copy the
+  details. Reporting publicly on GitHub remains possible.
+- **Log for troubleshooting:** 24 hours at most, only on your Mac, included in the email if you want. It holds only
+  connection, permissions, other touch drivers and error codes – no touches, apps or serial numbers.
 
 ## 1.0.1 – Right to left, store gallery
 

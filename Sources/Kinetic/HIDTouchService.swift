@@ -8,7 +8,8 @@ final class HIDTouchService {
     enum Status: Equatable {
         case searching
         case connected(name: String, exclusive: Bool, device: DeviceInfo)
-        case failed(String)
+        /// Text für die Anzeige; dazu der Grund ohne Gerätenamen fürs Protokoll
+        case failed(String, SupportEvent.DisplayFailure)
     }
 
     /// Kennung des geöffneten Geräts – für Modellprofil und Tafel-Fingerabdruck.
@@ -76,7 +77,7 @@ final class HIDTouchService {
         Diag.log.notice("HID-Manager öffnen: \(r == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", r), privacy: .public) · Eingabeüberwachung: \(IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted ? "erlaubt" : "fehlt", privacy: .public)")
         if r != kIOReturnSuccess {
             let code = String(format: "0x%08X", r)
-            onStatus?(.failed(String(localized: "HID-Zugriff verweigert (\(code)) – Eingabeüberwachung erlauben")))
+            onStatus?(.failed(String(localized: "HID-Zugriff verweigert (\(code)) – Eingabeüberwachung erlauben"), .access(code: code)))
         } else {
             onStatus?(.searching)
         }
@@ -100,7 +101,7 @@ final class HIDTouchService {
               let descriptor = try? HIDDescriptor(bytes: [UInt8](raw)),
               let layout = TouchReportLayout(descriptor: descriptor) else {
             Diag.log.error("Touch-Format nicht erkannt")
-            onStatus?(.failed(String(localized: "\(name): Touch-Format nicht erkannt")))
+            onStatus?(.failed(String(localized: "\(name): Touch-Format nicht erkannt"), .unknownFormat))
             return
         }
 
@@ -114,7 +115,7 @@ final class HIDTouchService {
         Diag.log.notice("Gerät öffnen: \(r == kIOReturnSuccess ? "ok" : String(format: "Fehler 0x%08X", r), privacy: .public) · exklusiv: \(exclusive, privacy: .public)")
         guard r == kIOReturnSuccess else {
             let code = String(format: "0x%08X", r)
-            onStatus?(.failed(String(localized: "\(name) lässt sich nicht öffnen (\(code))")))
+            onStatus?(.failed(String(localized: "\(name) lässt sich nicht öffnen (\(code))"), .open(code: code)))
             return
         }
 

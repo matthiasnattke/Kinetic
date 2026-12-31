@@ -1,6 +1,6 @@
 # Änderungen
 
-## 1.1 – Barrierefreiheit
+## 1.1 – Barrierefreiheit, Kontakt & Feedback
 
 - **Einfacher Modus:** ein Fenster mit einem Satz zum Stand, dem nächsten Schritt und wenigen großen Knöpfen,
   dazu ein kurzes Menü. Ein Finger tippt und blättert, mehr nicht. Einschalten auf der ersten Seite der
@@ -13,6 +13,11 @@
 - **Schriftgröße** in drei Stufen. Kinetic folgt „Kontrast erhöhen“, „Transparenz reduzieren“ und „Bewegung
   reduzieren“; kleine Schrift ist kontrastreicher.
 - **Tastatur:** ⌘1–6 für die Reiter, ⌘W schließt, Return geht in der Einführung weiter, ⌘← zurück.
+- **Kontakt & Feedback:** neue Seite im Menü und unter „Über Kinetic“. Problem, Idee oder Frage wählen, sehen, was
+  mitgeht, und „Mail öffnen“ – gesendet wird erst, wenn du selbst auf Senden klickst. Ohne Mail-App lassen sich die
+  Angaben kopieren. Öffentlich geht es weiterhin über GitHub.
+- **Protokoll für die Fehlersuche:** höchstens 24 Stunden, nur auf deinem Mac, auf Wunsch in der Mail. Es enthält nur
+  Verbindung, Erlaubnisse, andere Touch-Treiber und Fehlercodes – keine Berührungen, Programme oder Seriennummern.
 
 ## 1.0.1 – Rechts nach links, Store-Galerie
 

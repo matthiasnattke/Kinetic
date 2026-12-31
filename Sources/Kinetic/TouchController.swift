@@ -132,6 +132,7 @@ final class TouchController: ObservableObject {
     private var screenObserver: NSObjectProtocol?
 
     init() {
+        SupportLog.shared.add(.appStarted(version: SupportReport.appVersion))
         Self.migrateLegacySettings()
         let saved = UserDefaults.standard.string(forKey: "inputMode").flatMap(InputMode.init(rawValue:)) ?? .auto
         mode = saved
@@ -257,6 +258,7 @@ final class TouchController: ObservableObject {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
             Diag.log.error("Anmeldeobjekt: \(error.localizedDescription, privacy: .public)")
+            SupportLog.shared.add(.loginItemFailed(code: (error as NSError).code))
         }
         // Hat der Nutzer Kinetic unter Anmeldeobjekte abgeschaltet, muss er es dort selbst erlauben
         if on, SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
@@ -271,11 +273,15 @@ final class TouchController: ObservableObject {
             // Während die App läuft erlaubt: Gerät neu öffnen, damit es ohne Neustart funktioniert
             service.restart()
         }
+        let firstCheck = !permissionsChecked
         permissionsChecked = true
         // CGPreflightPostEventAccess bleibt bis zum Neustart beim alten Stand; AXIsProcessTrusted ist aktuell
         let access = CGPreflightPostEventAccess() || AXIsProcessTrusted()
         if input != hasInputMonitoring || access != hasAccessibility {
             Diag.log.notice("Erlaubnisse: Eingabeüberwachung \(input ? "ja" : "nein", privacy: .public) · Bedienungshilfen \(access ? "ja" : "nein", privacy: .public)")
+        }
+        if firstCheck || input != hasInputMonitoring || access != hasAccessibility {
+            SupportLog.shared.add(.permissions(inputMonitoring: input, accessibility: access))
         }
         hasInputMonitoring = input
         hasAccessibility = access
@@ -393,7 +399,10 @@ final class TouchController: ObservableObject {
         }
     }
 
-    /// Adresse, an die geteilte Modellprofile gehen; von dort kommen sie ins Kinetic-Repo (Profiles/).
+    /// Kennung des verbundenen Displays für „Kontakt & Feedback“
+    var connectedDisplay: (vendorID: Int, productID: Int)? { isConnected ? device.map { ($0.vendorID, $0.productID) } : nil }
+
+    /// Adresse für Rückmeldungen und geteilte Modellprofile; Profile kommen von dort ins Kinetic-Repo (Profiles/).
     static let profileMail = "mail@couch-blog.de"
 
     /// Modellprofil dieser Tafel per Mail teilen: Kinetic legt einen fertigen Entwurf in der Mail-App an
@@ -439,15 +448,18 @@ final class TouchController: ObservableObject {
         defer { if statusText != before { Access.announce(statusText) } }
         switch status {
         case .searching:
+            if isConnected { SupportLog.shared.add(.displayDisconnected) }
             isConnected = false
             statusText = String(localized: "Kein Display gefunden")
         case let .connected(name, exclusive, info):
             isConnected = true
+            SupportLog.shared.add(.displayConnected(vendorID: info.vendorID, productID: info.productID, exclusive: exclusive))
             statusName = name
             device = info
             identifyBoard()
             statusText = exclusive ? String(localized: "Verbunden: \(name)") : String(localized: "Verbunden (nicht exklusiv): \(name)")
-        case let .failed(msg):
+        case let .failed(msg, reason):
+            SupportLog.shared.add(.displayFailed(reason))
             isConnected = false
             statusText = msg
         }
@@ -536,6 +548,7 @@ final class TouchController: ObservableObject {
             checkingForeignDriver = false
             if found != foreignDriver {
                 Diag.log.notice("Fremdtreiber: Erweiterung \(found.driverExtensionActive, privacy: .public) · Hilfsprogramme \(found.helpersRunning, privacy: .public)")
+                SupportLog.shared.add(.foreignDriver(found))
                 foreignDriver = found
             }
         }
