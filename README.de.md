@@ -100,9 +100,11 @@ Kinetic führt direkt an der Tafel durch die Einrichtung – große Flächen zum
   und von Apple notarisiert. Öffnen und Kinetic in „Programme“ ziehen. Das ist die volle Version
   (3Dconnexion-Treiber, Erkennung anderer Touch-Treiber). Der Download ist kostenlos – wenn dir Kinetic
   hilft, freue ich mich über einen [Kaffee](https://buymeacoffee.com/couch).
-- **Mac App Store** – sobald verfügbar, für 9,99 € (einmaliger Kauf, Familienfreigabe). Schulen und
-  Hochschulen zahlen ab 20 Lizenzen die Hälfte, gekauft über den Apple School Manager. Diese Version läuft in Apples Sandbox; die SpaceMouse funktioniert
-  dort nur ohne den 3Dconnexion-Treiber.
+- **Mac App Store** – sobald verfügbar, als einmaliger Kauf ohne Abo, mit Familienfreigabe. Schulen und
+  Hochschulen zahlen ab 20 Lizenzen die Hälfte, gekauft über den Apple School Manager. Den aktuellen Preis zeigt
+  der App Store. Du bezahlst dort für die bequeme Installation und automatische Updates und unterstützt die
+  Entwicklung. Diese Version läuft in Apples Sandbox und kann etwas weniger als der kostenlose Download: Die
+  SpaceMouse funktioniert nur ohne den 3Dconnexion-Treiber, andere Touch-Treiber erkennt sie nicht.
 - **Selbst bauen** – siehe unten. Diese Version kann zusätzlich den 3Dconnexion-Treiber nutzen und andere
   Touch-Treiber erkennen.
 

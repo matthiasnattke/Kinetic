@@ -26,7 +26,7 @@
   echte Richtungen auf der Tafel zeigen; der Stift zeigt mit der Spitze zur Karte „Feines Ende“.
 - **Einführung:** Die Rubriken „Gesten“ und „Kalibrierung“ erscheinen jetzt in allen Sprachen übersetzt.
 - **Mac App Store:** Galerie aus sechs Bildern und ein Vorschauvideo für jede Sprache, hell und dunkel
-  gemischt (`Scripts/appstore-capture.sh`, `docs/AppStore.md`). Preis 4,99 €, einmaliger Kauf.
+  gemischt (`Scripts/appstore-capture.sh`, `docs/AppStore.md`). Einmaliger Kauf.
 - **Modellprofil teilen:** „Profil per Mail teilen …“ legt einen Mail-Entwurf an mail@couch-blog.de mit dem
   Profil als Anhang an – gesendet wird erst, wenn du auf Senden klickst. Nach einer kurzen Prüfung kommt es mit
   der nächsten Version zu allen mit derselben Tafel. „Als Datei sichern“ entfällt.

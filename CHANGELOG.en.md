@@ -28,7 +28,7 @@ English version of [CHANGELOG.md](CHANGELOG.md). `Scripts/release.sh` puts both 
   directions on the board; the pen points its tip at the “Fine end” card.
 - **Introduction:** the “Gestures” and “Calibration” headings now appear translated in every language.
 - **Mac App Store:** a gallery of six images and a preview video for every language, mixing light and dark
-  (`Scripts/appstore-capture.sh`, `docs/AppStore.md`). Price €4.99, one-time purchase.
+  (`Scripts/appstore-capture.sh`, `docs/AppStore.md`). One-time purchase.
 - **Share a model profile:** “Share profile by mail …” creates an email draft to mail@couch-blog.de with the
   profile attached – nothing is sent until you click Send. After a short check, it reaches everyone with the
   same board in the next version. “Save as file” is gone.

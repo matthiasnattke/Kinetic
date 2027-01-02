@@ -11,7 +11,7 @@
 2. **App Store Connect → Apps → +** – neue macOS-App
    - Name: siehe `AppStore/metadata/de-DE.json` („Kinetic – Touch für Tafeln“; ist ein Name vergeben, einen
      anderen Zusatz wählen), Primärsprache Deutsch, Bundle-ID `de.nattke.Kinetic`, SKU z. B. `kinetic-mac`.
-   - Preis: 9,99 € (Basisland Deutschland), einmaliger Kauf, Familienfreigabe. Kategorie: Produktivität
+   - Preis: einmaliger Kauf (Basisland Deutschland; der Betrag steht nur in App Store Connect), Familienfreigabe. Kategorie: Produktivität
      (zweite: Bildung). Der Download auf GitHub bleibt kostenlos.
    - **Vor der Genehmigung:** unter „Preise und Verfügbarkeit“ → „App-Verteilungsmethoden“ → „Öffentlich“ den Punkt
      „In Apple School Manager einen reduzierten Preis für Mengeneinkäufe anbieten“ wählen (halber Preis ab 20 Lizenzen).
