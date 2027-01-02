@@ -95,7 +95,8 @@ Kinetic walks you through setup on the board itself – big tap targets, Bauhaus
   and notarized by Apple. Open it and drag Kinetic into Applications. This is the full version (3Dconnexion
   driver, detection of other touch drivers). The download is free – if Kinetic helps you, you can
   [buy me a coffee](https://buymeacoffee.com/couch).
-- **Mac App Store** – once available, for €4.99 (one-time purchase, Family Sharing). This version runs in Apple’s sandbox; the SpaceMouse works there only
+- **Mac App Store** – once available, for €9.99 (one-time purchase, Family Sharing). Schools and
+  universities pay half from 20 licenses, bought through Apple School Manager. This version runs in Apple’s sandbox; the SpaceMouse works there only
   without the 3Dconnexion driver.
 - **Build it yourself** – see below. This version can also use the 3Dconnexion driver and detect other touch drivers.
 
